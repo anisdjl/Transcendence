@@ -12,6 +12,7 @@ dependencies = [
     "psycopg2-binary>=2.9.13",
     "pydantic>=2.13.5",
     "scikit-learn>=1.9.1",
+    "sentence-transformers>=6.1.0",
     "sqlalchemy>=2.0.53",
     "uvicorn>=0.53.0",
 ]
