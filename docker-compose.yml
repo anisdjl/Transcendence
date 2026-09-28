@@ -1,0 +1,98 @@
+name: transcendance
+
+services:
+  nginx:
+    build: ./nginx
+    image: transcendance:nginx
+    restart: always
+    depends_on:
+      - frontend
+      - backend
+    secrets:
+      - tls_key
+      - tls_crt
+    ports:
+      - "${HTTPS_PORT}:443"
+    networks:
+      Transcendance_network:
+        aliases:
+          - ${DOMAIN_NAME}
+
+  frontend:
+    build: ./frontend
+    image: transcendance:frontend
+    restart: always
+    env_file:
+      - .env
+    volumes:
+      - ./frontend/src:/app/src
+      - ./frontend/index.html:/app/index.html
+      - ./frontend/vite.config.js:/app/vite.config.js
+    networks:
+      - Transcendance_network
+
+  backend:
+    build: ./backend
+    image: transcendance:backend
+    restart: always
+    depends_on:
+      - postgresql
+    env_file:
+      - .env
+    secrets:
+      - postgres_password
+    networks:
+      - Transcendance_network
+
+  postgresql:
+    image: pgvector/pgvector:pg18
+    restart: always
+    env_file:
+      - .env
+    secrets:
+      - postgres_password
+    volumes:
+      - database_volume:/var/lib/postgresql/data
+    networks:
+      - Transcendance_network
+  
+  adminer:
+    image: adminer:latest
+    container_name: adminer
+    restart: unless-stopped
+    expose:
+        - "8080"
+    environment:
+      ADMINER_DEFAULT_SERVER: postgres
+    depends_on:
+      - postgresql
+    networks:
+      - Transcendance_network
+
+  squid:
+    image: transcendance:squid
+    build:
+      context: ./nginx/squid
+    restart: unless-stopped
+    environment:
+      DOMAIN_NAME: ${DOMAIN_NAME}
+    depends_on:
+      - nginx
+    ports:
+      - "3128:3128"
+    networks:
+      - Transcendance_network
+
+secrets:
+  tls_key:
+    file: ./secrets/tls.key
+  tls_crt:
+    file: ./secrets/tls.crt
+  postgres_password:
+    file: ./secrets/postgres_password.txt
+
+networks:
+  Transcendance_network:
+
+volumes:
+  database_volume:
