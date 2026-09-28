@@ -35,6 +35,8 @@ services:
     build: ./backend
     image: transcendance:backend
     restart: always
+    volumes:
+      - ./backend:/app
     depends_on:
       - postgresql
     env_file:
