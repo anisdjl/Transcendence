@@ -20,4 +20,8 @@ class Job_offers(BaseModel):
 
 @app.get("/")
 def get_root():
-	return {"hello": "world"}
+	return "hello"
+
+@app.get("/users")
+def get_users():
+	return "No users for the moment"
