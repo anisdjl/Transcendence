@@ -1,9 +1,27 @@
-# 2. database.py : La passerelle vers PostgreSQL
+import os
+import sqlalchemy
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker, declarative_base
 
-# Ce fichier gère la plomberie de connexion à la base de données via SQLAlchemy.
 
-#     Il définit l'URL de connexion (hôte, port, utilisateur, mot de passe de la base).
+POSTGRES_USER = os.environ["POSTGRES_USER"]
+POSTGRES_DB = os.environ["POSTGRES_DB"]
+POSTGRES_PORT = os.environ.get("POSTGRES_PORT", "5432")
 
-#     Il crée l'Engine (le pool de connexions réseau vers PostgreSQL).
+with open("/run/secrets/postgres_password") as f:
+    POSTGRES_PASSWORD = f.read().strip()
 
-#     Il fournit la fonction get_db() : un générateur qui ouvre une session SQL pour traiter une requête entrante et la referme proprement une fois la réponse envoyée.
+DATABASE_URL = (f"postgresql+psycog://{POSTGRES_USER}:{POSTGRES_PASSWORD}@postgresql:{POSTGRES_PORT}/{POSTGRES_DB}")
+
+engine = create_engine(DATABASE_URL)
+
+session_local = sessionmaker(bind=engine ,autoflush=False, autocommit=False)
+
+Base = declarative_base()
+
+def get_db():
+	db = session_local()
+	try:
+		yield db
+	finally:
+		db.close()

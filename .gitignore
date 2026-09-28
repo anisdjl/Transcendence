@@ -1,3 +1,2 @@
-secrets/tls.crt
-secrets/tls.key
+secrets/
 .env
