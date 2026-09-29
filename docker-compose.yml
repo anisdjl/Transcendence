@@ -47,7 +47,7 @@ services:
       - Transcendance_network
 
   postgresql:
-    image: pgvector/pgvector:pg18
+    image: docker.io/pgvector/pgvector:pg18
     restart: always
     env_file:
       - .env
@@ -57,15 +57,15 @@ services:
       - database_volume:/var/lib/postgresql/data
     networks:
       - Transcendance_network
-  
+
   adminer:
-    image: adminer:latest
+    image: docker.io/library/adminer:latest
     container_name: adminer
     restart: unless-stopped
     expose:
-        - "8080"
+      - "8080"
     environment:
-      ADMINER_DEFAULT_SERVER: postgres
+      ADMINER_DEFAULT_SERVER: postgresql
     depends_on:
       - postgresql
     networks:
