@@ -2,3 +2,4 @@ secrets/tls.crt
 secrets/tls.key
 secrets/
 .env
+frontend/node_modules
