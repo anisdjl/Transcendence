@@ -1,12 +1,16 @@
-from fastapi import FastAPI, HTTPException, Depends
+from fastapi import FastAPI, HTTPException, Depends, Response
+from fastapi.responses import RedirectResponse
 from .dependencies import get_query_token, get_token_header
-
-from pydantic import BaseModel
+from typing import Any, Union, Annotated
+from pydantic import BaseModel, EmailStr
 from sqlalchemy.orm import Session
 from .routers import users, items, admin
 
+
+
+from fastapi.security import OAuth2PasswordBearer
 # app = FastAPI(dependencies=[Depends(get_query_token)])
-app = FastAPI()
+
 # app.include_router(users.router)
 # app.include_router(items.router)
 # app.include_router(
@@ -17,21 +21,33 @@ app = FastAPI()
 # 	responses={418: {"description": "Im a teapot"}}
 # )
 
-@app.get("/")
-async def root():
-	return {"message": "Hello Bigger Applications!"}
+# @app.get("/")
+# async def root():
+# 	return {"hello": "world"}
 
-class Item(BaseModel):
-	name: str
-	description: str | None = None
-	price: float
-	tax: float | None = None
-	tags: list[str] = [] # = [] sert a init
+app = FastAPI()
 
-@app.post("/test/", response_model=Item)
-async def create_item(item: Item)-> Item:
-	return item
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
 
-@app.get("/test/")
-async def read_items()-> list[Item]:
-	return [ Item(name="gun", price=42), Item(name="gon", price=43) ]
+
+class User(BaseModel):
+	username: str
+	email: str | None = None
+	full_name: str | None = None
+	disabled: bool | None = None
+
+def fake_decode_token(token):
+	return User(
+		username=token + "fakecoded", email="anis@d.com", full_name="anis djl"
+	)
+
+async def get_current_user(token: Annotated[str, Depends(oauth2_scheme)]):
+	user = fake_decode_token(token)
+	return user
+
+
+@app.get("/users/me")
+async def read_users_me(current_user: Annotated[User, Depends(get_current_user)]):
+	return current_user
+
+
