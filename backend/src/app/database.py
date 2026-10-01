@@ -1,7 +1,7 @@
 from os import environ
 
 from sqlalchemy import create_engine
-from sqlalchemy.orm import DeclarativeBase, sessionmaker
+from sqlalchemy.orm import sessionmaker
 
 POSTGRES_USER = environ["POSTGRES_USER"]
 POSTGRES_DB = environ["POSTGRES_DB"]
@@ -15,9 +15,6 @@ DATABASE_URL = (f"postgresql+psycopg://{POSTGRES_USER}:{POSTGRES_PASSWORD}@postg
 engine = create_engine(DATABASE_URL)
 
 session_local = sessionmaker(bind=engine ,autoflush=False, autocommit=False)
-
-class Base(DeclarativeBase):
-    pass
 
 def get_db():
 	db = session_local()
