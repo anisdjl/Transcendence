@@ -8,10 +8,16 @@ authors = [
 ]
 requires-python = ">=3.13"
 dependencies = [
+    "email-validator>=2.3.0",
     "fastapi>=0.141.1",
+    "httpx>=0.28.1",
     "psycopg2-binary>=2.9.13",
+    "pwdlib[argon2]>=0.3.1",
     "pydantic>=2.13.5",
+    "pyjwt>=2.15.1",
+    "python-multipart>=0.0.32",
     "scikit-learn>=1.9.1",
+    "sentence-transformers>=6.1.0",
     "sqlalchemy>=2.0.53",
     "uvicorn>=0.53.0",
 ]
@@ -19,3 +25,8 @@ dependencies = [
 [build-system]
 requires = ["uv_build>=0.12.8,<0.13.0"]
 build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "ruff>=0.16.9",
+]
