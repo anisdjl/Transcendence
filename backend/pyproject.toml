@@ -28,6 +28,5 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
-    "erdalchemy>=0.6.0",
     "ruff>=0.16.9",
 ]

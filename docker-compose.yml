@@ -11,6 +11,8 @@ services:
     secrets:
       - tls_key
       - tls_crt
+    volumes:
+        - ./postgresql/erd:/usr/share/nginx/database:ro
     ports:
       - "${HTTPS_PORT}:443"
     networks:

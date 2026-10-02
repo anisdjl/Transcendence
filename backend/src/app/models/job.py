@@ -1,7 +1,7 @@
 from datetime import date, datetime
 from typing import TYPE_CHECKING
 
-from sqlalchemy import BigInteger, ForeignKey, UniqueConstraint, func
+from sqlalchemy import BigInteger, ForeignKey, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.base import Base
@@ -14,7 +14,6 @@ if TYPE_CHECKING:
 
 class JobOffer(Base):
     __tablename__: str = "job_offer"
-    __table_args__ = (UniqueConstraint("source_id", "external_id", name="uq_job_offer_source_external_id"),)
 
     id:                   Mapped[int] = mapped_column(BigInteger, primary_key=True)
     company_id:           Mapped[int] = mapped_column(BigInteger, ForeignKey("company.id"), index=True)
