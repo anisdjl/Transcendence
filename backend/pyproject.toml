@@ -9,6 +9,8 @@ authors = [
 requires-python = ">=3.13"
 dependencies = [
     "email-validator>=2.3.0",
+    "alembic>=1.20.0",
+    "eralchemy>=1.7.0",
     "fastapi>=0.141.1",
     "httpx>=0.28.1",
     "psycopg2-binary>=2.9.13",
@@ -30,6 +32,5 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
-    "erdalchemy>=0.6.0",
     "ruff>=0.16.9",
 ]

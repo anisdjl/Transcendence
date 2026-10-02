@@ -6,10 +6,9 @@ from sqlalchemy import pool
 from alembic import context
 
 
-
 from app.database import DATABASE_URL
 from app.base import Base
-import app.models  # Enregistre les modèles dans Base.metadata
+import app.models.models  # Enregistre les modèles dans Base.metadata
 
 
 # this is the Alembic Config object, which provides

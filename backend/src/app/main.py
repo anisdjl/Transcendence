@@ -15,6 +15,10 @@ import httpx
 
 
 
+import app.models
+from app.database import engine
+from app.base import Base
+
 app = FastAPI()
 
 @app.get("/test-external-api")
