@@ -36,7 +36,10 @@ services:
     image: transcendance:backend
     restart: always
     volumes:
-      - ./backend:/app
+      volumes:
+      - ./backend/src:/app/src
+      - ./backend/alembic:/app/alembic
+      - ./backend/alembic.ini:/app/alembic.ini
     depends_on:
       - postgresql
     env_file:
@@ -47,7 +50,7 @@ services:
       - Transcendance_network
 
   postgresql:
-    image: docker.io/pgvector/pgvector:pg18
+    image: docker.io/pgvector/pgvector:pg17
     restart: always
     env_file:
       - .env
