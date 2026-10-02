@@ -9,6 +9,7 @@ authors = [
 requires-python = ">=3.13"
 dependencies = [
     "alembic>=1.20.0",
+    "eralchemy>=1.7.0",
     "fastapi>=0.141.1",
     "psycopg[binary]>=3.2",
     "pydantic>=2.13.5",
@@ -23,6 +24,5 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
-    "erdalchemy>=0.6.0",
     "ruff>=0.16.9",
 ]
