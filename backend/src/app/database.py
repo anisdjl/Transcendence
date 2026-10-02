@@ -16,8 +16,8 @@ engine = create_engine(DATABASE_URL)
 session_local = sessionmaker(bind=engine ,autoflush=False, autocommit=False)
 
 def get_db():
-	db = session_local()
-	try:
-		yield db
-	finally:
-		db.close()
+    db = session_local()
+    try:
+        yield db
+    finally:
+        db.close()
