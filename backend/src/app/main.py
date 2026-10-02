@@ -12,7 +12,24 @@ from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from datetime import datetime, timedelta, timezone
 import httpx
 
+from app.database import engine
+from app.models import Base
+import app.models
 
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi import FastAPI
+
+app = FastAPI()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+Base.metadata.create_all(bind=engine)
 
 
 import app.models
@@ -21,24 +38,8 @@ from app.base import Base
 
 app = FastAPI()
 
-@app.get("/test-external-api")
-async def test_external():
-	async with httpx.AsyncClient() as client:
-		response = await client.get("https://jsonplaceholder.typicode.com/users/1")
-		data = response.json()
-	
-	return {
-		"message" : "recupere avec succes depuis l'api externe",
-		"nom_externe" : data.get("name"),
-		"email_externe" : data.get("email"),
-	}
 
-
-
-
-
-
-app.include_router(auth.router)
+app.include_router(auth.router, prefix="/api")
 
 # SECRET_KEY = "95a386ba4d20fa840206eff61c5a3ef9e5aff01326515b74bd9889e4a0cd1e96"
 # ALGORITHM = "HS256"
