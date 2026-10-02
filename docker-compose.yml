@@ -11,6 +11,8 @@ services:
     secrets:
       - tls_key
       - tls_crt
+    volumes:
+        - ./postgresql/erd:/usr/share/nginx/database:ro
     ports:
       - "${HTTPS_PORT}:443"
     networks:
@@ -45,7 +47,7 @@ services:
       - Transcendance_network
 
   postgresql:
-    image: docker.io/pgvector/pgvector:pg18
+    image: docker.io/pgvector/pgvector:pg17
     restart: always
     env_file:
       - .env
