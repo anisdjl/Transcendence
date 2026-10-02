@@ -1,10 +1,10 @@
 from fastapi import FastAPI, HTTPException, Depends, Response, status
-from fastapi.responses import RedirectResponse
+# from fastapi.responses import RedirectResponse
 from .dependencies import get_query_token, get_token_header
 from typing import Any, Union, Annotated
 from pydantic import BaseModel, EmailStr
 from sqlalchemy.orm import Session
-from .routers import users, items, admin
+from .routers import users, items, admin, auth
 from pwdlib import PasswordHash
 import jwt
 from jwt.exceptions import InvalidTokenError
@@ -34,7 +34,7 @@ async def test_external():
 
 
 
-
+app.include_router(auth.router)
 
 # SECRET_KEY = "95a386ba4d20fa840206eff61c5a3ef9e5aff01326515b74bd9889e4a0cd1e96"
 # ALGORITHM = "HS256"
