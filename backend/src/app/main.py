@@ -14,7 +14,6 @@ import httpx
 
 from app.database import engine
 from app.models import Base
-import app.models
 
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi import FastAPI
@@ -28,16 +27,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-Base.metadata.create_all(bind=engine)
-
-
-import app.models
-from app.database import engine
-from app.base import Base
-
-app = FastAPI()
-
 
 app.include_router(auth.router, prefix="/api")
 
