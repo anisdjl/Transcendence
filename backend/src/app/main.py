@@ -1,6 +1,5 @@
 from fastapi import FastAPI, HTTPException, Depends, Response, status
 # from fastapi.responses import RedirectResponse
-from .dependencies import get_query_token, get_token_header
 from typing import Any, Union, Annotated
 from pydantic import BaseModel, EmailStr
 from sqlalchemy.orm import Session
@@ -12,7 +11,7 @@ from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from datetime import datetime, timedelta, timezone
 import httpx
 
-from app.database import engine
+from app.database import engine, get_db
 from app.models import Base
 
 from fastapi.middleware.cors import CORSMiddleware
@@ -27,6 +26,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+Base.metadata.create_all(bind=engine)
 
 app.include_router(auth.router, prefix="/api")
 

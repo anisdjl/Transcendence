@@ -14,7 +14,7 @@ class User(Base):
     login: Mapped[str] = mapped_column(unique=True, index=True)
     email: Mapped[str] = mapped_column(unique=True, index=True)
     role : Mapped[str] = mapped_column(index=True)
-    # password_hash : Mapped[str] = mapped_column()  # À définir selon la méthode de connexion.
+    password_hash : Mapped[str] = mapped_column()  # À définir selon la méthode de connexion.
     status: Mapped[str] = mapped_column(default="offline")
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(server_default=func.now(), onupdate=func.now())
