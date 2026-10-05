@@ -12,12 +12,16 @@ def is_item_relevant() -> bool:
 
 def get_model_precision(k: int = 10) -> float:
     '''
-    Measures the proportion of recommended items in the top-k list that the use actually interacted with.
+    Measures the proportion of recommended items in the top-k list
+    that the use actually interacted with.
 
     Computation:
     -> precision = nb_relevant_items_in_top_k / k
 
-    The number of relevant items depends on the kind of item we're dealing with. Here we can say that an item is relevant if the user:
+    The number of relevant items depends on the kind
+    of item we're dealing with.
+    Here we can say that an item is relevant if the user:
+
         - clicked on it
         - spent more than 30 seconds on the page (35 is max)
         - harder filtering: if it has been saved, if the user applied to it
@@ -27,20 +31,25 @@ def get_model_precision(k: int = 10) -> float:
 
 def get_model_recall(k: int = 10) -> float:
     '''
-    Measures the model's ability to find ALL the relevant items within the top-k recommendations.
+    Measures the model's ability to find ALL the relevant items
+    within the top-k recommendations.
 
     Computation:
-    -> recall = nb_relevant_items_in_top_k / total_nb_of_ground_truth_relevant_items
+    -> recall = nb_relevant_items_in_top_k / 
+    total_nb_of_ground_truth_relevant_items
     '''
     return 0.7
 
 
 def get_model_map(k: int = 10) -> float:
     '''
-    System-wide accuracy that heavily penalizes the model for placing relevant items lower down the list.
+    System-wide accuracy that heavily penalizes the model for placing relevant
+    items lower down the list.
 
     Computation:
-    -> single user: compute precision_i each time a relevant item is found (i = item's position), sums the precisions up, and divide by the total nb of relevant items (or min(k, total_relevant)).
+    -> single user: compute precision_i each time a relevant item is found
+    (i = item's position), sums the precisions up, and divide by the total
+    nb of relevant items (or min(k, total_relevant)).
     -> all users: arithmetic mean of users average precision
     -> MAP_k = (1 / |U|) * sum_1_|U|[(1 / Rel_u) * sum_1_K(P(i) * rel(i))]
     '''
@@ -101,7 +110,8 @@ def get_model_ctr():
 
 def get_model_apply_rate():
     '''
-        % of users who apply on recommendations out of everyone who clicks on it.
+        % of users who apply on recommendations out of everyone
+          who clicks on it.
 
         Computation:
             -> ctr = total_nb_of_applied_reco / total_nb_of_clicked_reco
