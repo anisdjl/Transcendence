@@ -1,7 +1,7 @@
 from datetime import date, datetime
 from typing import TYPE_CHECKING
 
-from sqlalchemy import BigInteger, ForeignKey, func
+from sqlalchemy import BigInteger, CheckConstraint,ForeignKey, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.base import Base
@@ -40,6 +40,11 @@ class JobOffer(Base):
     company: Mapped["Company"] = relationship("Company", back_populates="job_offers")
     skills: Mapped[list["JobSkill"]] = relationship(back_populates="job_offer")
 
+    __table_args__ = (
+      CheckConstraint("salary_min >= 0", name="ck_salary_min"),
+      CheckConstraint("salary_max >= 0", name="ck_salary_max"),
+      CheckConstraint("salary_min <= salary_max", name="ck_salary_range"),
+    )
 
 class SavedJob(Base):
     __tablename__: str = "saved_job"
@@ -47,9 +52,9 @@ class SavedJob(Base):
     job_offer_id: Mapped[int]  = mapped_column(BigInteger, ForeignKey("job_offer.id"), primary_key=True)
     student_id:   Mapped[int]  = mapped_column(BigInteger, ForeignKey("student_profile.id"), primary_key=True)
     saved_at:           Mapped[datetime] = mapped_column(server_default=func.now())
-    
+
     student: Mapped["StudentProfile"] = relationship(back_populates="saved_jobs")
-    
+
 
 
 class ContractType(Base):
