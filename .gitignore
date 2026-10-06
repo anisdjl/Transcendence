@@ -1,3 +1,5 @@
 secrets/tls.crt
 secrets/tls.key
 .env
+node_modules/
+dist/
