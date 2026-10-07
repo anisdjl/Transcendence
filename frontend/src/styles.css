@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/01 00:36:08 by arouland          #+#    #+#             */
-/*   Updated: 2026/10/06 19:57:07 by arouland         ###   ########.fr       */
+/*   Updated: 2026/10/07 08:39:31 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,4 +18,9 @@
     --color-ink: #182824;
     --color-surface: #ffffff;
     --color-outline: #dde5e1;
+
+    --color-sidebar: #F4F6F5;
+    --color-muted: #5e7069;
+    --color-accent: #007c7e;
+    --color-tint: #e0f7f4;
 }
