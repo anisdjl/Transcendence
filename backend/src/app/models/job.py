@@ -1,6 +1,7 @@
 from datetime import date, datetime
 from typing import TYPE_CHECKING
 
+from pgvector.sqlalchemy import Vector
 from sqlalchemy import BigInteger, CheckConstraint,ForeignKey, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -39,6 +40,9 @@ class JobOffer(Base):
 
     company: Mapped["Company"] = relationship("Company", back_populates="job_offers")
     skills: Mapped[list["JobSkill"]] = relationship(back_populates="job_offer")
+
+    # Item Embedding
+    embedding: Mapped[list[float]] = mapped_column(Vector(384))
 
     __table_args__ = (
       CheckConstraint("salary_min >= 0", name="ck_salary_min"),
