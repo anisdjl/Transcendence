@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 08:40:54 by arouland          #+#    #+#             */
-/*   Updated: 2026/10/07 22:33:26 by arouland         ###   ########.fr       */
+/*   Updated: 2026/10/08 15:37:42 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -40,7 +40,7 @@ const navigationItems = [
     {
         id: "resources",
         label: "RTFM & ressources",
-        icon: "/iconsbook.svg",
+        icon: "/icons/book.svg",
         icon_dark: "/icons/dark/book.svg",
     },
     {
@@ -68,7 +68,7 @@ export default function Sidebar()
                     <ul className="flex flex-col gap-1">
                         {navigationItems.map((item) => {
                             const isActive = item.id === "offers";
-
+                            /* Par la suite remplacer par des buttons ! */
                             return (
                                 <li key={item.id}>
                                     <span aria-current={isActive ? "page" : undefined}

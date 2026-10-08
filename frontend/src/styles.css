@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/01 00:36:08 by arouland          #+#    #+#             */
-/*   Updated: 2026/10/07 08:39:31 by arouland         ###   ########.fr       */
+/*   Updated: 2026/10/08 15:01:16 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,12 +15,60 @@
 @theme {
     --font-sans: sans-serif;
     
+    --color-page: #ffffff;
     --color-ink: #182824;
     --color-surface: #ffffff;
     --color-outline: #dde5e1;
+    --color-primary: #00babc;
 
     --color-sidebar: #F4F6F5;
     --color-muted: #5e7069;
     --color-accent: #007c7e;
     --color-tint: #e0f7f4;
+}
+
+:root {
+    color-scheme: light;
+}
+
+:root[data-theme="dark"]
+{
+    color-scheme: dark;
+
+    --color-page: #141817;
+    --color-ink: #f1f7f4;
+    --color-surface: #202725;
+    --color-outline: #37433e;
+
+    --color-sidebar: #1b211f;
+    --color-muted: #a7b8af;
+    --color-accent: #56ddcc;
+    --color-tint: #123f3b;
+}
+
+body {
+    background-color: var(--color-page);
+    color: var(--color-ink);
+}
+
+.theme-icon-dark {
+    display: none;
+}
+
+:root[data-theme="dark"] .theme-icon-light {
+    display: none;
+}
+
+:root[data-theme="dark"] .theme-icon-dark {
+    display: block;
+}
+
+@media (prefers-reduced-motion: no-preference)
+{
+    :where(body, .bg-page, .bg-sidebar, .bg-surface, .bg-tint, .text-ink, .text-muted, .text-accent, button)
+    {
+        transition-property: background-color, color, border-color;
+        transition-duration: 200ms;
+        transition-timing-function: ease-in-out;
+    }
 }

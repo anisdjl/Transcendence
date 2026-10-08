@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 14:31:19 by arouland          #+#    #+#             */
-/*   Updated: 2026/10/08 00:30:59 by arouland         ###   ########.fr       */
+/*   Updated: 2026/10/08 01:01:02 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -53,8 +53,8 @@ export default function SidebarSettings()
             
             <div role="group" aria-label="Langue" className="flex gap-2">
                 <button type="button" aria-pressed={true} className={`${getButtonClasses(true)} w-[58px]`}>FR</button>
-                <button type="button" aria-pressed={false} className={`${getButtonClasses(true)} w-[58px]`}>EN</button>
-                <button type="button" aria-pressed={false} className={`${getButtonClasses(true)} w-[58px]`}>ES</button>
+                <button type="button" aria-pressed={false} className={`${getButtonClasses(false)} w-[58px]`}>EN</button>
+                <button type="button" aria-pressed={false} className={`${getButtonClasses(false)} w-[58px]`}>ES</button>
             </div>
             
             <div role="group" aria-label="Apparence" className="flex gap-2">
