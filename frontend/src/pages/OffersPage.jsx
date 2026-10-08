@@ -6,14 +6,21 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/06 12:40:25 by arouland          #+#    #+#             */
-/*   Updated: 2026/10/08 16:10:20 by arouland         ###   ########.fr       */
+/*   Updated: 2026/10/08 21:21:17 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 import Topbar from "../components/Topbar"
+import SearchBar from "../components/SearchBar"
 
 export default function OffersPage()
 {
+    function handleSearch(query)
+    {
+        //TEMP
+        console.log("Recherche validée : ", query);
+    }
+
     return (
         <main className="flex flex-col gap-4 px-4 pt-4 pb-8 sm:px-8">
             <Topbar pageTitle="Offres d'emplois" streakCount={5} />
@@ -23,6 +30,7 @@ export default function OffersPage()
                     Mes recherches sauvegardées
                 </button>
             </header>
+            <SearchBar onSearch={handleSearch} />
         </main>   
     )
 }
