@@ -33,7 +33,9 @@ def create_user_embedding():
 def create_job_embedding():
     """
     Creates an embedding for a unique job offer.
-
-    
     """
     pass
+
+
+if __name__ == "__main__":
+    print("coucou")
