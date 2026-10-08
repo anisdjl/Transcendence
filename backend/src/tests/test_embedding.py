@@ -180,3 +180,11 @@ def test_add_positive_numbers():
 
 def test_add_negative_numbers():
     assert func_test(-2, -3) == -5
+
+
+def main():
+    pass
+
+
+if __name__ == "__main__":
+    main()

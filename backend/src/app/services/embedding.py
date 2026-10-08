@@ -7,12 +7,22 @@ Useful text features:
 - Skills
 """
 
+from student import StudentProfile
+
 
 def get_alpha(nb_interactions: int, limit: int = 1) -> float:
     return limit + (1. - limit) / (nb_interactions + 1)
 
 
-def create_user_embedding():
+def create_preferences_vector():
+    pass
+
+
+def create_interactions_vector():
+    pass
+
+
+def create_user_embedding(user_profile: StudentProfile) -> None:
     """
     Creates an embedding for a unique user profile.
 
@@ -27,6 +37,9 @@ def create_user_embedding():
     interactions, but we keep a minimum participating coeff of its settings
     limit (from o to 1)
     """
+    alpha = 1.0
+
+    
     pass
 
 

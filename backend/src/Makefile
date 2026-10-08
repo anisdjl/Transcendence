@@ -16,7 +16,7 @@ run-test:
 	PYTHONPATH=$(SRC_PATH) uv run python $(TEST_PATH)$(MAIN_TEST)
 
 test:
-	uv run pytest
+	uv run pytest -s
 
 lint:
 	uv run flake8 $(SRC_PATH)

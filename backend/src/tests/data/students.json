@@ -1,0 +1,35 @@
+[
+    {
+        "id": 1,
+        "user_id": 101,
+        "first_name": "Camille",
+        "last_name": "Martin",
+        "phone": "+33612345678",
+        "bio": "Ancienne commerciale en régie publicitaire reconvertie dans le développement. Passionnée par le machine learning et les systèmes de recommandation. Projets réalisés : serveur web HTTP en C++, moteur de recommandation en Python avec PyTorch et pgvector.",
+        "cursus": true,
+        "level": 12.45,
+        "campus": "Paris"
+    },
+    {
+        "id": 2,
+        "user_id": 102,
+        "first_name": "Yanis",
+        "last_name": "Benali",
+        "phone": null,
+        "bio": "Développeur orienté infrastructure et systèmes. Administration Linux, conteneurisation avec Docker et Kubernetes, automatisation de déploiements CI/CD. Intéressé par le cloud, la sécurité réseau et le DevOps.",
+        "cursus": true,
+        "level": 9.12,
+        "campus": "Lyon"
+    },
+    {
+        "id": 3,
+        "user_id": 103,
+        "first_name": "Léa",
+        "last_name": "Nguyen",
+        "phone": "+33698765432",
+        "bio": "Développeuse front-end attirée par le design d'interfaces. React, TypeScript, accessibilité web et maquettage sur Figma. Envie de travailler sur des produits grand public centrés sur l'expérience utilisateur.",
+        "cursus": false,
+        "level": 6.78,
+        "campus": "Nice"
+    }
+]
