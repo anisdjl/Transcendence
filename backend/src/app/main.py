@@ -17,6 +17,11 @@ from app.models import Base
 
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi import FastAPI
+from app.api.geo import generate_locations
+
+
+
+generate_locations()
 
 app = FastAPI()
 
