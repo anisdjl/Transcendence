@@ -7,7 +7,7 @@ Useful text features:
 - Skills
 """
 
-from student import StudentProfile
+from app.models.student import StudentProfile
 
 
 def get_alpha(nb_interactions: int, limit: int = 1) -> float:
@@ -37,10 +37,26 @@ def create_user_embedding(user_profile: StudentProfile) -> None:
     interactions, but we keep a minimum participating coeff of its settings
     limit (from o to 1)
     """
-    alpha = 1.0
 
+    # Step 1: create a string that represents a student profile:
+    # Emploi recherche: {}. Competences: {}. Formation: {}, Experience professionnelle: {}.
+
+    # Step 2: get_the-embedding of this text
+
+    vect_pref = create_preferences_vector()
+
+    # Step 3: get nb_interactions and get the interaction vector
+
+    # Lecture de la db -> get_nb_interactions()
     
-    pass
+    vect_inter = create_interactions_vector()
+
+    alpha = get_alpha(0, 0.5)
+
+    final_user_embedding = alpha * vect_pref + (1 - alpha) * vect_inter
+
+    print("User Id: {}, User Embedding: {}".format(user_profile.user_id, ))
+    # Update the user embedding field
 
 
 def create_job_embedding():
