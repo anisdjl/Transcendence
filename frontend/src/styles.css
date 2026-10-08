@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/01 00:36:08 by arouland          #+#    #+#             */
-/*   Updated: 2026/10/08 15:01:16 by arouland         ###   ########.fr       */
+/*   Updated: 2026/10/08 16:36:38 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -51,24 +51,44 @@ body {
     color: var(--color-ink);
 }
 
-.theme-icon-dark {
-    display: none;
+.theme-icon {
+  display: inline-block;
+  background-color: currentColor;
+
+  mask-mode: alpha;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  -webkit-mask-size: contain;
 }
 
-:root[data-theme="dark"] .theme-icon-light {
-    display: none;
-}
+@media (prefers-reduced-motion: no-preference) {
+  :where(
+    body,
+    .bg-page,
+    .bg-sidebar,
+    .bg-surface,
+    .bg-tint,
+    button
+  ) {
+    transition:
+      background-color 150ms linear,
+      border-color 150ms linear;
+  }
 
-:root[data-theme="dark"] .theme-icon-dark {
-    display: block;
-}
-
-@media (prefers-reduced-motion: no-preference)
-{
-    :where(body, .bg-page, .bg-sidebar, .bg-surface, .bg-tint, .text-ink, .text-muted, .text-accent, button)
-    {
-        transition-property: background-color, color, border-color;
-        transition-duration: 200ms;
-        transition-timing-function: ease-in-out;
-    }
+  :where(
+    body,
+    .text-ink,
+    .text-muted,
+    .text-accent,
+    .text-primary
+  ) {
+    transition:
+      background-color 150ms linear,
+      border-color 150ms linear,
+      color 150ms linear;
+  }
 }

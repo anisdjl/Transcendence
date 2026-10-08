@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/06 12:40:25 by arouland          #+#    #+#             */
-/*   Updated: 2026/10/08 15:50:24 by arouland         ###   ########.fr       */
+/*   Updated: 2026/10/08 16:10:20 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,7 +15,7 @@ import Topbar from "../components/Topbar"
 export default function OffersPage()
 {
     return (
-        <main className="flex flex-col gap-4 p-4 sm:p-8">
+        <main className="flex flex-col gap-4 px-4 pt-4 pb-8 sm:px-8">
             <Topbar pageTitle="Offres d'emplois" streakCount={5} />
             <header className="flex min-h-12 flex-wrap items-center justify-between gap-4">
                 <h1 className="text-[32px] leading-[45px] font-semibold">Offres d'emploi</h1>

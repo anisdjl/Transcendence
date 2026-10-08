@@ -6,14 +6,16 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 15:05:14 by arouland          #+#    #+#             */
-/*   Updated: 2026/10/08 15:49:54 by arouland         ###   ########.fr       */
+/*   Updated: 2026/10/08 16:32:46 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
+
+import ThemeIcon from "./ThemeIcon"
 
 export default function Topbar({pageTitle, streakCount})
 {
     return (
-        <div className="flex min-h-11 flex-wrap items-center gap-3">
+        <div className="flex min-h-12 flex-wrap items-center gap-3">
             
             <nav aria-label="path">
                 <ol className="flex flex-wrap items-center gap-3 text-[12px] leading-[17px]">
@@ -33,8 +35,7 @@ export default function Topbar({pageTitle, streakCount})
                 </button>
 
                 <button type="button" aria-label="Notifications" className="flex size-9 items-center justify-center">
-                    <img src="/icons/bell.svg" alt="" className="theme-icon-light shrink-0" />
-                    <img src="/icons/dark/bell.svg" alt="" className="theme-icon-dark shrink-0" />
+                    <ThemeIcon src="/icons/bell.svg" width={20} height={20} className="text-muted" />
                 </button>
             </div>
         </div>
