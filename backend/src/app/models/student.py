@@ -9,8 +9,9 @@ from sqlalchemy.sql.sqltypes import BigInteger, Numeric
 from app.base import Base
 
 if TYPE_CHECKING:
-    from app.models.job import SavedJob
+    from app.models.event import SavedJob
     from app.models.skill import StudentSkill
+    from app.models.user import User
 
 
 class StudentProfile(Base):
@@ -31,5 +32,6 @@ class StudentProfile(Base):
         server_default=func.now(), onupdate=func.now()
     )
 
+    user: Mapped["User"] = relationship(back_populates="student_profile")
     skills: Mapped[list["StudentSkill"]] = relationship(back_populates="student")
     saved_jobs: Mapped[list["SavedJob"]] = relationship(back_populates="student")

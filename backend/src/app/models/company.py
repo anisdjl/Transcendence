@@ -17,3 +17,27 @@ class Company(Base):
     url_website: Mapped[str | None] = mapped_column()
 
     job_offers: Mapped[list["JobOffer"]] = relationship(back_populates="company")
+
+
+class Source(Base):
+    __tablename__ = "source"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    code: Mapped[str] = mapped_column(unique=True)
+    name: Mapped[str] = mapped_column()
+
+
+class JobRole(Base):
+    __tablename__ = "job_role"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    code: Mapped[str] = mapped_column(unique=True)
+    name: Mapped[str] = mapped_column()
+
+
+class Sector(Base):
+    __tablename__ = "sector"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    code: Mapped[str] = mapped_column(unique=True)
+    name: Mapped[str] = mapped_column()
