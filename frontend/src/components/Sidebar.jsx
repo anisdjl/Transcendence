@@ -6,49 +6,50 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 08:40:54 by arouland          #+#    #+#             */
-/*   Updated: 2026/10/08 16:32:20 by arouland         ###   ########.fr       */
+/*   Updated: 2026/10/09 17:13:08 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 import SidebarSettings from "./SidebarSettings.jsx";
 import ThemeIcon from "./ThemeIcon.jsx";
+import { NavLink } from "react-router";
 
 const navigationItems = [
     {
         id: "offers",
+        to: "/offers",
         label: "Offres d'emploi",
         icon: "/icons/search.svg",
-        icon_dark: "/icons/dark/search.svg",
     },
     {
         id: "saved",
+        to: "/saved",
         label: "Offres sauvegardées",
         icon: "/icons/heart.svg",
-        icon_dark: "/icons/dark/heart.svg",
     },
     {
         id: "applications",
+        to: "/applications",
         label: "Mes candidatures",
         icon: "/icons/briefcase.svg",
-        icon_dark: "/icons/dark/briefcase.svg",
     },
     {
         id: "profile",
+        to: "/profile",
         label: "Mon profil",
         icon: "/icons/user.svg",
-        icon_dark: "/icons/dark/user.svg",
     },
     {
         id: "resources",
+        to: "/resources",
         label: "RTFM & ressources",
         icon: "/icons/book.svg",
-        icon_dark: "/icons/dark/book.svg",
     },
     {
         id: "submit",
+        to: "/submit",
         label: "Proposer une offre",
         icon: "/icons/plus.svg",
-        icon_dark: "/icons/dark/plus.svg",
     },
 ]
 
@@ -66,22 +67,21 @@ export default function Sidebar()
 
                 <nav aria-label="Navigation principale">
                     <ul className="flex flex-col gap-1">
-                        {navigationItems.map((item) => {
-                            const isActive = item.id === "offers";
-                            /* Par la suite remplacer par des buttons ! */
-                            return (
-                                <li key={item.id}>
-                                    <span aria-current={isActive ? "page" : undefined}
-                                    className={`flex h-11 items-center gap-3 rounded-[4px] p-2 text-[13px] leading-[19px] font-medium ${
-                                        isActive ? "bg-tint text-accent" : "text-muted"
-                                    }`}>
-                                        <ThemeIcon src={item.icon} className="text-muted" />
-                                        <span>{item.label}</span>
-                                    </span>
-                                </li>
-                            )
-                        })   
-                        }
+                        {navigationItems.map((item) => (
+                            <li key={item.id}>
+                                <NavLink to={item.to}
+                                        className={({isActive}) => 
+                                            `flex min-h-11 items-center gap-3 rounded-[4px] p-2 text-[13px] leading-[19px] font-medium
+                                            focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent
+                                            ${isActive ? "bg-tint text-accent" : "text-muted"}
+                                            `
+                                        }
+                                >
+                                    <ThemeIcon src={item.icon} className="text-muted" />
+                                    <span>{item.label}</span>
+                                </NavLink>
+                            </li>
+                        ))}
                     </ul>
                 </nav>
                 <SidebarSettings />
