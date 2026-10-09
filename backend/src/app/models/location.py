@@ -12,7 +12,7 @@ class Location(Base):
 
     id:         Mapped[int] = mapped_column(BigInteger, primary_key=True)
     code_insee: Mapped[str] = mapped_column(unique = True)
-    code_postal: Mapped[str] = mapped_column(index=True)
+    code_postal: Mapped[str | None] = mapped_column(index=True)
     name:       Mapped[str] = mapped_column(index= True)
     department_code: Mapped[str] = mapped_column(ForeignKey("department.code"), index=True)
     latitude: Mapped[Decimal | None] = mapped_column(Numeric(9, 6))
