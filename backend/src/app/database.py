@@ -18,7 +18,7 @@ engine = create_engine(DATABASE_URL)
 # Activate pgvector extension
 with engine.connect() as conn:
     conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
-    conn.commiy()
+    conn.commit()
 
 session_local = sessionmaker(bind=engine,
                              autoflush=False,
