@@ -20,8 +20,6 @@ class StudentProfile(Base):
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
     user_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("user.id"))
-    first_name: Mapped[str] = mapped_column()
-    last_name: Mapped[str] = mapped_column()
     phone: Mapped[str | None] = mapped_column()
     bio: Mapped[str | None] = mapped_column()
     cursus: Mapped[bool] = mapped_column()
