@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, status
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, ConfigDict
 from pwdlib import PasswordHash
 import jwt
 from jwt.exceptions import InvalidTokenError
@@ -8,9 +8,11 @@ import uuid
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from ..database import get_db
 from sqlalchemy import select
-from ..models import User
+from ..models import User, StudentProfile
 from sqlalchemy.orm import Session
 import string
+import random
+from datetime import datetime, timedelta, timezone
 
 class Settings(BaseSettings):
 	secret_key: str
@@ -27,25 +29,30 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 password_hash = PasswordHash.recommended()
 DUMMY_HASH = password_hash.hash("dummypassword")
 
-class UserOut(BaseModel):
-	id: int
+class AccessToken(BaseModel):
+	access_token: str
+	token_type: str = "bearer"
+	user_id: int
+	role: str
 	login: str
-	email: EmailStr
-	status: str
-    
-    class Config:
-        from_attribute = True
 
-class Register(BaseModel):
+	model_config = ConfigDict(from_attribute=True)
+
+
+class Register_stud(BaseModel):
 	first_name: str
 	last_name: str
 	login_stud: str
 	email: EmailStr
 	password: str
+	level: float
+	campus: str
 
-class Login(BaseModel):
-	login_stud: str
+class Register_staff(BaseModel):
+	email: EmailStr
 	password: str
+	login_staff: str
+
 
 def check_email(email: str, db: Session):
 	email_find = select(User).where(User.email == email)
@@ -70,8 +77,19 @@ def validate_password(password: str) -> bool:
   return has_upper and has_lower and has_digit and has_special
 
 
-@router.post("/register", response_model=UserOut, status_code=status.HTTP_201_CREATED)
-async def register(user: Register, db: Session = Depends(get_db)):
+def create_access_token(data: dict, expires_delta: timedelta | None = None):
+	to_encode = data.copy()
+	
+	expire = datetime.now(timezone.utc) + (expires_delta if expires_delta else timedelta(minutes=settings.access_token_expire_minutes))
+	
+	to_encode.update({"exp": expire})
+	
+	encoded_jwt = jwt.encode(to_encode, settings.secret_key, algorithm=settings.algorithm)
+
+	return encoded_jwt
+
+@router.post("/register/student", response_model=AccessToken, status_code=status.HTTP_201_CREATED)
+async def register(user: Register_stud, db: Session = Depends(get_db)):
 	"""Register thye new user, check if the email, login is not already used / check the psw if it contains maj min num"""
 
 	if validate_password(user.password) is False:
@@ -83,23 +101,78 @@ async def register(user: Register, db: Session = Depends(get_db)):
 	if check_login(user.login_stud, db) is not None:
 		raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Login already used")
 
-   hashed_password = password_hash.hash(user.password)
+	hashed_password = password_hash.hash(user.password)
 
-    new_user = User(
+	new_user = User(
         login=user.login_stud,
         email=user.email,
         password_hash=hashed_password,
+		role="student",
+		embedding=[random.uniform(-0.1, 0.1) for _ in range(384)],
+		student_profile = StudentProfile(
+			first_name=user.first_name,
+			last_name=user.last_name,
+			cursus=True,
+			level=user.level,
+			campus=user.campus,
+		),
     )
 	
-    db.add(new_user)
-    db.commit()
-    db.refresh(new_user)
+	db.add(new_user)
+	db.commit()
+	db.refresh(new_user)
 	
-    
-    return new_user
+	at = create_access_token(
+		data={"sub": str(new_user.id), "role": new_user.role}
+	)
+
+	return AccessToken(
+		access_token=at,
+		token_type="bearer",
+		user_id=new_user.id,
+		role=new_user.role,
+		login=new_user.login,
+	)
 
 
+@router.post("/register/staff", response_model=AccessToken, status_code=status.HTTP_201_CREATED)
+async def register(user: Register_staff, db: Session = Depends(get_db)):
+	"""Register thye new user, check if the email, login is not already used / check the psw if it contains maj min num"""
 
+	if validate_password(user.password) is False:
+		raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="invalid password, must contain at least 1 maj, 1 min, 1 num, 1 special character")
+
+	if check_email(user.email, db) is not None:
+		raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Email already used")
+	
+	if check_login(user.login_staff, db) is not None:
+		raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Login already used")
+
+	hashed_password = password_hash.hash(user.password)
+
+	new_user = User(
+        login=user.login_staff,
+        email=user.email,
+        password_hash=hashed_password,
+		role="staff",
+		embedding=[random.uniform(-0.1, 0.1) for _ in range(384)], # have to delete by making it none in the db models
+    )
+	
+	db.add(new_user)
+	db.commit()
+	db.refresh(new_user)
+	
+	at = create_access_token(
+		data={"sub": str(new_user.id), "role": new_user.role}
+	)
+
+	return AccessToken(
+		access_token=at,
+		token_type="bearer",
+		user_id=new_user.id,
+		role=new_user.role,
+		login=new_user.login,
+	)
 
 
 
