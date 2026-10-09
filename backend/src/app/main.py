@@ -10,17 +10,16 @@ from jwt.exceptions import InvalidTokenError
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from datetime import datetime, timedelta, timezone
 import httpx
-
 from app.database import engine, get_db
 from app.models import Base
 
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi import FastAPI
-from app.api.geo import generate_locations
+from app.api.geo.geo import generate_locations
 
 
 
-generate_locations()
+# generate_locations()
 
 app = FastAPI()
 

@@ -10,6 +10,7 @@ from ..database import get_db
 from sqlalchemy import select
 from ..models import User
 from sqlalchemy.orm import Session
+import string
 
 class Settings(BaseSettings):
 	secret_key: str
@@ -26,6 +27,14 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 password_hash = PasswordHash.recommended()
 DUMMY_HASH = password_hash.hash("dummypassword")
 
+class UserOut(BaseModel):
+	id: int
+	login: str
+	email: EmailStr
+	status: str
+    
+    class Config:
+        from_attribute = True
 
 class Register(BaseModel):
 	first_name: str
@@ -40,33 +49,54 @@ class Login(BaseModel):
 
 def check_email(email: str, db: Session):
 	email_find = select(User).where(User.email == email)
+	""" return the object if found or none"""
 	existing_email = db.execute(email_find).scalar_one_or_none()
 	return existing_email
 
 def check_login(login: str, db: Session):
 	login_find = select(User).where(User.login == login)
 	existing_login = db.execute(login_find).scalar_one_or_none()
+	return existing_login
 
-def add_user_to_db(user: Register, db: Session):
-	db.query()
+def validate_password(password: str) -> bool:
+  if len(password) < 8:
+    return False
+
+  has_upper = any(c.isupper() for c in password)
+  has_lower = any(c.islower() for c in password)
+  has_digit = any(c.isdigit() for c in password)
+  has_special = any(c in string.punctuation for c in password)
+
+  return has_upper and has_lower and has_digit and has_special
 
 
-@router.post("/register")
+@router.post("/register", response_model=UserOut, status_code=status.HTTP_201_CREATED)
 async def register(user: Register, db: Session = Depends(get_db)):
-	"""Register thye new user, check if the email, login is not already used / check the psw if
-	it contains maj min num"""
+	"""Register thye new user, check if the email, login is not already used / check the psw if it contains maj min num"""
 
-	if check_email(user.email, db) is None:
+	if validate_password(user.password) is False:
+		raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="invalid password, must contain at least 1 maj, 1 min, 1 num, 1 special character")
+
+	if check_email(user.email, db) is not None:
 		raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Email already used")
-
+	
 	if check_login(user.login_stud, db) is not None:
 		raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Login already used")
 
-	if check_password(user.password) is False:
-		raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Password must contain at least 1 maj, 1 min, 1 num and 1 special character")
+   hashed_password = password_hash.hash(user.password)
+
+    new_user = User(
+        login=user.login_stud,
+        email=user.email,
+        password_hash=hashed_password,
+    )
 	
+    db.add(new_user)
+    db.commit()
+    db.refresh(new_user)
 	
-	return user
+    
+    return new_user
 
 
 
