@@ -1,7 +1,7 @@
 from app.base import Base
-from app.models.catalog import JobRole, Sector, Source
-from app.models.company import Company
-from app.models.job import ContractType, JobOffer, SavedJob
+from app.models.company import Company, JobRole, Sector, Source
+from app.models.event import Event, SavedJob
+from app.models.job import ContractType, JobOffer
 from app.models.location import Department, Location, Region
 from app.models.skill import JobSkill, Skill, StudentSkill
 from app.models.student import StudentProfile
@@ -12,6 +12,7 @@ __all__ = (
     "Company",
     "ContractType",
     "Department",
+    "Event",
     "JobOffer",
     "JobRole",
     "JobSkill",
