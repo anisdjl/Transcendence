@@ -1,21 +1,22 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   SidebarSettings.jsx                                :+:      :+:    :+:   */
+/*   SidebarSettings.tsx                                :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 14:31:19 by arouland          #+#    #+#             */
-/*   Updated: 2026/10/10 11:55:40 by arouland         ###   ########.fr       */
+/*   Updated: 2026/10/10 12:29:18 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 import { useEffect, useState } from "react";
-import { useTransition } from "react";
 import { languages } from "../utils/i18n";
 import { useTranslation } from "react-i18next";
 
-function getInitialTheme()
+type Theme = "light" | "dark";
+
+function getInitialTheme() : Theme
 {
     try {
         const savedTheme = localStorage.getItem("jobboard-theme");
@@ -46,7 +47,7 @@ export default function SidebarSettings()
         }
     }, [theme])
 
-    function getButtonClasses(isSelected) {
+    function getButtonClasses(isSelected :  boolean) {
         const baseClasses = `flex border h-9 items-center justify-center rounded-[4px] text-sm font-medium 
             focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`;
 

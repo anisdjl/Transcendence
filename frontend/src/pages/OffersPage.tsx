@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   OffersPage.jsx                                     :+:      :+:    :+:   */
+/*   OffersPage.tsx                                     :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/06 12:40:25 by arouland          #+#    #+#             */
-/*   Updated: 2026/10/10 11:48:47 by arouland         ###   ########.fr       */
+/*   Updated: 2026/10/10 12:22:23 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,7 +17,7 @@ export default function OffersPage()
 {
     const { t } = useTranslation();
 
-    function handleSearch(query)
+    function handleSearch(query : string)
     {
         //TEMP
         console.log("Recherche validée : ", query);

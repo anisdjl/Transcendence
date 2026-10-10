@@ -1,16 +1,24 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   ThemeIcon.jsx                                      :+:      :+:    :+:   */
+/*   ThemeIcon.tsx                                      :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 15:53:05 by arouland          #+#    #+#             */
-/*   Updated: 2026/10/08 16:34:30 by arouland         ###   ########.fr       */
+/*   Updated: 2026/10/10 12:20:21 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-export default function ThemeIcon({src, alt = '', width = 18, height = 18, className = ''}) 
+type ThemeIconProps = {
+  src: string;
+  alt?: string;
+  width?: number;
+  height?: number;
+  className?: string;
+}
+
+export default function ThemeIcon({src, alt = '', width = 18, height = 18, className = ''} : ThemeIconProps) 
 {
   return (
     <span

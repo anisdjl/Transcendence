@@ -1,19 +1,24 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   Topbar.jsx                                         :+:      :+:    :+:   */
+/*   Topbar.tsx                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 15:05:14 by arouland          #+#    #+#             */
-/*   Updated: 2026/10/10 11:53:20 by arouland         ###   ########.fr       */
+/*   Updated: 2026/10/10 12:19:24 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 import ThemeIcon from "./ThemeIcon"
 import { useTranslation } from "react-i18next"
 
-export default function Topbar({pageTitle, streakCount})
+type TopbarProps = {
+    pageTitle: string;
+    streakCount: number;
+};
+
+export default function Topbar({pageTitle, streakCount} : TopbarProps)
 {
     const { t } = useTranslation();
 

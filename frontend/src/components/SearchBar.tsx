@@ -1,26 +1,31 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   SearchBar.jsx                                      :+:      :+:    :+:   */
+/*   SearchBar.tsx                                      :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 17:26:46 by arouland          #+#    #+#             */
-/*   Updated: 2026/10/10 11:54:18 by arouland         ###   ########.fr       */
+/*   Updated: 2026/10/10 12:22:04 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 import {useId, useState} from "react"
 import ThemeIcon from "./ThemeIcon"
 import { useTranslation } from "react-i18next";
+import type { FormEvent } from "react";
 
-export default function SearchBar({ onSearch })
+type SearchBarProps = {
+    onSearch : (query : string) => void;    
+}
+
+export default function SearchBar({ onSearch } : SearchBarProps)
 {
     const inputId = useId();
     const [draftQuery, setDraftQuery] = useState("");
     const { t } = useTranslation();
 
-    function handleSubmit(event) {
+    function handleSubmit(event :  FormEvent<HTMLFormElement>) {
         event.preventDefault();
         onSearch(draftQuery.trim());
     }

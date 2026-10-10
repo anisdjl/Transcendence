@@ -1,21 +1,27 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   router.jsx                                         :+:      :+:    :+:   */
+/*   router.tsx                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/09 12:01:19 by arouland          #+#    #+#             */
-/*   Updated: 2026/10/10 12:11:10 by arouland         ###   ########.fr       */
+/*   Updated: 2026/10/10 12:27:21 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 import { createBrowserRouter, Navigate } from "react-router"
-import App from "../App.jsx"
+import App from "../App"
 import OffersPage from "../pages/OffersPage"
 import { useTranslation } from "react-i18next";
+import { pageHandle } from "./pageTitles";
+import type { PageTitleKey } from "./pageTitles";
 
-function PagePlaceholder({titleKey})
+type PagePlaceholderProps = {
+    titleKey: PageTitleKey;
+}
+
+function PagePlaceholder({titleKey}: PagePlaceholderProps)
 {   
     const { t } = useTranslation();
 
@@ -46,37 +52,37 @@ export const router = createBrowserRouter([
             {
                 path: "offers",
                 element: <OffersPage />,
-                handle: { titleKey: "pages.offers"},
+                handle: pageHandle("pages.offers"),
             },
             {
                 path: "saved",
                 element: <PagePlaceholder titleKey="pages.saved" />,
-                handle: { titleKey: "pages.saved"},
+                handle: pageHandle("pages.saved"),
             },
             {
                 path: "applications",
                 element: <PagePlaceholder titleKey="pages.applications" />,
-                handle: { titleKey: "pages.applications"},
+                handle: pageHandle("pages.applications"),
             },
             {
                 path: "profile",
                 element: <PagePlaceholder titleKey="pages.profile" />,
-                handle: { titleKey: "pages.profile"},
+                handle: pageHandle("pages.profile"),
             },
             {
                 path: "resources",
                 element: <PagePlaceholder titleKey="pages.resources" />,
-                handle: { titleKey: "pages.resources" },
+                handle: pageHandle("pages.resources"),
             },
             {
                 path: "submit",
                 element: <PagePlaceholder titleKey="pages.submit" />,
-                handle: { titleKey: "pages.submit" },
+                handle: pageHandle("pages.submit"),
             },
             {
                 path: "*",
                 element: <PagePlaceholder titleKey="pages.notFound" />,
-                handle: { titleKey: "pages.notFound" },
+                handle: pageHandle("pages.notFound"),
             },
         ]
     }

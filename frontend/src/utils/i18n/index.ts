@@ -1,18 +1,18 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   index.js                                           :+:      :+:    :+:   */
+/*   index.ts                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/09 18:56:54 by arouland          #+#    #+#             */
-/*   Updated: 2026/10/09 19:03:25 by arouland         ###   ########.fr       */
+/*   Updated: 2026/10/10 12:30:19 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-import i18n, { init } from "i18next";
+import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
-import { resources } from "./resources.js";
+import { resources } from "./resources";
 
 export const languages = [
     {code:"fr", label:"FR", name:"Français"},
@@ -22,11 +22,11 @@ export const languages = [
 
 const storageKey = "language";
 
-function getInitialLanguage()
+function getInitialLanguage() : string
 {
     try {
         const savedLanguage = localStorage.getItem(storageKey);
-        if (languages.some((language) => language.code === savedLanguage))
+        if (savedLanguage !== null && languages.some((language) => language.code === savedLanguage))
             return savedLanguage;
     }
     catch {
@@ -36,7 +36,7 @@ function getInitialLanguage()
     return "en";
 }
 
-function syncLanguage(language) 
+function syncLanguage(language : string) 
 {
     document.documentElement.lang = language;
 

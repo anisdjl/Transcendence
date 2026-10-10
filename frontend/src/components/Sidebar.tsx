@@ -1,17 +1,17 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   Sidebar.jsx                                        :+:      :+:    :+:   */
+/*   Sidebar.tsx                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 08:40:54 by arouland          #+#    #+#             */
-/*   Updated: 2026/10/10 11:34:04 by arouland         ###   ########.fr       */
+/*   Updated: 2026/10/10 12:17:24 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-import SidebarSettings from "./SidebarSettings.jsx";
-import ThemeIcon from "./ThemeIcon.jsx";
+import SidebarSettings from "./SidebarSettings";
+import ThemeIcon from "./ThemeIcon";
 import { NavLink } from "react-router";
 import { useTranslation } from "react-i18next";
 
