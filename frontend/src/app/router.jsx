@@ -6,22 +6,32 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/09 12:01:19 by arouland          #+#    #+#             */
-/*   Updated: 2026/10/09 17:15:45 by arouland         ###   ########.fr       */
+/*   Updated: 2026/10/10 12:11:10 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 import { createBrowserRouter, Navigate } from "react-router"
 import App from "../App.jsx"
 import OffersPage from "../pages/OffersPage"
+import { useTranslation } from "react-i18next";
 
-function PagePlaceholder({title})
-{
-    return (
-        <header className="flex flex-col min-h-12 items-center">
-            <h1 className="text-[32px] leading-[45px] font-semibold">{title}</h1>
-            <p className="text-[32px] text-[red]">EN CONSTRUCTION...</p>
-        </header>
-    );
+function PagePlaceholder({titleKey})
+{   
+    const { t } = useTranslation();
+
+  return (
+    <header className="flex min-h-12 flex-col items-center">
+      <h1 className="text-[32px] leading-[45px] font-semibold">
+        {t(titleKey)}
+      </h1>
+
+      {titleKey !== "pages.notFound" && (
+        <p className="text-[32px] text-[red]">
+          {t("common.underConstruction")}
+        </p>
+      )}
+    </header>
+  );
 }
 
 export const router = createBrowserRouter([
@@ -36,37 +46,37 @@ export const router = createBrowserRouter([
             {
                 path: "offers",
                 element: <OffersPage />,
-                handle: { title: "Offres d'emploi"},
+                handle: { titleKey: "pages.offers"},
             },
             {
                 path: "saved",
-                element: <PagePlaceholder title="Offres sauvegardées" />,
-                handle: { title: "Offres sauvegardées"},
+                element: <PagePlaceholder titleKey="pages.saved" />,
+                handle: { titleKey: "pages.saved"},
             },
             {
                 path: "applications",
-                element: <PagePlaceholder title="Mes candidatures" />,
-                handle: { title: "Mes candidatures"},
+                element: <PagePlaceholder titleKey="pages.applications" />,
+                handle: { titleKey: "pages.applications"},
             },
             {
                 path: "profile",
-                element: <PagePlaceholder title="Mon profil" />,
-                handle: { title: "Mon profil"},
+                element: <PagePlaceholder titleKey="pages.profile" />,
+                handle: { titleKey: "pages.profile"},
             },
             {
                 path: "resources",
-                element: <PagePlaceholder title="RTFM & ressources" />,
-                handle: { title: "RTFM & ressources" },
+                element: <PagePlaceholder titleKey="pages.resources" />,
+                handle: { titleKey: "pages.resources" },
             },
             {
                 path: "submit",
-                element: <PagePlaceholder title="Proposer une offre" />,
-                handle: { title: "Proposer une offre" },
+                element: <PagePlaceholder titleKey="pages.submit" />,
+                handle: { titleKey: "pages.submit" },
             },
             {
                 path: "*",
-                element: <PagePlaceholder title="Page introuvable" />,
-                handle: { title: "Page introuvable" },
+                element: <PagePlaceholder titleKey="pages.notFound" />,
+                handle: { titleKey: "pages.notFound" },
             },
         ]
     }
