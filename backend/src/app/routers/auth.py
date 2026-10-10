@@ -7,7 +7,7 @@ from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 import uuid
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from ..database import get_db
-from sqlalchemy import select
+from sqlalchemy import select, or_
 from ..models import User, StudentProfile
 from sqlalchemy.orm import Session
 import string
@@ -175,54 +175,44 @@ async def register(user: Register_staff, db: Session = Depends(get_db)):
 	)
 
 
+def get_user_by_login_or_email(db: Session, identifier: str) -> User | None:
+    query_db = select(User).where(or_(User.login == identifier, User.email == identifier))
+    return db.execute(query_db).scalar_one_or_none()
 
 
+def authentificate_user(username: str, password: str, db: Session):
+    user = get_user_by_login_or_email(db, username)
+
+    if user:
+        is_valid = password_hash.verify(password, user.password_hash)
+    else:
+        password_hash.verify(password, DUMMY_HASH)
+        is_valid = False
+    
+    if is_valid is False:
+        return None
+    return user
+
+@router.post("/login", response_model=AccessToken)
+async def login_path(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
+    user = authentificate_user(form_data.username, form_data.password, db)
+
+    if not user:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Incorrect login or password",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    access_token = create_access_token(
+		data={"sub": str(user.id), "role": user.role}
+    )
+
+    return AccessToken(
+        access_token=access_token,
+        token_type="bearer",
+        user_id=user.id,
+        role=user.role,
+        login=user.login,
+    )
 
 
-
-
-
-# class RegisterRequest(BaseModel):
-# 	name: str
-# 	email: EmailStr
-# 	password: str
-# 	username: str
-# 	user_type: str | None
-
-# class LoginRequest(BaseModel):
-# 	email: EmailStr
-# 	password: str
-
-# def verify_password(plain_password, hashed_password):
-# 	""" to verify if the password entered by the user is the same than the one in the database"""
-# 	return password_hash.verify(plain_password, hashed_password)
-
-# def get_password_hash(password):
-# 	""" to hash the password entered by the user """
-# 	return password_hash.hash(password)
-
-# def check_email_already_used(email: str):
-# 	for user in fake_db:
-# 		if user.lower() == email.lower():
-# 			return True
-# 	return False
-
-# def check_username_already_used(email: str):
-# 	for user in fake_db:
-# 		if user.lower() == email.lower():
-# 			return True
-# 	return False
-
-# @router.post("/register")
-# async def register_user(user: RegisterRequest):
-# 	if check_email_already_used(user.email):
-# 		raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Email already used")
-
-# 	if check_username_already_used(user.username):
-# 		raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Username already used")
-	
-# 	hashed_pw = get_password_hash(user.password)
-# 	user_id = str(uuid.uuid4())
-# 	token = jwt.encode({"user_id": user_id}, SECRET_KEY, ALGORITHM)
-
-# 	return {"token": token, "user_id": user_id, "user_type": user.user_type}
