@@ -1,96 +1,218 @@
 from fastapi import APIRouter, Depends, HTTPException, status
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, ConfigDict
 from pwdlib import PasswordHash
 import jwt
 from jwt.exceptions import InvalidTokenError
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 import uuid
+from pydantic_settings import BaseSettings, SettingsConfigDict
+from ..database import get_db
+from sqlalchemy import select, or_
+from ..models import User, StudentProfile
+from sqlalchemy.orm import Session
+import string
+import random
+from datetime import datetime, timedelta, timezone
+
+class Settings(BaseSettings):
+	secret_key: str
+	algorithm: str = "HS256"
+	access_token_expire_minutes: int = 30
+	
+	model_config = SettingsConfigDict(extra="ignore")
+
+settings = Settings()
+
 
 router = APIRouter(prefix="/auth", tags=["auth"])
-
-SECRET_KEY = "8a4afcc792e7fd9123cd6fe86ec7858c71a7f30860854135ecdaeb860f09bee6"
-ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = 30
 
 password_hash = PasswordHash.recommended()
 DUMMY_HASH = password_hash.hash("dummypassword")
 
-# Simulation de ta base de données globale
-fake_db = {
-    "users": [
-        {
-            "id": 1,
-            "username": "johndoe",
-            "email": "johndoe@example.com",
-            "full_name": "John Doe",
-            "hashed_password": "$argon2id$v=19$m=65536,t=3,p=4$wagCPXjifgvUFBzq4hqe3w$CYaIb8sB+wtD+Vu/P4uod1+Qof8h+1g7bbDlBID48Rc",
-            "avatar_url": "https://cdn.intra.42.fr/users/default.png",
-            "disabled": False,
-        },
-        {
-            "id": 2,
-            "username": "alice",
-            "email": "alice@student.42.fr",
-            "full_name": "Alice Wonderland",
-            "hashed_password": "$argon2id$v=19$m=65536,t=3,p=4$wagCPXjifgvUFBzq4hqe3w$CYaIb8sB+wtD+Vu/P4uod1+Qof8h+1g7bbDlBID48Rc",
-            "avatar_url": "https://cdn.intra.42.fr/users/alice.png",
-            "disabled": False,
-        },
-        {
-            "id": 3,
-            "username": "bob42",
-            "email": "bob@student.42.fr",
-            "full_name": "Bob Builder",
-            "hashed_password": "$argon2id$v=19$m=65536,t=3,p=4$wagCPXjifgvUFBzq4hqe3w$CYaIb8sB+wtD+Vu/P4uod1+Qof8h+1g7bbDlBID48Rc",
-            "avatar_url": "https://cdn.intra.42.fr/users/bob.png",
-            "disabled": True,
-        },
-    ],
-    "games": [],
-    "friends": [],
-}
+class AccessToken(BaseModel):
+	access_token: str
+	token_type: str = "bearer"
+	user_id: int
+	role: str
+	login: str
 
-class RegisterRequest(BaseModel):
-	name: str
+	model_config = ConfigDict(from_attribute=True)
+
+
+class Register_stud(BaseModel):
+	first_name: str
+	last_name: str
+	login_stud: str
 	email: EmailStr
 	password: str
-	username: str
-	user_type: str | None
+	level: float
+	campus: str
 
-class LoginRequest(BaseModel):
+class Register_staff(BaseModel):
 	email: EmailStr
 	password: str
+	login_staff: str
 
-def verify_password(plain_password, hashed_password):
-	""" to verify if the password entered by the user is the same than the one in the database"""
-	return password_hash.verify(plain_password, hashed_password)
 
-def get_password_hash(password):
-	""" to hash the password entered by the user """
-	return password_hash.hash(password)
+def check_email(email: str, db: Session):
+	email_find = select(User).where(User.email == email)
+	""" return the object if found or none"""
+	existing_email = db.execute(email_find).scalar_one_or_none()
+	return existing_email
 
-def check_email_already_used(email: str):
-	for user in fake_db:
-		if user.lower() == email.lower():
-			return True
-	return False
+def check_login(login: str, db: Session):
+	login_find = select(User).where(User.login == login)
+	existing_login = db.execute(login_find).scalar_one_or_none()
+	return existing_login
 
-def check_username_already_used(email: str):
-	for user in fake_db:
-		if user.lower() == email.lower():
-			return True
-	return False
+def validate_password(password: str) -> bool:
+  if len(password) < 8:
+    return False
 
-@router.post("/register")
-async def register_user(user: RegisterRequest):
-	if check_email_already_used(user.email):
-		raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Email already used")
+  has_upper = any(c.isupper() for c in password)
+  has_lower = any(c.islower() for c in password)
+  has_digit = any(c.isdigit() for c in password)
+  has_special = any(c in string.punctuation for c in password)
 
-	if check_username_already_used(user.username):
-		raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Username already used")
+  return has_upper and has_lower and has_digit and has_special
+
+
+def create_access_token(data: dict, expires_delta: timedelta | None = None):
+	to_encode = data.copy()
 	
-	hashed_pw = get_password_hash(user.password)
-	user_id = str(uuid.uuid4())
-	token = jwt.encode({"user_id": user_id}, SECRET_KEY, ALGORITHM)
+	expire = datetime.now(timezone.utc) + (expires_delta if expires_delta else timedelta(minutes=settings.access_token_expire_minutes))
+	
+	to_encode.update({"exp": expire})
+	
+	encoded_jwt = jwt.encode(to_encode, settings.secret_key, algorithm=settings.algorithm)
 
-	return {"token": token, "user_id": user_id, "user_type": user.user_type}
+	return encoded_jwt
+
+@router.post("/register/student", response_model=AccessToken, status_code=status.HTTP_201_CREATED)
+async def register(user: Register_stud, db: Session = Depends(get_db)):
+	"""Register thye new user, check if the email, login is not already used / check the psw if it contains maj min num"""
+
+	if validate_password(user.password) is False:
+		raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="invalid password, must contain at least 1 maj, 1 min, 1 num, 1 special character")
+
+	if check_email(user.email, db) is not None:
+		raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Email already used")
+	
+	if check_login(user.login_stud, db) is not None:
+		raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Login already used")
+
+	hashed_password = password_hash.hash(user.password)
+
+	new_user = User(
+        login=user.login_stud,
+        email=user.email,
+        password_hash=hashed_password,
+		role="student",
+		embedding=[random.uniform(-0.1, 0.1) for _ in range(384)],
+		student_profile = StudentProfile(
+			first_name=user.first_name,
+			last_name=user.last_name,
+			cursus=True,
+			level=user.level,
+			campus=user.campus,
+		),
+    )
+	
+	db.add(new_user)
+	db.commit()
+	db.refresh(new_user)
+	
+	at = create_access_token(
+		data={"sub": str(new_user.id), "role": new_user.role}
+	)
+
+	return AccessToken(
+		access_token=at,
+		token_type="bearer",
+		user_id=new_user.id,
+		role=new_user.role,
+		login=new_user.login,
+	)
+
+
+@router.post("/register/staff", response_model=AccessToken, status_code=status.HTTP_201_CREATED)
+async def register(user: Register_staff, db: Session = Depends(get_db)):
+	"""Register thye new user, check if the email, login is not already used / check the psw if it contains maj min num"""
+
+	if validate_password(user.password) is False:
+		raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="invalid password, must contain at least 1 maj, 1 min, 1 num, 1 special character")
+
+	if check_email(user.email, db) is not None:
+		raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Email already used")
+	
+	if check_login(user.login_staff, db) is not None:
+		raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Login already used")
+
+	hashed_password = password_hash.hash(user.password)
+
+	new_user = User(
+        login=user.login_staff,
+        email=user.email,
+        password_hash=hashed_password,
+		role="staff",
+		embedding=[random.uniform(-0.1, 0.1) for _ in range(384)], # have to delete by making it none in the db models
+    )
+	
+	db.add(new_user)
+	db.commit()
+	db.refresh(new_user)
+	
+	at = create_access_token(
+		data={"sub": str(new_user.id), "role": new_user.role}
+	)
+
+	return AccessToken(
+		access_token=at,
+		token_type="bearer",
+		user_id=new_user.id,
+		role=new_user.role,
+		login=new_user.login,
+	)
+
+
+def get_user_by_login_or_email(db: Session, identifier: str) -> User | None:
+    query_db = select(User).where(or_(User.login == identifier, User.email == identifier))
+    return db.execute(query_db).scalar_one_or_none()
+
+
+def authentificate_user(username: str, password: str, db: Session):
+    user = get_user_by_login_or_email(db, username)
+
+    if user:
+        is_valid = password_hash.verify(password, user.password_hash)
+    else:
+        password_hash.verify(password, DUMMY_HASH)
+        is_valid = False
+    
+    if is_valid is False:
+        return None
+    return user
+
+@router.post("/login", response_model=AccessToken)
+async def login_path(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
+    user = authentificate_user(form_data.username, form_data.password, db)
+
+    if not user:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Incorrect login or password",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    access_token = create_access_token(
+		data={"sub": str(user.id), "role": user.role}
+    )
+
+    return AccessToken(
+        access_token=access_token,
+        token_type="bearer",
+        user_id=user.id,
+        role=user.role,
+        login=user.login,
+    )
+
+

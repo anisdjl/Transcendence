@@ -1,10 +1,10 @@
 secrets/tls.crt
 secrets/tls.key
 secrets/
+secrets/postgres_password.txt
 .env
 .env.*
 !.env.example
-secrets/
 
 # Python
 __pycache__/
