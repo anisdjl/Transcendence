@@ -16,8 +16,7 @@ class User(Base):
     __tablename__: str = "user"
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
-    first_name: Mapped[str] = mapped_column()
-    last_name: Mapped[str] = mapped_column()
+
     login: Mapped[str] = mapped_column(unique=True, index=True)
     email: Mapped[str] = mapped_column(unique=True, index=True)
     role: Mapped[str] = mapped_column(index=True)

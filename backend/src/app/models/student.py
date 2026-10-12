@@ -19,7 +19,11 @@ class StudentProfile(Base):
     __table_args__ = (UniqueConstraint("user_id", name="uq_student_profile_user_id"),)
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    first_name: Mapped[str] = mapped_column()
+    last_name: Mapped[str] = mapped_column()
     user_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("user.id"))
+
+    cv_file: Mapped[str| None] = mapped_column()
     phone: Mapped[str | None] = mapped_column()
     bio: Mapped[str | None] = mapped_column()
     cursus: Mapped[bool] = mapped_column()
