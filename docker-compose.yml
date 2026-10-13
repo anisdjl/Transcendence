@@ -10,8 +10,8 @@ services:
       - backend
     environment:
       - CORAZA_RULE_ENGINE=On
-      - PARANOIA=2
-      - BLOCKING_PARANOIA=2
+      - PARANOIA=1
+      - BLOCKING_PARANOIA=1
     secrets:
       - tls_key
       - tls_crt
