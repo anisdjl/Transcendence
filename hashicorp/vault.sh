@@ -21,7 +21,7 @@ vault write database/roles/fastapi-role \
     db_name=my-postgresql-database \
     creation_statements="CREATE ROLE \"{{name}}\" WITH LOGIN PASSWORD '{{password}}' VALID UNTIL '{{expiration}}'; \
                          GRANT ALL PRIVILEGES ON DATABASE \"${POSTGRES_DB}\" TO \"{{name}}\";" \
-    default_ttl="720h" max_ttl="8760h"
+    default_ttl="1h" max_ttl="24h"
 
 vault write -f database/rotate-root/my-postgresql-database
 
