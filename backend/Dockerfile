@@ -9,7 +9,7 @@ ENV UV_PYTHON_DOWNLOADS=0 \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PYTHONPATH=/app/src
-
+RUN apt-get update && apt-get install -y curl jq && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 
 # 1. On ne copie QUE les fichiers de lock/config
@@ -23,8 +23,11 @@ COPY src ./src
 COPY alembic.ini ./
 COPY alembic ./alembic
 
+COPY secrets_injection.sh /secrets_injection.sh
+RUN chmod +x /secrets_injection.sh
+
 # 4. On installe le projet s'il le faut (quasi instantané)
 RUN uv sync --locked --no-editable
-
 EXPOSE 8000
+ENTRYPOINT ["/secrets_injection.sh"]
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
