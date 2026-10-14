@@ -68,9 +68,15 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
     
     return user
 
+
+
+
 @router.get("/profile", response_model=UserProfileOut)
 def get_profile(current_user: User = Depends(get_current_user)):
     return current_user
+
+
+
 
 @router.patch("/profile/edit", response_model=UserProfileOut)
 def update_profile(user: UserPofileUpdate, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
