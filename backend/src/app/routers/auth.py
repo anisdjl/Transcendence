@@ -47,6 +47,8 @@ class Register_stud(BaseModel):
 	password: str
 	level: float
 	campus: str
+	phone: str | None = None
+	bio: str | None = None
 
 class Register_staff(BaseModel):
 	email: EmailStr
@@ -89,7 +91,7 @@ def create_access_token(data: dict, expires_delta: timedelta | None = None):
 	return encoded_jwt
 
 @router.post("/register/student", response_model=AccessToken, status_code=status.HTTP_201_CREATED)
-async def register(user: Register_stud, db: Session = Depends(get_db)):
+def register(user: Register_stud, db: Session = Depends(get_db)):
 	"""Register thye new user, check if the email, login is not already used / check the psw if it contains maj min num"""
 
 	if validate_password(user.password) is False:
@@ -136,7 +138,7 @@ async def register(user: Register_stud, db: Session = Depends(get_db)):
 
 
 @router.post("/register/staff", response_model=AccessToken, status_code=status.HTTP_201_CREATED)
-async def register(user: Register_staff, db: Session = Depends(get_db)):
+def register(user: Register_staff, db: Session = Depends(get_db)):
 	"""Register thye new user, check if the email, login is not already used / check the psw if it contains maj min num"""
 
 	if validate_password(user.password) is False:
@@ -194,7 +196,7 @@ def authentificate_user(username: str, password: str, db: Session):
     return user
 
 @router.post("/login", response_model=AccessToken)
-async def login_path(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
+def login_path(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
     user = authentificate_user(form_data.username, form_data.password, db)
 
     if not user:
