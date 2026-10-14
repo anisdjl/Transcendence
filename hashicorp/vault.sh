@@ -25,4 +25,4 @@ vault write database/roles/fastapi-role \
 
 vault write -f database/rotate-root/my-postgresql-database
 
-echo "[DEBUG] Vault pret, normalement, si sa fonctionne, sa devrait, ou pas"
+echo "[DEBUG] Vault pret"

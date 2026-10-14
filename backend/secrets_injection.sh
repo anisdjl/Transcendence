@@ -15,8 +15,7 @@ if [ "$DB_USER" = "null" ] || [ -z "$DB_USER" ]; then
     echo "Réponse de Vault : $VAULT_RESPONSE"
     exit 1
 fi
-
-# Injection dans la ram
+#injection
 mkdir -p /app/secrets
 echo -n "$DB_USER" > /app/secrets/postgres_user.txt
 echo -n "$DB_PASSWORD" > /app/secrets/postgres_password.txt

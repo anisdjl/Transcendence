@@ -1,4 +1,4 @@
-FROM hashicorp/vault:latest
+FROM docker.io/hashicorp/vault:latest
 USER root
 RUN apk add --no-cache postgresql-client
 
