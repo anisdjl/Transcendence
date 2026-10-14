@@ -12,7 +12,7 @@ def GetLogoViaName(name:str) -> str:
 
 def GetLogoViaWebsite(website_url: str) -> str:
     domain = urlparse(website_url).hostname
-    if domain is None:
+    if (domain is None):
         raise ValueError("Invalid website URL")
     domain = domain.removeprefix("www.")
     return f"https://img.logo.dev/{domain}"
