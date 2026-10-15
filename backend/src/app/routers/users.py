@@ -5,8 +5,10 @@ Routes dont j'ai besoin:
     - POST "" -> cree un nouvel utilisateur -> encoding
     - PATCH -> modifie un utilisateur : OK
     - DELETE -> Supprime un utilisateur
-    - GET "/{user_id}/recommendations" -> renvoie la liste des offres recommendees pour cet user
+    - GET "/{user_id}/recommendations" ->
+    renvoie la liste des offres recommendees pour cet user
 """
+
 import jwt
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
@@ -15,12 +17,12 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+# Adding ML hooks and recommend packs
+from app.reco import hooks
+
 from ..database import get_db
 from ..models import User
 from .auth import settings
-
-# Adding ML hooks and recommend packs
-from app.reco import hooks, recommend
 
 router = APIRouter(prefix="/api", tags=["profile"])
 
@@ -104,7 +106,9 @@ def update_profile(
 
     profile_stud_data = update_data.pop(
         "student_update", None
-    )  # pop va chercher student_update dans la liste et le pop en le return, et return none si il ne trouve rien
+    )
+    # pop va chercher student_update dans la liste et le pop en le return,
+    # et return none si il ne trouve rien
 
     if "email" in update_data and update_data["email"] is None:
         raise HTTPException(
@@ -123,7 +127,8 @@ def update_profile(
         ).scalar_one_or_none()
         if existing_email:
             raise HTTPException(
-                status_code=status.HTTP_409_CONFLICT, detail="Email already used"
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Email already used"
             )
 
     for key, value in update_data.items():
@@ -133,7 +138,8 @@ def update_profile(
         if current_user.student_profile is None:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Staff accounts do not have a student profile to update",
+                detail="Staff accounts do not have\
+ a student profile to update",
             )
         for key, value in profile_stud_data.items():
             setattr(current_user.student_profile, key, value)

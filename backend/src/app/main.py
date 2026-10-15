@@ -1,22 +1,13 @@
+
+# from fastapi.responses import RedirectResponse
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-# from fastapi.responses import RedirectResponse
-from typing import Any, Union, Annotated
-from pydantic import BaseModel, EmailStr
-from sqlalchemy.orm import Session
-from .routers import users, items, admin, auth, password
-from pwdlib import PasswordHash
-import jwt
-from jwt.exceptions import InvalidTokenError
-from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
-from datetime import datetime, timedelta, timezone
-import httpx
-from app.database import engine, get_db
+from app.database import engine
 from app.models import Base
 
-from .routers import auth, users
-
+from .routers import auth, password, users
 # generate_locations()
 
 app = FastAPI()

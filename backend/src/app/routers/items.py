@@ -1,3 +1,13 @@
+"""
+Note Hugo:
+
+Routes dont j'ai besoin:
+    - POST "" -> cree un nouvel utilisateur -> encoding
+    - PATCH -> modifie un utilisateur : OK
+    - DELETE -> Supprime un utilisateur
+    - GET "/{user_id}/recommendations" -> renvoie la liste des offres recommendees pour cet user
+"""
+
 # router = APIRouter(
 # 	prefix="/items", # nous sert a eviter de taper /items pour toutes les routes genre /items/{id} etc
 # 	tags=['items'], # permet de regrouper toutes les sous-routes de cette route dans la doc fastapi
@@ -27,10 +37,3 @@
 # 	if item_id != "plumbus":
 # 		raise HTTPException(status_code=403, detail="you can only update the item: plumbus")
 # 	return {"item_id": item_id, "name": "The great Plumbus"}
-Note Hugo:
-
-Routes dont j'ai besoin:
-    - POST "" -> cree un nouvel utilisateur -> encoding
-    - PATCH -> modifie un utilisateur : OK
-    - DELETE -> Supprime un utilisateur
-    - GET "/{user_id}/recommendations" -> renvoie la liste des offres recommendees pour cet user
