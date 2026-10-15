@@ -17,6 +17,7 @@ from .routers import auth, password, users
 
 _MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """
