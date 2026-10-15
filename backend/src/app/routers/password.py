@@ -11,7 +11,7 @@ from ..models import User
 from .auth import settings
 from sqlalchemy import or_, select
 from .users import UserProfileOut, get_current_user
-from .auth import validate_password, password_hash
+from .auth import validate_password, password_hash, settings
 
 router = APIRouter(prefix="/api", tags=["pasword"])
 
@@ -25,7 +25,6 @@ def change_password(new_user_password: ChangePassword, current_user: User = Depe
 	if not password_hash.verify(new_user_password.current_password, current_user.password_hash):
 		raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid current password")
 
-	print(current_user.password_hash)
 	if new_user_password.current_password == new_user_password.new_password:
 		raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="New password must be different from current password")
 	
@@ -35,5 +34,6 @@ def change_password(new_user_password: ChangePassword, current_user: User = Depe
 	current_user.password_hash = password_hash.hash(new_user_password.new_password)
 
 	db.commit()
-	print(current_user.password_hash)
 	return {"Message": "Password updated successfully"}
+
+# @router.post("/profile/forgot-password")
