@@ -1,6 +1,3 @@
-from fastapi import APIRouter, HTTPException, Depends
-
-
 # router = APIRouter(
 # 	prefix="/items", # nous sert a eviter de taper /items pour toutes les routes genre /items/{id} etc
 # 	tags=['items'], # permet de regrouper toutes les sous-routes de cette route dans la doc fastapi

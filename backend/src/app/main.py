@@ -1,4 +1,6 @@
-from fastapi import FastAPI, HTTPException, Depends, Response, status
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
 # from fastapi.responses import RedirectResponse
 from typing import Any, Union, Annotated
 from pydantic import BaseModel, EmailStr
@@ -13,11 +15,7 @@ import httpx
 from app.database import engine, get_db
 from app.models import Base
 
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi import FastAPI
-from app.api.geo.geo import generate_locations
-
-
+from .routers import auth, users
 
 # generate_locations()
 
