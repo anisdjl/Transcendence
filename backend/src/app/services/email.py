@@ -28,7 +28,3 @@ def send_email_password_reset(email_to: str, token: str) -> None:
 		server.starttls()
 		server.login(settings.smtp_user, settings.smtp_password)
 		server.send_message(msg)
-
-# /goinfre/adjelili/Transcendence/backend/src/app/services/email.py
-
-# podman compose exec backend python -c "from backend.src.app.services.email import send_email_password_reset; send_email_password_reset('nissoudjelili@gmail.com', 'test-token-123')"
