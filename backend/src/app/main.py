@@ -3,7 +3,7 @@ from fastapi import FastAPI, HTTPException, Depends, Response, status
 from typing import Any, Union, Annotated
 from pydantic import BaseModel, EmailStr
 from sqlalchemy.orm import Session
-from .routers import users, items, admin, auth
+from .routers import users, items, admin, auth, password
 from pwdlib import PasswordHash
 import jwt
 from jwt.exceptions import InvalidTokenError
@@ -36,3 +36,4 @@ Base.metadata.create_all(bind=engine)
 
 app.include_router(auth.router, prefix="/api")
 app.include_router(users.router)
+app.include_router(password.router)
