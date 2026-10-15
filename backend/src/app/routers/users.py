@@ -104,9 +104,7 @@ def update_profile(
 ):
     update_data = user.model_dump(exclude_unset=True)
 
-    profile_stud_data = update_data.pop(
-        "student_update", None
-    )
+    profile_stud_data = update_data.pop("student_update", None)
     # pop va chercher student_update dans la liste et le pop en le return,
     # et return none si il ne trouve rien
 
@@ -127,8 +125,7 @@ def update_profile(
         ).scalar_one_or_none()
         if existing_email:
             raise HTTPException(
-                status_code=status.HTTP_409_CONFLICT,
-                detail="Email already used"
+                status_code=status.HTTP_409_CONFLICT, detail="Email already used"
             )
 
     for key, value in update_data.items():
