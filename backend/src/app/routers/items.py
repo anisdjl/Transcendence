@@ -1,5 +1,12 @@
-from fastapi import APIRouter, HTTPException, Depends
+"""
+Note Hugo:
 
+Routes dont j'ai besoin:
+    - POST "" -> cree un nouvel utilisateur -> encoding
+    - PATCH -> modifie un utilisateur : OK
+    - DELETE -> Supprime un utilisateur
+    - GET "/{user_id}/recommendations" -> renvoie la liste des offres recommendees pour cet user
+"""
 
 # router = APIRouter(
 # 	prefix="/items", # nous sert a eviter de taper /items pour toutes les routes genre /items/{id} etc

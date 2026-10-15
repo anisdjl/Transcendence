@@ -1,4 +1,4 @@
-'''
+"""
 Recommender's pipeline:
 
 Each night, when the db is updated, we attribute a similarity
@@ -23,69 +23,63 @@ The score is computed this way:
 
     - When printing the offers, show those with the highest scores and
     the most recent value.
-'''
+"""
 
 from fastapi import FastAPI
-
 
 app = FastAPI()
 
 
-def get_filtered_candidates(user_id: str) -> list[job_id: str]:
-    '''
-        This functions look at a user's preferences and at
-        available job offers.
-        It returns a list of job_id corresponding to the job
-        offers that respect:
-            - job.location is in user's preffered locations
-            - job.salary range is in the user's preferred salary range
-            (if no info: yes)
-            - job.contract_type is in the user's preferred contracts
-    '''
-    pass
+def get_filtered_candidates(user_id: str) -> list[job_id:str]:
+    """
+    This functions look at a user's preferences and at
+    available job offers.
+    It returns a list of job_id corresponding to the job
+    offers that respect:
+        - job.location is in user's preffered locations
+        - job.salary range is in the user's preferred salary range
+        (if no info: yes)
+        - job.contract_type is in the user's preferred contracts
+    """
 
 
 def vectorize_user_profile():
-    '''
-        This function creates semantic embeddings of a user and store
-        it in the db using pgvector:
-        Each user has these vectors:
-            - v0: 'target role / position' (list)
-            - v1: 'experiences' + 'education' + 'free text'
-            - v3: 'skills'
-    '''
-    pass
+    """
+    This function creates semantic embeddings of a user and store
+    it in the db using pgvector:
+    Each user has these vectors:
+        - v0: 'target role / position' (list)
+        - v1: 'experiences' + 'education' + 'free text'
+        - v3: 'skills'
+    """
 
 
 def vectorize_job_offer():
-    '''
-        This function creates semantic embeddings of a job offer and store
-        it in the db using pgvector:
-        Each offer has these vectors:
-            - v0: 'job title'
-            - v1: 'job description'
-            - v3: 'skills'
-    '''
-    pass
+    """
+    This function creates semantic embeddings of a job offer and store
+    it in the db using pgvector:
+    Each offer has these vectors:
+        - v0: 'job title'
+        - v1: 'job description'
+        - v3: 'skills'
+    """
 
 
 def compute_cosin_similarities():
-    '''
-        For each job offer, this function walks through v0, v1, v2, ... and
-        computes the cosine_similarity
-        with each user's v0, v1, v2, v3...
-        Then it sums them up in the total similarity with this user
-        and store it.
+    """
+    For each job offer, this function walks through v0, v1, v2, ... and
+    computes the cosine_similarity
+    with each user's v0, v1, v2, v3...
+    Then it sums them up in the total similarity with this user
+    and store it.
 
-    '''
-    pass
+    """
 
 
 def generate_candidates():
-    '''
-        This
-    '''
-    pass
+    """
+    This
+    """
 
 
 if __name__ == "__main__":
