@@ -28,6 +28,7 @@ class StudentSkill(Base):
     skill_id: Mapped[int] = mapped_column(
         BigInteger, ForeignKey("skill.id"), primary_key=True
     )
+    skill: Mapped["Skill"] = relationship()
 
     student: Mapped["StudentProfile"] = relationship(back_populates="skills")
 
@@ -41,6 +42,7 @@ class JobSkill(Base):
     skill_id: Mapped[int] = mapped_column(
         BigInteger, ForeignKey("skill.id"), primary_key=True
     )
+    skill: Mapped["Skill"] = relationship()
     is_necessary: Mapped[bool] = mapped_column(default=False)
 
     job_offer: Mapped["JobOffer"] = relationship(back_populates="skills")

@@ -1,5 +1,5 @@
 """
-This module contains functions for measuring the accuracy of our 
+This module contains functions for measuring the accuracy of our
 recommendation system.
 """
 
@@ -11,7 +11,7 @@ def is_item_relevant() -> bool:
 
 
 def get_model_precision(k: int = 10) -> float:
-    '''
+    """
     Measures the proportion of recommended items in the top-k list
     that the use actually interacted with.
 
@@ -25,24 +25,24 @@ def get_model_precision(k: int = 10) -> float:
         - clicked on it
         - spent more than 30 seconds on the page (35 is max)
         - harder filtering: if it has been saved, if the user applied to it
-    '''
+    """
     return 0.23
 
 
 def get_model_recall(k: int = 10) -> float:
-    '''
+    """
     Measures the model's ability to find ALL the relevant items
     within the top-k recommendations.
 
     Computation:
-    -> recall = nb_relevant_items_in_top_k / 
+    -> recall = nb_relevant_items_in_top_k /
     total_nb_of_ground_truth_relevant_items
-    '''
+    """
     return 0.7
 
 
 def get_model_map(k: int = 10) -> float:
-    '''
+    """
     System-wide accuracy that heavily penalizes the model for placing relevant
     items lower down the list.
 
@@ -52,13 +52,13 @@ def get_model_map(k: int = 10) -> float:
     nb of relevant items (or min(k, total_relevant)).
     -> all users: arithmetic mean of users average precision
     -> MAP_k = (1 / |U|) * sum_1_|U|[(1 / Rel_u) * sum_1_K(P(i) * rel(i))]
-    '''
+    """
     return 0.65
 
 
 def get_model_ndcg(k: int = 10) -> float:
-    '''
-    Measures the quality of the ranking, accounting for both relevance and 
+    """
+    Measures the quality of the ranking, accounting for both relevance and
     position.
 
     Computation:
@@ -67,22 +67,22 @@ def get_model_ndcg(k: int = 10) -> float:
             -> Ideal_dcg_k: sort all relevant items from best to worst
             and calculate ht ideal DCG
             -> Noramlize: NDCG_k = DCG_k / IDCG_k
-    '''
+    """
     return 0.4
 
 
 def get_model_coverage() -> float:
-    '''
-        Measures the % of our inventory that the model is utilizing.
+    """
+    Measures the % of our inventory that the model is utilizing.
 
-        Computation:
-            - Collect the top-k recommendations generated for every
-            single user in the evaluation dataset
-            - extract all unique item IDs
-            - Divide this nb by the total number of items available
-            -> catalog_coverage = count_unique_items_recommended_across_users /
-            total number of unique items
-    '''
+    Computation:
+        - Collect the top-k recommendations generated for every
+        single user in the evaluation dataset
+        - extract all unique item IDs
+        - Divide this nb by the total number of items available
+        -> catalog_coverage = count_unique_items_recommended_across_users /
+        total number of unique items
+    """
     return 0.9
 
 
@@ -99,30 +99,32 @@ def get_model_freshness():
 
 
 def get_model_ctr():
-    '''
-        % of users who click on recommendations out of everyone who saw it.
+    """
+    % of users who click on recommendations out of everyone who saw it.
 
-        Computation:
-            -> ctr = total_nb_of_clicked_reco / total_nb_of_viewd_reco
-    '''
+    Computation:
+        -> ctr = total_nb_of_clicked_reco / total_nb_of_viewd_reco
+    """
     return 0.05
 
 
 def get_model_apply_rate():
-    '''
-        % of users who apply on recommendations out of everyone
-          who clicks on it.
+    """
+    % of users who apply on recommendations out of everyone
+      who clicks on it.
 
-        Computation:
-            -> ctr = total_nb_of_applied_reco / total_nb_of_clicked_reco
-    '''
+    Computation:
+        -> ctr = total_nb_of_applied_reco / total_nb_of_clicked_reco
+    """
     return 0.0025
 
 
 def display_date(now: dt.datetime = dt.datetime.now()):
-    print(f"{now.strftime("%b")} {now.strftime("%d")}, \
-{now.strftime("%Y")} - {now.strftime("%H")}:{now.strftime("%M")}\
-:{now.strftime("%S")}")
+    print(
+        f"{now.strftime('%b')} {now.strftime('%d')}, \
+{now.strftime('%Y')} - {now.strftime('%H')}:{now.strftime('%M')}\
+:{now.strftime('%S')}"
+    )
 
 
 if __name__ == "__main__":
@@ -149,5 +151,10 @@ metrics = [
 ]
 
 label_w = max(len(label) for label, _ in metrics)
-print("\n".join(f"\t- {label + ':':<{label_w + 1}}\
- {value:>8.2%}" for label, value in metrics))
+print(
+    "\n".join(
+        f"\t- {label + ':':<{label_w + 1}}\
+ {value:>8.2%}"
+        for label, value in metrics
+    )
+)
