@@ -38,7 +38,6 @@ def upgrade() -> None:
     )
     op.create_index(op.f('ix_event_job_offer_id'), 'event', ['job_offer_id'], unique=False)
     op.create_index(op.f('ix_event_user_id'), 'event', ['user_id'], unique=False)
-    op.add_column('user', sa.Column('password_hash', sa.String(), nullable=False))
     # ### end Alembic commands ###
 
 
