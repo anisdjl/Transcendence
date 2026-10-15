@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   resources.js                                       :+:      :+:    :+:   */
+/*   resources.ts                                       :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/09 18:40:10 by arouland          #+#    #+#             */
-/*   Updated: 2026/10/09 18:44:39 by arouland         ###   ########.fr       */
+/*   Updated: 2026/10/15 12:08:29 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -44,6 +44,16 @@ export const resources = {
         submit: "Rechercher",
         savedSearches: "Mes recherches sauvegardées",
       },
+      offer: {
+        salaryUnspecified: "Salaire non précisé",
+        stack: "Stack",
+        view: "Voir l’offre",
+        save: "Sauvegarder",
+        saved: "Sauvegardée",
+        saveLabel: "Sauvegarder l’offre : {{title}}",
+        published: "Publié le {{date}}",
+        notFound: "Offre introuvable",
+      },
     },
   },
 
@@ -80,6 +90,16 @@ export const resources = {
         submit: "Search",
         savedSearches: "My saved searches",
       },
+      offer: {
+        salaryUnspecified: "Salary not specified",
+        stack: "Stack",
+        view: "View offer",
+        save: "Save",
+        saved: "Saved",
+        saveLabel: "Save offer: {{title}}",
+        published: "Published on {{date}}",
+        notFound: "Offer not found",
+      },
     },
   },
 
@@ -115,6 +135,16 @@ export const resources = {
         placeholder: "Puesto, empresa o competencias",
         submit: "Buscar",
         savedSearches: "Mis búsquedas guardadas",
+      },
+      offer: {
+        salaryUnspecified: "Salario no indicado",
+        stack: "Stack",
+        view: "Ver oferta",
+        save: "Guardar",
+        saved: "Guardada",
+        saveLabel: "Guardar oferta: {{title}}",
+        published: "Publicado el {{date}}",
+        notFound: "Oferta no encontrada",
       },
     },
   },
