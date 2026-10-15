@@ -17,9 +17,6 @@ from .routers import auth, password, users
 
 _MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 
-ml_models = {}
-
-
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """
@@ -30,9 +27,9 @@ async def lifespan(app: FastAPI):
     The ML model is loaded only once.
     """
 
-    ml_models[_MODEL_NAME] = SentenceTransformer(_MODEL_NAME)
+    app.state.ml_model = _MODEL_NAME
     yield
-    ml_models.clear()
+    del app.state.ml_model
 
 
 app = FastAPI(lifespan=lifespan)
