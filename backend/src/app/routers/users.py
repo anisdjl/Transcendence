@@ -1,3 +1,12 @@
+"""
+Note Hugo:
+
+Routes dont j'ai besoin:
+    - POST "" -> cree un nouvel utilisateur -> encoding
+    - PATCH -> modifie un utilisateur : OK
+    - DELETE -> Supprime un utilisateur
+    - GET "/{user_id}/recommendations" -> renvoie la liste des offres recommendees pour cet user
+"""
 import jwt
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
@@ -9,6 +18,9 @@ from sqlalchemy.orm import Session
 from ..database import get_db
 from ..models import User
 from .auth import settings
+
+# Adding ML hooks and recommend packs
+from app.reco import hooks, recommend
 
 router = APIRouter(prefix="/api", tags=["profile"])
 
@@ -125,6 +137,9 @@ def update_profile(
             )
         for key, value in profile_stud_data.items():
             setattr(current_user.student_profile, key, value)
+
+    # Hook Function that triggers the encoding phase
+    hooks.on_user_updated(user)
 
     db.commit()
     db.refresh(current_user)
