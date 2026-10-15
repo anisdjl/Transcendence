@@ -82,11 +82,50 @@ def forget_password(
 
 	if user:
 		token = create_reset_token(user)
-		background_tasks.add_task(send_email_password_reset, user.email. token)
+		background_tasks.add_task(send_email_password_reset, user.email, token)
 	
 	return {
       "message": (
-          "Si cet email correspond à un compte, un lien de réinitialisation vous"
-          " a été envoyé."
+          "If this email corresponds to an account, a reset link will be sent to you."
+          "has been sent. "
       )
     }
+
+@router.post("/profile/reset-password")
+def reset_password(payload: ResetPassword, db: Session = Depends(get_db)):
+	invalid_token_error = HTTPException(
+		status_code=status.HTTP_400_BAD_REQUEST,
+		detail="Invalid or expired token",
+	)
+
+	try:
+		unverified = jwt.decode(payload.token, options={"verify_signature": False})
+		user_id = unverified.get("sub")
+		token_type = unverified.get("type")
+		if not user_id or token_type != "reset_password":
+			raise invalid_token_error
+
+	except PyJWTError:
+		raise invalid_token_error
+	
+	user = db.get(User, int(user_id))
+	if not user:
+		raise invalid_token_error
+
+	dynamic_secret = f"{settings.secret_key}{user.password_hash}"
+	try:
+		jwt.decode(payload.token, dynamic_secret, algorithms=[settings.algorithm])
+	except PyJWTError:
+		raise invalid_token_error
+
+	
+	if password_hash.verify(payload.new_password, user.password_hash):
+		raise HTTPException(
+        status_code=status.HTTP_400_BAD_REQUEST,
+        detail="The new password must be different than the old one",
+    )
+
+	user.password_hash = password_hash.hash(payload.new_password)
+	db.commit()
+
+	return {"Message": "password changed successfully"}
