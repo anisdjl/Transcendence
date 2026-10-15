@@ -14,7 +14,7 @@ if TYPE_CHECKING:
 class Skill(Base):
     __tablename__: str = "skill"
 
-    id:   Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
     name: Mapped[str] = mapped_column()
     slug: Mapped[str] = mapped_column(index=True, unique=True)
 
@@ -22,8 +22,12 @@ class Skill(Base):
 class StudentSkill(Base):
     __tablename__: str = "student_skill"
 
-    student_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("student_profile.id"), primary_key=True)
-    skill_id:   Mapped[int] = mapped_column(BigInteger, ForeignKey("skill.id"), primary_key=True)
+    student_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("student_profile.id"), primary_key=True
+    )
+    skill_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("skill.id"), primary_key=True
+    )
 
     student: Mapped["StudentProfile"] = relationship(back_populates="skills")
 
@@ -31,8 +35,12 @@ class StudentSkill(Base):
 class JobSkill(Base):
     __tablename__: str = "job_skill"
 
-    job_offer_id: Mapped[int]  = mapped_column(BigInteger, ForeignKey("job_offer.id"), primary_key=True)
-    skill_id:     Mapped[int]  = mapped_column(BigInteger, ForeignKey("skill.id"), primary_key=True)
+    job_offer_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("job_offer.id"), primary_key=True
+    )
+    skill_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("skill.id"), primary_key=True
+    )
     is_necessary: Mapped[bool] = mapped_column(default=False)
-    
+
     job_offer: Mapped["JobOffer"] = relationship(back_populates="skills")

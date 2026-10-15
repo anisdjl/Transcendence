@@ -1,6 +1,6 @@
 from os import environ
 
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker
 
 def get_secret(file_path: str):
@@ -19,9 +19,17 @@ POSTGRES_HOST = environ.get("POSTGRES_HOST", "postgresql")
 
 DATABASE_URL = f"postgresql+psycopg://{POSTGRES_USER}:{POSTGRES_PASSWORD}@{POSTGRES_HOST}:{POSTGRES_PORT}/{POSTGRES_DB}"
 
+DATABASE_URL = f"postgresql+psycopg://{POSTGRES_USER}:\
+{POSTGRES_PASSWORD}@postgresql:{POSTGRES_PORT}/{POSTGRES_DB}"
+
 engine = create_engine(DATABASE_URL)
 
-session_local = sessionmaker(bind=engine ,autoflush=False, autocommit=False)
+# Activate pgvector extension
+with engine.connect() as conn:
+    conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
+    conn.commit()
+
+session_local = sessionmaker(bind=engine, autoflush=False, autocommit=False)
 
 def get_db():
     db = session_local()

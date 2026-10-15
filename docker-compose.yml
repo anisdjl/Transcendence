@@ -38,7 +38,10 @@ services:
       - Transcendance_network
 
   backend:
-    build: ./backend
+    build:
+      context: ./backend
+      args:
+        INSTALL_DEV: "1"
     image: transcendance:backend
     restart: always
     volumes:
@@ -46,8 +49,8 @@ services:
       - ./backend/alembic:/app/alembic
       - ./backend/alembic.ini:/app/alembic.ini
     depends_on:
-      postgresql: # !
-        condition: service_started
+      postgresql:
+        condition: service_healthy
       vault-init:
         condition: service_completed_successfully
     env_file:
@@ -73,6 +76,11 @@ services:
       - postgres_password
     volumes:
       - database_volume:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 12
     networks:
       - Transcendance_network
 
