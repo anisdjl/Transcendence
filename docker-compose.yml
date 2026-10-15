@@ -34,7 +34,10 @@ services:
       - Transcendance_network
 
   backend:
-    build: ./backend
+    build:
+      context: ./backend
+      args:
+        INSTALL_DEV: "1"
     image: transcendance:backend
     restart: always
     volumes:
