@@ -10,8 +10,8 @@ POSTGRES_PORT = environ.get("POSTGRES_PORT", "5432")
 with open("/run/secrets/postgres_password") as f:
     POSTGRES_PASSWORD = f.read().strip()
 
-DATABASE_URL = (f"postgresql+psycopg://{POSTGRES_USER}:\
-{POSTGRES_PASSWORD}@postgresql:{POSTGRES_PORT}/{POSTGRES_DB}")
+DATABASE_URL = f"postgresql+psycopg://{POSTGRES_USER}:\
+{POSTGRES_PASSWORD}@postgresql:{POSTGRES_PORT}/{POSTGRES_DB}"
 
 engine = create_engine(DATABASE_URL)
 
@@ -20,9 +20,7 @@ with engine.connect() as conn:
     conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
     conn.commit()
 
-session_local = sessionmaker(bind=engine,
-                             autoflush=False,
-                             autocommit=False)
+session_local = sessionmaker(bind=engine, autoflush=False, autocommit=False)
 
 
 def get_db():
