@@ -1,5 +1,6 @@
 from typing import TYPE_CHECKING
 
+from sqlalchemy import CheckConstraint, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.sql.sqltypes import BigInteger
 
@@ -14,29 +15,17 @@ class Company(Base):
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
     name: Mapped[str] = mapped_column(index=True)
+    siren: Mapped[str | None] = mapped_column(String(9), unique=True)
     url_website: Mapped[str | None] = mapped_column()
 
     job_offers: Mapped[list["JobOffer"]] = relationship(back_populates="company")
 
-
-class Source(Base):
-    __tablename__ = "source"
-
-    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
-    code: Mapped[str] = mapped_column(unique=True)
-    name: Mapped[str] = mapped_column()
-
+    __table_args__ = (
+        CheckConstraint("siren ~ '^[0-9]{9}$'", name="ck_company_siren_format"),
+    )
 
 class JobRole(Base):
     __tablename__ = "job_role"
-
-    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
-    code: Mapped[str] = mapped_column(unique=True)
-    name: Mapped[str] = mapped_column()
-
-
-class Sector(Base):
-    __tablename__ = "sector"
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
     code: Mapped[str] = mapped_column(unique=True)
