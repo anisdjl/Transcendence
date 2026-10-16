@@ -1,4 +1,5 @@
 #!/bin/bash
+# set -eux # [Pour du Debug]
 set -e
 
 echo "[DEBUG] Injection"
@@ -15,6 +16,7 @@ if [ "$DB_USER" = "null" ] || [ -z "$DB_USER" ]; then
     echo "Réponse de Vault : $VAULT_RESPONSE"
     exit 1
 fi
+
 #injection
 mkdir -p /app/secrets
 echo -n "$DB_USER" > /app/secrets/postgres_user.txt

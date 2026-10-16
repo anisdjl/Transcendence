@@ -8,6 +8,12 @@ export VAULT_ADDR='http://vault:8200'
 
 DB_ROOT_PASSWORD=$(cat /run/secrets/postgres_password)
 export VAULT_TOKEN=$(cat /run/secrets/vault_token)
+
+if vault secrets list | grep -q "^database/"; then
+  echo "[DEBUG] Deja actif, exit 0 (normal)"
+  exit 0
+fi
+
 vault secrets enable database || true
 
 vault write database/config/my-postgresql-database \
