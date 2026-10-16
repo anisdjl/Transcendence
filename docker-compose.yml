@@ -8,13 +8,17 @@ services:
     depends_on:
       - frontend
       - backend
+    environment:
+      - CORAZA_RULE_ENGINE=On
+      - PARANOIA=1
+      - BLOCKING_PARANOIA=1
     secrets:
       - tls_key
       - tls_crt
     volumes:
-        - ./postgresql/erd:/usr/share/nginx/database:ro
+      - ./postgresql/erd:/usr/share/nginx/database:ro
     ports:
-      - "${HTTPS_PORT}:443"
+      - "${HTTPS_PORT}:8443"
     networks:
       Transcendance_network:
         aliases:
@@ -44,21 +48,32 @@ services:
       - ./backend/src:/app/src
       - ./backend/alembic:/app/alembic
       - ./backend/alembic.ini:/app/alembic.ini
+      - cv_files_volume:/app/downloads/cv
     depends_on:
       postgresql:
         condition: service_healthy
+      vault-init:
+        condition: service_completed_successfully
     env_file:
       - .env
+    environment:
+      - POSTGRES_HOST=postgresql
+      - POSTGRES_DB=${POSTGRES_DB}
     secrets:
-      - postgres_password
+      - vault_token
+    tmpfs:
+      - /app/secrets
     networks:
       - Transcendance_network
 
   postgresql:
-    image: docker.io/pgvector/pgvector:pg17
+    build: ./postgresql
+    image: transcendance:postgresql
     restart: always
     env_file:
       - .env
+    environment:
+      - POSTGRES_PASSWORD_FILE=/run/secrets/postgres_password
     secrets:
       - postgres_password
     volumes:
@@ -98,6 +113,36 @@ services:
     networks:
       - Transcendance_network
 
+  vault:
+    image: transcendance:hashicorp
+    build:
+      context: ./hashicorp
+    restart: unless-stopped
+    environment:
+      VAULT_DEV_LISTEN_ADDRESS: "0.0.0.0:8200"
+    secrets:
+      - vault_token
+    ports:
+      - "8200:8200"
+    networks:
+      - Transcendance_network
+
+  vault-init:
+    image: transcendance:hashicorp-init
+    build:
+      context: ./hashicorp/init
+    depends_on:
+      - vault
+      - postgresql
+    environment:
+          POSTGRES_USER: "${POSTGRES_USER}"
+          POSTGRES_DB: "${POSTGRES_DB}"
+    secrets:
+      - postgres_password
+      - vault_token
+    networks:
+      - Transcendance_network
+
 secrets:
   tls_key:
     file: ./secrets/tls.key
@@ -105,9 +150,13 @@ secrets:
     file: ./secrets/tls.crt
   postgres_password:
     file: ./secrets/postgres_password.txt
+  vault_token:
+    file: ./secrets/vault_token.txt
 
 networks:
   Transcendance_network:
 
 volumes:
   database_volume:
+
+  cv_files_volume:
