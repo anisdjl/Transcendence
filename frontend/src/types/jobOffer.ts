@@ -6,23 +6,44 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/12 12:59:28 by arouland          #+#    #+#             */
-/*   Updated: 2026/10/12 16:54:55 by arouland         ###   ########.fr       */
+/*   Updated: 2026/10/16 12:03:46 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 export interface JobOffer {
     id: number;
+    external_id: string | null;
     title: string;
     description: string | null;
 
-    company : {
+    company: {
         id: number;
         name: string;
         url_website: string | null;
-    };
+    }
+
+    source: {
+        id: number;
+        code: string;
+        name: string;
+    }
+
+    submitted_by_user_id: number | null;
 
     contract_type: {
         id: number;
+        name: string;
+    } | null;
+
+    job_role: {
+        id: number;
+        code: string;
+        name: string;
+    } | null;
+
+    sector: {
+        id: number;
+        code: string;
         name: string;
     } | null;
 
@@ -35,9 +56,12 @@ export interface JobOffer {
     remote_level: number | null;
     salary_min: number | null;
     salary_max: number | null;
-    start_date: string | null;
-    published_at: string | null;
     application_url: string | null;
+    start_date: string | null;
+    status: string;
+    published_at: string | null;
+    created_at: string;
+    updated_at: string;
 
     skills: {
         id: number;

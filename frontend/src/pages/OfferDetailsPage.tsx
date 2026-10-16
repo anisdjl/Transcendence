@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/14 15:56:31 by arouland          #+#    #+#             */
-/*   Updated: 2026/10/15 12:51:12 by arouland         ###   ########.fr       */
+/*   Updated: 2026/10/16 12:06:32 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -30,7 +30,7 @@ export default function OfferDetailsPage()
             </Link>
             {!offer ? (
                 <h1 className="text-2xl font-semibold">
-                    {t("offers.notFound")}
+                    {t("offer.notFound")}
                 </h1>
             ) : (
                 <article className="flex min-w-0 flex-col gap-4">

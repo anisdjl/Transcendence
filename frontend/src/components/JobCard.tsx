@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/12 16:54:12 by arouland          #+#    #+#             */
-/*   Updated: 2026/10/15 12:59:34 by arouland         ###   ########.fr       */
+/*   Updated: 2026/10/16 12:05:50 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -53,7 +53,7 @@ export default function JobCard({offer, onToggleSaved} : JobCardProps)
                 </header>
 
                 {offer.description && (
-                    <p className="text-[13px] leading-[19px] [overflow-wrap:anywhere]">
+                    <p className="line-clamp-3 text-[13px] leading-[19px] [overflow-wrap:anywhere]">
                         {offer.description}
                     </p>
                 )}
