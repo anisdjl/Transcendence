@@ -109,9 +109,7 @@ def create_access_token(data: dict, expires_delta: timedelta | None = None):
 
 
 @router.post(
-    "/register/student",
-    response_model=AccessToken,
-    status_code=status.HTTP_201_CREATED
+    "/register/student", response_model=AccessToken, status_code=status.HTTP_201_CREATED
 )
 def register_student(user: Register_stud, db: Session = Depends(get_db)):
     """Register thye new user, check if the email, \
@@ -126,14 +124,12 @@ login is not already used / check the psw if it contains maj min num"""
 
     if check_email(user.email, db) is not None:
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Email already used"
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Email already used"
         )
 
     if check_login(user.login_stud, db) is not None:
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Login already used"
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Login already used"
         )
 
     hashed_password = password_hash.hash(user.password)
@@ -157,9 +153,7 @@ login is not already used / check the psw if it contains maj min num"""
     db.commit()
     db.refresh(new_user)
 
-    at = create_access_token(
-        data={"sub": str(new_user.id),
-              "role": new_user.role})
+    at = create_access_token(data={"sub": str(new_user.id), "role": new_user.role})
 
     return AccessToken(
         access_token=at,
@@ -171,9 +165,7 @@ login is not already used / check the psw if it contains maj min num"""
 
 
 @router.post(
-    "/register/staff",
-    response_model=AccessToken,
-    status_code=status.HTTP_201_CREATED
+    "/register/staff", response_model=AccessToken, status_code=status.HTTP_201_CREATED
 )
 def register_staff(user: Register_staff, db: Session = Depends(get_db)):
     """Register thye new user, check if the email, login is not already used /\
@@ -188,14 +180,12 @@ def register_staff(user: Register_staff, db: Session = Depends(get_db)):
 
     if check_email(user.email, db) is not None:
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Email already used"
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Email already used"
         )
 
     if check_login(user.login_staff, db) is not None:
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Login already used"
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Login already used"
         )
 
     hashed_password = password_hash.hash(user.password)
@@ -214,8 +204,7 @@ def register_staff(user: Register_staff, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(new_user)
 
-    at = create_access_token(
-        data={"sub": str(new_user.id), "role": new_user.role})
+    at = create_access_token(data={"sub": str(new_user.id), "role": new_user.role})
 
     return AccessToken(
         access_token=at,
@@ -249,8 +238,7 @@ def authentificate_user(username: str, password: str, db: Session):
 
 @router.post("/login", response_model=AccessToken)
 def login_path(
-    form_data: OAuth2PasswordRequestForm = Depends(),
-    db: Session = Depends(get_db)
+    form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)
 ):
     user = authentificate_user(form_data.username, form_data.password, db)
 
@@ -261,8 +249,7 @@ def login_path(
             headers={"WWW-Authenticate": "Bearer"},
         )
 
-    access_token = create_access_token(
-        data={"sub": str(user.id), "role": user.role})
+    access_token = create_access_token(data={"sub": str(user.id), "role": user.role})
 
     return AccessToken(
         access_token=access_token,
