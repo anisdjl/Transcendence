@@ -4,7 +4,47 @@ Hooks contains functions triggered by HTTP requests on users and items.
 
 from fastapi import Request
 
-from app.models import JobOffer, User
+from app.models import JobOffer, User, JobSkill, Skill, StudentProfile
+
+
+def create_user_string_feature(user: User) -> str:
+    str = "Role: " + ". "
+
+    # for i in range(len(user.skills)):
+    #     if i == 0:
+    #         str += "Skills: "
+    #     str_skill = Skill[user.skills[i].skill_id]
+    #     str += str_skill
+    #     if i < len(user.skills):
+    #         str += ", "
+    #     else:
+    #         str += ". "
+
+    # if user.description is not None:
+    #     str += "Description: "
+    #     str += user.description
+
+    return str
+
+
+def create_offer_string_feature(offer: JobOffer) -> str:
+    str = "Role: " + offer.title + ". "
+
+    for i in range(len(offer.skills)):
+        if i == 0:
+            str += "Skills: "
+        str_skill = Skill[offer.skills[i].skill_id]
+        str += str_skill
+        if i < len(offer.skills):
+            str += ", "
+        else:
+            str += ". "
+
+    if offer.description is not None:
+        str += "Description: "
+        str += offer.description
+
+    return str
 
 
 async def create_user_embedding(user: User, request: Request):

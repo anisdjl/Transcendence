@@ -32,10 +32,7 @@ async def lifespan(app: FastAPI):
     del app.state.ml_model
 
 
-app = FastAPI(
-    redirect_slashes=True,
-    lifespan=lifespan
-    )
+app = FastAPI(redirect_slashes=True, lifespan=lifespan)
 
 
 app.add_middleware(
