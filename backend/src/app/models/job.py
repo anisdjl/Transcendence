@@ -2,7 +2,10 @@ from datetime import date, datetime
 from typing import TYPE_CHECKING
 
 from pgvector.sqlalchemy import Vector
-from sqlalchemy import BigInteger, CheckConstraint, ForeignKey, func
+
+# REVIEW-FIX: removed the unused `alias` import (`aliased`, which the query
+# needs, comes from sqlalchemy.orm and is used in reco/hooks.py).
+from sqlalchemy import BigInteger, CheckConstraint, ForeignKey, Index, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.base import Base
@@ -55,13 +58,22 @@ class JobOffer(Base):
     skills: Mapped[list["JobSkill"]] = relationship(back_populates="job_offer")
 
     # Item Embedding
-    embedding: Mapped[list[float]] = mapped_column(Vector(384))
+    embedding: Mapped[list[float] | None] = mapped_column(Vector(384))
 
     __table_args__ = (
         CheckConstraint("salary_min >= 0", name="ck_salary_min"),
         CheckConstraint("salary_max >= 0", name="ck_salary_max"),
         CheckConstraint("salary_min <= salary_max", name="ck_salary_range"),
     )
+
+
+Index(
+    "hnsw_cosine_idx",
+    JobOffer.embedding,
+    postgresql_using="hnsw",
+    postgresql_ops={"embedding": "vector_cosine_ops"},
+    postgresql_with={"m": 32, "ef_construction": 200},
+)
 
 
 class ContractType(Base):
