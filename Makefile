@@ -35,6 +35,9 @@ format:
 	$(RUN_BACKEND_NODEPS) ruff format .
 	$(RUN_BACKEND_NODEPS) ruff check --fix .
 
+test:
+	cd backend && uv run pytest -v
+
 # Delete Python caches
 clean:
 	find backend -type d \( -name __pycache__ -o -name .pytest_cache -o -name .ruff_cache -o -name .mypy_cache \) -prune -exec rm -rf {} +
@@ -48,4 +51,4 @@ re: down all
 # Warning: delete the volumes
 reset: fclean all
 
-.PHONY: all up secrets down build logs lint format clean fclean re reset
+.PHONY: all up secrets down build logs lint format clean fclean re reset test test-cov up down build logs

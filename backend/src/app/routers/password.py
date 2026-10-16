@@ -1,5 +1,5 @@
-from fastapi import APIRouter, Depends, HTTPException, status
-from pydantic import BaseModel, Field
+from fastapi import APIRouter, Depends, HTTPException, status, BackgroundTasks
+from pydantic import BaseModel, Field, EmailStr
 from sqlalchemy.orm import Session
 from ..services.email import send_email_password_reset
 from ..database import get_db
@@ -98,6 +98,7 @@ def reset_password(payload: ResetPassword, db: Session = Depends(get_db)):
 		detail="Invalid or expired token",
 	)
 
+	"""we first try to find the user in the database without checking the token"""
 	try:
 		unverified = jwt.decode(payload.token, options={"verify_signature": False})
 		user_id = unverified.get("sub")
@@ -108,10 +109,12 @@ def reset_password(payload: ResetPassword, db: Session = Depends(get_db)):
 	except PyJWTError:
 		raise invalid_token_error
 	
+	"""we find the user"""
 	user = db.get(User, int(user_id))
 	if not user:
 		raise invalid_token_error
 
+	"""only now we check if the token is valid"""
 	dynamic_secret = f"{settings.secret_key}{user.password_hash}"
 	try:
 		jwt.decode(payload.token, dynamic_secret, algorithms=[settings.algorithm])
@@ -124,6 +127,9 @@ def reset_password(payload: ResetPassword, db: Session = Depends(get_db)):
         status_code=status.HTTP_400_BAD_REQUEST,
         detail="The new password must be different than the old one",
     )
+
+	if validate_password(payload.new_password) is False:
+		raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="invalid password, must contain at least 1 maj, 1 min, 1 num, 1 special character")
 
 	user.password_hash = password_hash.hash(payload.new_password)
 	db.commit()
