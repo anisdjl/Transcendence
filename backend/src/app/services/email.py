@@ -3,6 +3,7 @@ import smtplib
 from email.message import EmailMessage
 
 from app.routers.auth import settings
+from app.settings import settings
 
 
 def send_email_password_reset(email_to: str, token: str) -> None:
