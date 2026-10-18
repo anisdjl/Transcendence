@@ -1,5 +1,23 @@
 secrets/tls.crt
 secrets/tls.key
+secrets/
+secrets/postgres_password.txt
 .env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/
+.uv-cache/
+erd/
+
+# Frontend
 node_modules/
 dist/
