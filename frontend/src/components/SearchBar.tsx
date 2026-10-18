@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 17:26:46 by arouland          #+#    #+#             */
-/*   Updated: 2026/10/18 16:34:24 by arouland         ###   ########.fr       */
+/*   Updated: 2026/10/18 17:04:20 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -173,49 +173,55 @@ export default function SearchBar({ search, onChange, onSearch, contractOptions,
             key: "contractTypeIds",
             label: t("offersUi.contract"),
             options: contractOptions,
-            width: "sm:w-[164px]"
+            searchable: false,
         },
         {
             key: "locationIds",
             label: t("offersUi.location"),
             options: locationOptions,
-            width: "sm:w-[150px]"
+            searchable: false,
         },
         {
             key: "skillIds",
             label: t("offersUi.skills"),
             options: contractOptions,
-            width: "sm:w-[164px]"
+            searchable: true,
+        },
+        {
+            key: "experienceLevels",
+            label: t("offersUi.experience"),
+            options: experienceOptions,
+            searchable: false,
         },
     ] as const;
 
     return (
-        <form role="search" aria-label={t("search.label")} onSubmit={handleSubmit}
-            className="flex min-w-0 flex-col gap-3">
-                <div className="flex flex-col rounded border border-outline bg-surface sm:flex-row">
-                    <div className="flex h-12 min-w-0 flex-1 items-center gap-3 px-3">
-                        <ThemeIcon src="/icons/search-field.svg" width={20} height={20} className="text-muted" />
-                    </div>
+        <form role="search" aria-label={t("search.label")} onSubmit={handleSubmit} className="flex min-w-0 flex-col gap-3">
+            <div className="flex flex-col rounded border border-outline bg-surface sm:flex-row">
+                <div className="flex h-12 min-w-0 flex-1 items-center gap-3 px-3">
+                    <ThemeIcon src="/icons/search-field.svg" width={20} height={20} className="shrink-0 text-muted" />
                     <label htmlFor={inputId} className="sr-only">{t("search.placeholder")}</label>
-                    <input id={inputId} name="query" type="search" value={draft.query} 
-                        onChange={(event) => setDraft((current) => ({...current, query:event.target.value}))}
+                    <input id={inputId} name="query" type="search" value={search.query}
+                        onChange={(event) => onChange({...search, query: event.target.value})}
                         placeholder={t("search.placeholder")}
-                        className="h-full min-w-0 flex-1 rounded-[2px] bg-transparent text-sm leading-5 text-ink
-                            placeholder:text-muted
-                            focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"/>
-                    <button type="submit" className="flex h-12 w-full shrink-0 cursor-pointer items-center justify-center rounded-[4px] bg-primary px-3 text-sm leading-5 font-medium text-white
-                        focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:w-[182px]">
-                        {t("search.submit")}
-                    </button>
+                        className={`h-full min-w-0 flex-1 rounded bg-transparent text-sm text-ink placeholder:text-muted ${focusStyle}`}
+                    />
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
-                    {filters.map((filter) => (
-                        <MultiSelectFilter key={filter.key} label={filter.label} options={filter.options}
-                            selectedValues={draft[filter.key] widthClassName={filter.width}}
-                    ))}
-                </div>
+                <button type="submit" className={`h-12 w-full shrink-0 rounded bg-primary px-4 text-sm font-semibold
+                    text-[#182824] sm:w-[182px] ${focusStyle}`}>
+                    {t("search.submit")}    
+                </button>
 
-            </form>
+            </div>
+
+            <div className="grid min-w-0 grid-cols-1 items-start gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                {filters.map((filter) => (
+                    <MultiSelectFilter key={filter.key} label={filter.label} options={filter.options} selectedValues={search[filter.key]}
+                        searchable={filter.searchable} onChange={(values) => onChange({...search, [filter.key]: values,})} />
+                ))}
+            </div>
+        </form>
     )
+        
 }
