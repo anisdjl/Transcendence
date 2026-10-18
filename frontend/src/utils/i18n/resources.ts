@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/09 18:40:10 by arouland          #+#    #+#             */
-/*   Updated: 2026/10/15 12:08:29 by arouland         ###   ########.fr       */
+/*   Updated: 2026/10/18 15:55:53 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,6 +21,7 @@ export const resources = {
         resources: "RTFM & ressources",
         submit: "Proposer une offre",
         notFound: "Page introuvable",
+        login: "Connexion",
       },
       common: {
         studentBadge: "42 Paris · Étudiant",
@@ -54,6 +55,26 @@ export const resources = {
         published: "Publié le {{date}}",
         notFound: "Offre introuvable",
       },
+      offersUi: {
+        contract: "Type de contrat",
+        location: "Ville et pays",
+        skills: "Compétences",
+        experience: "Expérience",
+        saveSearch: "Sauvegarder la recherche",
+        findOptions: "Rechercher dans {{label}}",
+        noOptions: "Aucune option disponible",
+        unavailable: "Pas encore disponible",
+      },
+      login: {
+        personalSpace: "Ton espace personnel",
+        identifier: "Identifiant ou e-mail",
+        identifierPlaceholder: "Ton identifiant ou ton e-mail",
+        password: "Mot de passe",
+        passwordPlaceholder: "Saisir ton mot de passe",
+        submit: "Se connecter",
+        hint: "Utilise les identifiants de ton compte Jobboard.",
+        back: "← Continuer à consulter les offres",
+},
     },
   },
 
@@ -67,6 +88,7 @@ export const resources = {
         resources: "RTFM & resources",
         submit: "Submit an offer",
         notFound: "Page not found",
+        login: "Log in",
       },
       common: {
         studentBadge: "42 Paris · Student",
@@ -100,6 +122,26 @@ export const resources = {
         published: "Published on {{date}}",
         notFound: "Offer not found",
       },
+      offersUi: {
+        contract: "Contract type",
+        location: "City and country",
+        skills: "Skills",
+        experience: "Experience",
+        saveSearch: "Save search",
+        findOption: "Search within “{{label}}”",
+        noOptions: "No options available",
+        unavailable: "Not available yet",
+      },
+      login: {
+        personalSpace: "Your personal space",
+        identifier: "Username or email",
+        identifierPlaceholder: "Your username or email",
+        password: "Password",
+        passwordPlaceholder: "Enter your password",
+        submit: "Log in",
+        hint: "Use your Jobboard account credentials.",
+        back: "← Continue browsing offers",
+},
     },
   },
 
@@ -113,6 +155,7 @@ export const resources = {
         resources: "RTFM y recursos",
         submit: "Proponer una oferta",
         notFound: "Página no encontrada",
+        login: "Iniciar sesión",
       },
       common: {
         studentBadge: "42 París · Estudiante",
@@ -146,6 +189,26 @@ export const resources = {
         published: "Publicado el {{date}}",
         notFound: "Oferta no encontrada",
       },
+      offersUi: {
+        contract: "Tipo de contrato",
+        location: "Ciudad y país",
+        skills: "Competencias",
+        experience: "Experiencia",
+        saveSearch: "Guardar búsqueda",
+        findOption: "Buscar en «{{label}}»",
+        noOptions: "No hay opciones disponibles",
+        unavailable: "Todavía no disponible",
+      },
+      login: {
+        personalSpace: "Tu espacio personal",
+        identifier: "Usuario o correo electrónico",
+        identifierPlaceholder: "Tu usuario o correo electrónico",
+        password: "Contraseña",
+        passwordPlaceholder: "Introduce tu contraseña",
+        submit: "Iniciar sesión",
+        hint: "Utiliza las credenciales de tu cuenta Jobboard.",
+        back: "← Seguir consultando ofertas",
+},
     },
   },
 };

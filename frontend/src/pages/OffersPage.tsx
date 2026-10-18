@@ -6,15 +6,21 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/06 12:40:25 by arouland          #+#    #+#             */
-/*   Updated: 2026/10/12 17:12:25 by arouland         ###   ########.fr       */
+/*   Updated: 2026/10/16 13:30:41 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import SearchBar from "../components/SearchBar"
+import type { FilterOption, OfferSearch} from "../components/SearchBar"
+import type { JobOffer } from "../types/jobOffer";
 import JobCard from "../components/JobCard";
 import { mockJobOffers } from "../utils/mockJobOffers";
+
+type OfferSort = "relevance" | "newest";
+
+
 
 export default function OffersPage()
 {
