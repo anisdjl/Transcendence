@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/09 18:40:10 by arouland          #+#    #+#             */
-/*   Updated: 2026/10/18 15:55:53 by arouland         ###   ########.fr       */
+/*   Updated: 2026/10/19 10:41:17 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -61,9 +61,11 @@ export const resources = {
         skills: "Compétences",
         experience: "Expérience",
         saveSearch: "Sauvegarder la recherche",
-        findOptions: "Rechercher dans {{label}}",
+        findOption: "Rechercher dans {{label}}",
         noOptions: "Aucune option disponible",
         unavailable: "Pas encore disponible",
+        removeOption: "Retirer {{label}}",
+        reset: "Réinitialiser",
       },
       login: {
         personalSpace: "Ton espace personnel",
@@ -131,6 +133,8 @@ export const resources = {
         findOption: "Search within “{{label}}”",
         noOptions: "No options available",
         unavailable: "Not available yet",
+        removeOption: "Remove {{label}}",
+        reset: "Reset",
       },
       login: {
         personalSpace: "Your personal space",
@@ -198,6 +202,8 @@ export const resources = {
         findOption: "Buscar en «{{label}}»",
         noOptions: "No hay opciones disponibles",
         unavailable: "Todavía no disponible",
+        removeOption: "Quitar {{label}}",
+        reset: "Restablecer",
       },
       login: {
         personalSpace: "Tu espacio personal",

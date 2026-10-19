@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/01 00:36:05 by arouland          #+#    #+#             */
-/*   Updated: 2026/10/14 16:07:43 by arouland         ###   ########.fr       */
+/*   Updated: 2026/10/19 11:43:29 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,7 +25,7 @@ export default function App()
     const pageTitle = currentHandle? t(currentHandle.titleKey) : "Jobboard";
     
     return (
-      <div className="flex min-h-screen flex-row bg-page font-sans text-ink md:flex-row">
+      <div className="flex min-h-screen flex-col bg-page font-sans text-ink md:flex-row">
         <Sidebar />
         <main className="flex min-w-0 flex-1 flex-col gap-4 px-4 pt-4 pb-8 sm:px-8">
             <Topbar pageTitle={pageTitle} streakCount={5} />

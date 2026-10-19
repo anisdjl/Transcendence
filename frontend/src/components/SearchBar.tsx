@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 17:26:46 by arouland          #+#    #+#             */
-/*   Updated: 2026/10/18 17:04:20 by arouland         ###   ########.fr       */
+/*   Updated: 2026/10/19 11:54:57 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -33,6 +33,7 @@ type SearchBarProps = {
     search: OfferSearch;
     onChange: (search: OfferSearch) => void;
     onSearch: (search : OfferSearch) => void;    
+    onSaveSearch: (search: OfferSearch) => void;
     
     contractOptions: FilterOption[];
     locationOptions: FilterOption[];
@@ -89,31 +90,32 @@ function MultiSelectFilter({label, options, selectedValues, onChange, searchable
     }
 
     return (
-        <div className="min-w-0">
+        <div className="w-full min-w-0 lg:w-[180px] lg:shrink-0">
             <details ref={detailsRef} className="relative" 
                 onToggle={(event) => 
                 {
                     if (!event.currentTarget.open)
                         setOptionQuery("");
                 }}
-                // onBlur={(event) => 
-                // {
-                //     if (!event.currentTarget.contains(event.relatedTarget))
-                //         event.currentTarget.open = false;
-                // }}
-                // onKeyDown={(event) => 
-                // {
-                    
-                // }}
+                onKeyDown={(event) => 
+                {
+                    if (event.key === "Escape")
+                    {
+                        event.preventDefault();
+                        if (detailsRef.current)
+                                detailsRef.current.open = false;
+                        summaryRef.current?.focus();
+                    }
+                }}
                 >
                 <summary ref={summaryRef} 
-                    className={`flex`}
+                    className={`flex h-11 w-full sm:h-10 cursor-pointer list-none items-center justify-between gap-2 rounded border px-3 text-sm
+                    [&::-webkit-details-marker]:hidden ${focusStyle} ${selectedValues.length > 0 ? "border-accent bg-tint text-accent" : "border-outline bg-surface text-ink"}`}
                 >
-                    <span>
+                    <span className="min-w-0 truncate">
                         {label}
-                        {selectedValues.length > 0 && `(${selectedValues.length})`}
                     </span>
-                    <span aria-hidden="true">▾</span>
+                    <span aria-hidden="true" className="shrink-0">▾</span>
                 </summary>
 
                 <div className="absolute left-0 top-full z-20 mt-2 w-full rounded border border-outline bg-surface p-2 shadow-lg">
@@ -128,7 +130,7 @@ function MultiSelectFilter({label, options, selectedValues, onChange, searchable
                                     event.preventDefault();
                                 }
                             }}
-                            className={`mb-2`}
+                            className={`mb-2 h-10 w-full min-w-0 rounded border border-outline bg-page px-2 text-sm text-ink ${focusStyle}`}
                         />)}
                         
                         <fieldset className="max-h-60 overflow-y-auto">
@@ -137,7 +139,7 @@ function MultiSelectFilter({label, options, selectedValues, onChange, searchable
                             {visibleOptions.map((option) => (
                                 <label key={option.value} 
                                     className={`flex cursor-pointer items-center gap-2 rounded p-2 text-sm
-                                        ${selectedValues.includes(option.value) ? "bg-tint text-accent" : "text-int hover:bg-subtle"}`}>
+                                        ${selectedValues.includes(option.value) ? "bg-tint text-accent" : "text-ink hover:bg-subtle"}`}>
                                     <input type="checkbox" checked={selectedValues.includes(option.value)}
                                         onChange={() => toggle(option.value)}
                                         className={`size-4 shrink-0 accent-accent ${focusStyle}`} />
@@ -152,7 +154,7 @@ function MultiSelectFilter({label, options, selectedValues, onChange, searchable
     )
 };
 
-export default function SearchBar({ search, onChange, onSearch, contractOptions, locationOptions, skillOptions, experienceOptions } : SearchBarProps)
+export default function SearchBar({ search, onChange, onSearch, onSaveSearch, contractOptions, locationOptions, skillOptions, experienceOptions } : SearchBarProps)
 {
     const inputId = useId();
     const { t } = useTranslation();
@@ -168,6 +170,20 @@ export default function SearchBar({ search, onChange, onSearch, contractOptions,
         // pour fermer les volets de détails
     }
 
+    function handleReset(event : FormEvent<HTMLFormElement>)
+    {
+        event.preventDefault();
+        onChange({
+            query: "",
+            contractTypeIds: [],
+            locationIds: [],
+            skillIds: [],
+            experienceLevels: [],
+        });
+
+        event.currentTarget.querySelectorAll("details").forEach((item) => {item.open = false});
+    }
+
     const filters = [
         {
             key: "contractTypeIds",
@@ -179,12 +195,12 @@ export default function SearchBar({ search, onChange, onSearch, contractOptions,
             key: "locationIds",
             label: t("offersUi.location"),
             options: locationOptions,
-            searchable: false,
+            searchable: true,
         },
         {
             key: "skillIds",
             label: t("offersUi.skills"),
-            options: contractOptions,
+            options: skillOptions,
             searchable: true,
         },
         {
@@ -196,7 +212,7 @@ export default function SearchBar({ search, onChange, onSearch, contractOptions,
     ] as const;
 
     return (
-        <form role="search" aria-label={t("search.label")} onSubmit={handleSubmit} className="flex min-w-0 flex-col gap-3">
+        <form role="search" aria-label={t("search.label")} onSubmit={handleSubmit} onReset={handleReset} className="flex min-w-0 flex-col gap-3">
             <div className="flex flex-col rounded border border-outline bg-surface sm:flex-row">
                 <div className="flex h-12 min-w-0 flex-1 items-center gap-3 px-3">
                     <ThemeIcon src="/icons/search-field.svg" width={20} height={20} className="shrink-0 text-muted" />
@@ -215,11 +231,23 @@ export default function SearchBar({ search, onChange, onSearch, contractOptions,
 
             </div>
 
-            <div className="grid min-w-0 grid-cols-1 items-start gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="flex min-w-0 flex-wrap items-center gap-2">
                 {filters.map((filter) => (
                     <MultiSelectFilter key={filter.key} label={filter.label} options={filter.options} selectedValues={search[filter.key]}
                         searchable={filter.searchable} onChange={(values) => onChange({...search, [filter.key]: values,})} />
                 ))}
+
+                <button type="reset" className={`inline-flex h-11 w-auto shrink-0 items-center justify-center rounded border border-outline bg-tint px-3 text-sm font-medium text-accent hover:border-accent sm:h-10 ${focusStyle}`}>
+                    {t("offersUi.reset")}
+                </button>
+
+                <button type="button" onClick={() => onSaveSearch(structuredClone({...search, query: search.query.trim(),}),)}
+                    className={`flex h-10 max-w-full items-center justify-center rounded border border-outline bg-surface px-3 text-sm text-ink hover:bg-subtle sm:ml-auto ${focusStyle}`}>
+                    <span className="truncate">
+                        {t("offersUi.saveSearch")}
+                    </span>
+                </button>
+
             </div>
         </form>
     )
