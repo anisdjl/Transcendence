@@ -2,6 +2,7 @@
 Hooks contains functions triggered by HTTP requests on users and items.
 """
 
+<<<<<<< HEAD
 from datetime import timedelta
 
 from fastapi import Request
@@ -12,6 +13,13 @@ from app.models import AppliedJob, JobOffer, SavedJob, User
 
 SIMILAR_OFFERS_WINDOW = timedelta(days=30)
 SIMILARITY_WEIGHT = 0.5
+=======
+from fastapi import Request
+from sqlalchemy import select, text
+from sqlalchmy.orm import Session
+from app.database import engine
+from app.models import JobOffer, Skill, User
+>>>>>>> 420e40f (draft(reco): add on_get_similar_offers)
 
 
 def create_user_string_feature(user: User) -> str:
