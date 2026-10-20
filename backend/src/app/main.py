@@ -12,7 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.database import engine
 from app.models import Base
 
-from .routers import auth, password, users
+from .routers import auth, password, users, offers
 
 _MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 
@@ -49,3 +49,5 @@ Base.metadata.create_all(bind=engine)
 app.include_router(auth.router, prefix="/api")
 app.include_router(users.router)
 app.include_router(password.router)
+app.include_router(offers.router)
+

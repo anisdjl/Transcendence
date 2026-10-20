@@ -142,7 +142,7 @@ def update_profile(
             setattr(current_user.student_profile, key, value)
 
     # Hook Function that triggers the encoding phase
-    hooks.on_user_updated(user)
+    hooks.on_user_update(current_user)
 
     db.commit()
     db.refresh(current_user)

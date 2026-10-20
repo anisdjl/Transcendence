@@ -48,3 +48,17 @@ class SavedJob(Base):
     saved_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
     student: Mapped["StudentProfile"] = relationship(back_populates="saved_jobs")
+
+
+class AppliedJob(Base):
+    __tablename__: str = "applied_job"
+
+    job_offer_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("job_offer.id"), primary_key=True
+    )
+    student_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("student_profile.id"), primary_key=True
+    )
+    applied_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+    student: Mapped["StudentProfile"] = relationship(back_populates="applied_jobs")

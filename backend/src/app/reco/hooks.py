@@ -4,7 +4,7 @@ Hooks contains functions triggered by HTTP requests on users and items.
 
 from fastapi import Request
 from sqlalchemy import select, text
-from sqlalchmy.orm import Session
+from sqlalchemy.orm import Session
 from app.database import engine
 from app.models import JobOffer, Skill, User
 

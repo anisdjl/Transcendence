@@ -19,6 +19,7 @@ __all__ = (
     "Location",
     "Region",
     "SavedJob",
+    "AppliedJob",
     "Sector",
     "Skill",
     "Source",
