@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from sqlalchemy import BigInteger, CheckConstraint, ForeignKey, func
+from sqlalchemy import BigInteger, CheckConstraint, DateTime, ForeignKey, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.base import Base
@@ -18,7 +18,9 @@ class Event(Base):
     job_offer_id: Mapped[int] = mapped_column(
         BigInteger, ForeignKey("job_offer.id"), index=True
     )
-    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
     event_type: Mapped[str] = mapped_column()
     dwell_time_seconds: Mapped[int | None] = mapped_column()
 
@@ -45,7 +47,9 @@ class SavedJob(Base):
     student_id: Mapped[int] = mapped_column(
         BigInteger, ForeignKey("student_profile.id"), primary_key=True
     )
-    saved_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    saved_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
 
     student: Mapped["StudentProfile"] = relationship(back_populates="saved_jobs")
 
