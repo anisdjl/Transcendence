@@ -71,12 +71,15 @@ def create_user_embedding(user: User, request: Request):
 
     user.embedding = model.encode(create_user_string_feature(user))
 
+    user.embedding = model.encode(create_user_string_feature(user))
+
 
 def create_offer_embedding(jobOffer: JobOffer, request: Request):
     model = request.app.state.ml_model
 
     jobOffer.embedding = model.encode(create_offer_string_feature(jobOffer))
 
+    jobOffer.embedding = model.encode(create_offer_string_feature(jobOffer))
 
 # Hooks
 

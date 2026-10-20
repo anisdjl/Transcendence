@@ -88,6 +88,14 @@ class JobOffer(Base):
         CheckConstraint("salary_min <= salary_max", name="ck_salary_range"),
     )
 
+Index(
+    'hnsw_cosine_idx',
+    JobOffer.embedding,
+    postgresql_using='hnsw',
+    postrgesql_ops={'embedding': 'vector_cosine_ops'},
+    postgresql_with={'m':32, "ef_construction": 200}
+)
+
 
 Index(
     "hnsw_cosine_idx",
