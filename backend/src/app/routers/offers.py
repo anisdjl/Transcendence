@@ -7,7 +7,7 @@ References:
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, status, Request
+from fastapi import APIRouter, Depends, Request, status
 from sqlalchmey.orm import Session
 
 from app import schemas

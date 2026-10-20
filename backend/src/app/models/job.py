@@ -2,7 +2,7 @@ from datetime import date, datetime
 from typing import TYPE_CHECKING
 
 from pgvector.sqlalchemy import Vector
-from sqlalchemy import BigInteger, CheckConstraint, ForeignKey, func
+from sqlalchemy import BigInteger, CheckConstraint, ForeignKey, func, Index
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.base import Base
@@ -62,6 +62,14 @@ class JobOffer(Base):
         CheckConstraint("salary_max >= 0", name="ck_salary_max"),
         CheckConstraint("salary_min <= salary_max", name="ck_salary_range"),
     )
+
+Index(
+    'hnsw_cosine_idx',
+    JobOffer.embedding,
+    postgresql_using='hnsw',
+    postrgesql_ops={'embedding': 'vector_cosine_ops'},
+    postgresql_with={'m':32, "ef_construction": 200}
+)
 
 
 class ContractType(Base):

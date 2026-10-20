@@ -4,10 +4,20 @@ Hooks contains functions triggered by HTTP requests on users and items.
 
 from fastapi import Request
 
-from app.models import JobOffer, User, JobSkill, Skill, StudentProfile
+from sqlalchmy.orm import Session
+from app.database import engine
+from app.models import JobOffer, Skill, User
 
 
 def create_user_string_feature(user: User) -> str:
+    """
+    Creates a string that concatenates useful infos about a user.
+
+    The returned string will be used as input for our embedding model.
+
+    It should be syntaxically close to an offer string.
+    """
+
     str = "Role: " + ". "
 
     # for i in range(len(user.skills)):
@@ -28,6 +38,12 @@ def create_user_string_feature(user: User) -> str:
 
 
 def create_offer_string_feature(offer: JobOffer) -> str:
+    """
+    Creates a string that concatenates useful infos about an offer.
+
+    The returned string will be used as input for our embedding model.
+    """
+
     str = "Role: " + offer.title + ". "
 
     for i in range(len(offer.skills)):
@@ -59,20 +75,26 @@ async def create_user_embedding(user: User, request: Request):
     """
     model = request.state.ml_model
 
+    user.embedding = model.encode(create_user_string_feature(user))
+
 
 async def create_offer_embedding(jobOffer: JobOffer, request: Request):
     model = request.state.ml_model
 
+    jobOffer.embedding = model.encode(create_offer_string_feature(jobOffer))
 
 # Hooks
 
 
 def on_user_create(user: User, request: Request):
     print("Hook called: on_user_create")
+    create_user_embedding(user, request)
+
 
 
 def on_user_update(user: User, request: Request):
     print("Hook called: on_user_update")
+    create_user_embedding(user, request)
 
 
 def on_user_delete(user: User, request: Request):
@@ -81,11 +103,18 @@ def on_user_delete(user: User, request: Request):
 
 def on_jobOffer_create(jobOffer: JobOffer, request: Request):
     print("Hook called: on_jobOffer_create")
+    create_offer_embedding(jobOffer, request)
 
 
 def on_jobOffer_update(jobOffer: JobOffer, request: Request):
     print("Hook called: on_jobOffer_update")
+    create_offer_embedding(jobOffer, request)
 
 
 def on_jobOffer_delete(jobOffer: JobOffer, request: Request):
     print("Hook called: on_jobOffer_delete")
+
+
+def on_get_similar_jobOffers(jobOffer: JobOffer, request: Request, k: int = 5) -> list[JobOffer]:
+    pass
+
