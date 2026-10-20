@@ -19,8 +19,9 @@ fi
 
 #injection
 mkdir -p /app/secrets
-echo -n "$DB_USER" > /app/secrets/postgres_user.txt
-echo -n "$DB_PASSWORD" > /app/secrets/postgres_password.txt
+
+export POSTGRES_USER=$DB_USER
+export POSTGRES_PASSWORD=$DB_PASSWORD
 
 echo "[DEBUG] Lancement ..."
 exec "$@"
