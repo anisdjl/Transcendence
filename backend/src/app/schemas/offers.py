@@ -48,53 +48,47 @@ def check_date_le_now(date: datetime | None) -> datetime | None:
     return date
 
 
-def check_date_le_now(date: datetime):
-    now = datetime.now()
-    if date >= now:
-        raise ValueError(
-            "The date time must be less\
- or equal to current date time."
-        )
-
 
 class JobOfferCreate(BaseModel):
-    company_id: int
-    submitted_by_user_id: int
-    source_id: int
-    external_id: int
+    """
+    Fields a client may send to create an offer.
 
-    # Mandatory
+    Optionality mirrors models/job.py: nullable columns are optional here.
+    id, created_at and updated_at are left out: the DB generates them, and
+    sending None would override the server default with NULL.
+    """
+
+    company_id: int
+    source_id: int
     title: str = Field(min_length=1, max_length=120)
-    company: CompanySummary
-    description: str = Field(min_length=1, max_length=5000)
-    job_role_id: int  # ?
-    sector_id: int
-    contract_type_id: int
-    application_url: str
-    start_date: date
-    salary_min: int = Field(default=0, ge=0)
-    # Qu est ce qu on met dans status ?
-    status: str = Field(examples=["active", "inactive"])
-    published_at: Annotated[datetime, AfterValidator(check_date_le_now)]
-    created_at: Annotated[datetime, AfterValidator(check_date_le_now)]
-    updated_at: Annotated[datetime, AfterValidator(check_date_le_now)]
+    status: str = Field(default="draft", examples=["draft", "published"])
 
     # Optional
-    remote_level: int | None = None  # optional
-    salary_max: int = Field(default=None, gt=salary_min)
+    submitted_by_user_id: int | None = None
+    external_id: str | None = None
+    description: str | None = Field(default=None, min_length=1, max_length=5000)
+    job_role_id: int | None = None
+    sector_id: int | None = None
+    contract_type_id: int | None = None
+    remote_level: int | None = None
+    application_url: str | None = None
+    start_date: date | None = None
+    salary_min: int | None = Field(default=None, ge=0)
+    salary_max: int | None = Field(default=None, ge=0)
+    published_at: Annotated[datetime | None, AfterValidator(check_date_le_now)] = None
+    skill_ids: list[int] = []
 
     # Custom Constraints
     @model_validator(mode="after")
-    def check_date_order(self) -> 'JobOfferResponse':
-        if self.published_at > self.updated_at:
+    def check_fields(self) -> "JobOfferCreate":
+        if (
+            self.salary_min is not None
+            and self.salary_max is not None
+            and self.salary_max < self.salary_min
+        ):
             raise ValueError(
-                "Updating date should be greater\
- or equal to publish date"
-            )
-        if self.created_at > self.updated_at:
-            raise ValueError(
-                "Updating date should be greater\
- or equal to create date"
+                "Salary Max should be greater or\
+ equal to Salary Min"
             )
         return self
 

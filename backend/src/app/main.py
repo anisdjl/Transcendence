@@ -48,7 +48,3 @@ app.include_router(auth.router, prefix="/api")
 app.include_router(users.router)
 app.include_router(password.router)
 app.include_router(offers.router)
-<<<<<<< HEAD
-=======
-
->>>>>>> 5270041 (fix(db): add AppliedJob to student events)
