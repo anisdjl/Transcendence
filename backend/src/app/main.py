@@ -1,27 +1,40 @@
-from fastapi import FastAPI, HTTPException, Depends, Response, status
+"""
+Resources:
+- FastAPI lifespan: https://fastapi.tiangolo.com/advanced/events/
+"""
 # from fastapi.responses import RedirectResponse
-from typing import Any, Union, Annotated
-from pydantic import BaseModel, EmailStr
-from sqlalchemy.orm import Session
-from .routers import users, items, admin, auth
-from pwdlib import PasswordHash
-import jwt
-from jwt.exceptions import InvalidTokenError
-from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
-from datetime import datetime, timedelta, timezone
-import httpx
-from app.database import engine, get_db
+
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from sentence_transformers import SentenceTransformer
+
+from app.database import engine
 from app.models import Base
 
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi import FastAPI
-from app.api.geo.geo import generate_locations
+from .routers import auth, offers, password, users
+
+_MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 
 
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """
+    The lifespan function specifies actions performed:
+    - before App Startup -> before 'yield'
+    - after App Closing -> after 'yield'
 
-# generate_locations()
+    The ML model is loaded only once.
+    """
 
-app = FastAPI()
+    app.state.ml_model = SentenceTransformer(_MODEL_NAME)
+    yield
+    del app.state.ml_model
+
+
+app = FastAPI(redirect_slashes=True, lifespan=lifespan)
+
 
 app.add_middleware(
     CORSMiddleware,
@@ -33,3 +46,5 @@ app.add_middleware(
 
 app.include_router(auth.router, prefix="/api")
 app.include_router(users.router)
+app.include_router(password.router)
+app.include_router(offers.router)

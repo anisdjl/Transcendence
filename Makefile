@@ -1,6 +1,16 @@
-COMPOSE = podman compose -f docker-compose.yml --env-file .env
+# COMPOSE = podman compose -f docker-compose.yml --env-file .env
 
-all: secrets
+COMPOSE := podman compose
+
+# To run with the db migration
+RUN_BACKEND := $(COMPOSE) run --rm backend
+
+# To run without the db (tests and lint)
+RUN_BACKEND_NODEPS := $(COMPOSE) run --rm --no-deps backend
+
+all: up
+
+up: secrets
 	$(COMPOSE) up --build -d
 
 secrets:
@@ -9,11 +19,33 @@ secrets:
 down:
 	$(COMPOSE) down
 
-fclean:
+build:
+	$(COMPOSE) build
+
+logs:
+	$(COMPOSE) logs -f
+
+# Check lint
+lint:
+	$(RUN_BACKEND_NODEPS) ruff check .
+	$(RUN_BACKEND_NODEPS) ruff format --check .
+	$(RUN_BACKEND_NODEPS) mypy .
+
+format:
+	$(RUN_BACKEND_NODEPS) ruff format .
+	$(RUN_BACKEND_NODEPS) ruff check --fix .
+
+# Delete Python caches
+clean:
+	find backend -type d \( -name __pycache__ -o -name .pytest_cache -o -name .ruff_cache -o -name .mypy_cache \) -prune -exec rm -rf {} +
+
+# Warning: delete the volumes
+fclean: clean
 	$(COMPOSE) down --volumes --remove-orphans
 
 re: down all
 
+# Warning: delete the volumes
 reset: fclean all
 
-.PHONY: all secrets down fclean re reset
+.PHONY: all up secrets down build logs lint format clean fclean re reset

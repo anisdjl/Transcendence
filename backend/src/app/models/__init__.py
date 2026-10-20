@@ -15,6 +15,7 @@ JobOfferImport = _import_models.JobOfferImport
 Source = _import_models.Source
 
 __all__ = (
+    "AppliedJob",
     "Base",
     "Company",
     "ContractType",
