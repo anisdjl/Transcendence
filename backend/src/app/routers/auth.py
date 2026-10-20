@@ -2,6 +2,7 @@ import random
 import string
 from datetime import UTC, datetime, timedelta
 
+import httpx
 import jwt
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
@@ -16,20 +17,25 @@ from ..models import StudentProfile, User
 
 
 class Settings(BaseSettings):
-	secret_key: str
-	algorithm: str = "HS256"
-	access_token_expire_minutes: int = 30
-	smtp_host: str = "smtp.gmail.com"
-	smtp_port: int = 587
-	smtp_user: str
-	smtp_password: str
-	email_from: str
-	frontend_url: str
+    secret_key: str
+    algorithm: str = "HS256"
+    access_token_expire_minutes: int = 30
+    smtp_host: str = "smtp.gmail.com"
+    smtp_port: int = 587
+    smtp_user: str
+    smtp_password: str
+    email_from: str
+    frontend_url: str
+    uid_api_42: str
+    secrets_key_42: str
 
-	model_config = SettingsConfigDict(extra="ignore")
+    model_config = SettingsConfigDict(extra="ignore")
+
 
 settings = Settings()
 
+FROTY_TWO_URL_ME = "https://api.intra.42.fr/v2/me"
+FORTY_TWO_TOKEN_URL = "https://api.intra.42.fr/oauth/token"
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -63,6 +69,10 @@ class Register_staff(BaseModel):
     email: EmailStr
     password: str
     login_staff: str
+
+
+class LoginWithFortyTwo(BaseModel):
+    code: str
 
 
 def check_email(email: str, db: Session):
@@ -258,3 +268,67 @@ def login_path(
         role=user.role,
         login=user.login,
     )
+
+
+@router.post("/42/login")
+async def login_with_42(payload: LoginWithFortyTwo, db: Session = Depends(get_db)):
+    async with httpx.AsyncClient() as client:
+        token_res = await client.post(
+            FORTY_TWO_TOKEN_URL,
+            data={
+                "grant_type": "authorization_code",
+                "client_id": settings.uid_api_42,
+                "client_secret": settings.secrets_key_42,
+                "code": payload.code,
+                "redirect_uri": "https://localhost:2443/auth/callback",
+            },
+        )
+
+        if token_res.status_code != 200:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Invalid or expired token",
+            )
+
+        token_42 = token_res.json().get("access_token")
+
+        user_res = await client.get(
+            FROTY_TWO_URL_ME,
+            headers={"Authorization": f"Bearer {token_42}"},
+        )
+
+        if user_res.status_code != 200:
+            raise HTTPException(
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                detail="Cannot join 42 api for getting the profile",
+            )
+
+        data = user_res.json()
+        email = data.get("email")
+        login = data.get("login")
+
+        user = db.query(User).filter(User.email == email).first()
+
+        if not user:
+            username = login
+            if db.query(User).filter(User.login == username).first():
+                username = f"{login}_42"
+
+            user = User(
+                login=username,
+                email=email,
+                role="student",
+                embedding=[random.uniform(-0.1, 0.1) for _ in range(384)],
+				password_hash="hdcbdhcbd"
+                # pour le moment je ne sais pas comment s'appelle les variables
+            )
+            db.add(user)
+            db.commit()
+            db.refresh(user)
+
+        jwt_token = create_access_token(data={"sub": str(user.id)})
+        print(data)
+        return {
+            "access_token": jwt_token,
+            "token_type": "bearer",
+        }

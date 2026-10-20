@@ -40,8 +40,10 @@ class JobOfferCreate(BaseModel):
 def check_date_le_now(date: datetime):
     now = datetime.now()
     if date >= now:
-        raise ValueError("The date time must be less\
- or equal to current date time.")
+        raise ValueError(
+            "The date time must be less\
+ or equal to current date time."
+        )
 
 
 class JobOfferResponse(BaseModel):
@@ -75,9 +77,13 @@ class JobOfferResponse(BaseModel):
     @model_validator(mode="after")
     def check_date_order(self) -> "JobOfferResponse":
         if self.published_at > self.updated_at:
-            raise ValueError("Updating date should be greater\
- or equal to publish date")
+            raise ValueError(
+                "Updating date should be greater\
+ or equal to publish date"
+            )
         if self.created_at > self.updated_at:
-            raise ValueError("Updating date should be greater\
- or equal to create date")
+            raise ValueError(
+                "Updating date should be greater\
+ or equal to create date"
+            )
         return self
