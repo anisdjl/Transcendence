@@ -7,28 +7,13 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
 from pwdlib import PasswordHash
 from pydantic import BaseModel, ConfigDict, EmailStr
-from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
+from app.settings import settings
+
 from ..database import get_db
 from ..models import StudentProfile, User
-
-
-class Settings(BaseSettings):
-	secret_key: str
-	algorithm: str = "HS256"
-	access_token_expire_minutes: int = 30
-	smtp_host: str = "smtp.gmail.com"
-	smtp_port: int = 587
-	smtp_user: str
-	smtp_password: str
-	email_from: str
-	frontend_url: str
-
-	model_config = SettingsConfigDict(extra="ignore")
-
-settings = Settings()
 
 
 router = APIRouter(prefix="/auth", tags=["auth"])

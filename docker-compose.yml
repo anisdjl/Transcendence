@@ -44,6 +44,7 @@ services:
       - ./backend/src:/app/src
       - ./backend/alembic:/app/alembic
       - ./backend/alembic.ini:/app/alembic.ini
+      - cv_files_volume:/app/downloads/cv
     depends_on:
       postgresql:
         condition: service_healthy
@@ -55,7 +56,8 @@ services:
       - Transcendance_network
 
   postgresql:
-    image: docker.io/pgvector/pgvector:pg17
+    build: ./postgresql
+    image: transcendance:postgresql
     restart: always
     env_file:
       - .env
@@ -111,3 +113,5 @@ networks:
 
 volumes:
   database_volume:
+
+  cv_files_volume:
