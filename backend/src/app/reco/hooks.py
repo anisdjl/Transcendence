@@ -7,7 +7,7 @@ from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 from app.database import engine
 from app.models import JobOffer, Skill, User
-
+from datetime import timedelta
 
 def create_user_string_feature(user: User) -> str:
     """
@@ -44,26 +44,27 @@ def create_offer_string_feature(offer: JobOffer) -> str:
     The returned string will be used as input for our embedding model.
     """
 
-    str = "Role: " + offer.title + ". "
+    str_offer = "Role: " + offer.title + ". "
 
     for i in range(len(offer.skills)):
         if i == 0:
-            str += "Skills: "
+            str_offer += "Skills: "
         str_skill = Skill[offer.skills[i].skill_id]
-        str += str_skill
-        if i < len(offer.skills):
-            str += ", "
-        else:
-            str += ". "
+        str_offer += str_skill
+        if i != len(offer.skills) - 1:
+            str_offer += ", "
+
+    if len(offer.skills) != 0:
+        str_offer += ". "
 
     if offer.description is not None:
-        str += "Description: "
-        str += offer.description
+        str_offer += "Description: "
+        str_offer += offer.description
 
-    return str
+    return str_offer
 
 
-async def create_user_embedding(user: User, request: Request):
+def create_user_embedding(user: User, request: Request):
     """
     Creates an embedding for one user.
 
@@ -73,13 +74,13 @@ async def create_user_embedding(user: User, request: Request):
     pref_e: embedding of a user based on its preferences (cold start)
     inter_e: embedding of a user built on its interactions
     """
-    model = request.state.ml_model
+    model = request.app.state.ml_model
 
     user.embedding = model.encode(create_user_string_feature(user))
 
 
-async def create_offer_embedding(jobOffer: JobOffer, request: Request):
-    model = request.state.ml_model
+def create_offer_embedding(jobOffer: JobOffer, request: Request):
+    model = request.app.state.ml_model
 
     jobOffer.embedding = model.encode(create_offer_string_feature(jobOffer))
 
@@ -138,12 +139,12 @@ def on_get_similar_jobOffers(
 
     subquery_pool = (
         select(
-            JobOffer.id,
-            JobOffer.title,
-            JobOffer.created_at,
+            JobOffer,
             similarity_expr.label('similarity')
         )
         # .where(~JobOffer.id.in_(user.)) : where user didnt applied to it
+        .where(JobOffer.id != jobOffer.id)
+        .where(timedelta(days=0) <= JobOffer.published_at < timedelta(days=30))
         .order_by(distance_expr.asc())
         .limit(k * 5)
         .subquery()
@@ -153,7 +154,7 @@ def on_get_similar_jobOffers(
         select(subquery_pool)
         .order_by(
             subquery_pool.c.similarity.desc(),
-            subquery_pool.c.created_at.desc()
+            subquery_pool.c.published_at.desc()
         )
         .limit(k)
     )

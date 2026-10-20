@@ -47,12 +47,10 @@ async def create_job_offer(
 
     db_offer = JobOffer(**offer.model_dump())
 
+    hooks.on_jobOffer_create(db_offer, request)
+
     db.add(db_offer)
     db.commit()
-
-    hooks.on_jobOffer_create(JobOffer, request)
-
-    # Retrieve the ID created by the db
     db.refresh(db_offer)
 
     return db_offer

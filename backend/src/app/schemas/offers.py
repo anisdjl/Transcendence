@@ -43,6 +43,9 @@ def check_date_le_now(date: datetime):
 
 
 class JobOfferCreate(BaseModel):
+    """
+    Should I create embeddings here with a before validator ?
+    """
     company_id: int
     submitted_by_user_id: int
     source_id: int
