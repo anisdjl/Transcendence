@@ -1,13 +1,13 @@
-from fastapi import APIRouter, Depends, HTTPException, status
-from pydantic import BaseModel, Field
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
+from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy.orm import Session
 from ..services.email import send_email_password_reset
 from ..database import get_db
 from ..models import User
-from .auth import settings
+from app.settings import settings
 from sqlalchemy import or_, select
 from .users import UserProfileOut, get_current_user
-from .auth import validate_password, password_hash, settings
+from .auth import validate_password, password_hash
 import jwt
 from datetime import datetime, timezone, timedelta
 from jwt.exceptions import PyJWTError
