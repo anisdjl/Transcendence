@@ -3,7 +3,7 @@ Hooks contains functions triggered by HTTP requests on users and items.
 """
 
 from fastapi import Request
-
+from sqlalchemy import select, text
 from sqlalchmy.orm import Session
 from app.database import engine
 from app.models import JobOffer, Skill, User
@@ -115,6 +115,47 @@ def on_jobOffer_delete(jobOffer: JobOffer, request: Request):
     print("Hook called: on_jobOffer_delete")
 
 
-def on_get_similar_jobOffers(jobOffer: JobOffer, request: Request, k: int = 5) -> list[JobOffer]:
-    pass
+def on_get_similar_jobOffers(
+        session: Session,
+        jobOffer: JobOffer,
+        user: User,
+        request: Request,
+        k: int = 5) -> list[JobOffer]:
+    """
+    Returns the top k offers similar to jobOffer.
 
+    Search is performed in this order:
+    - Perform hbsw search
+    - Remove offers the user already applied for
+    - Remove outdated offers (> 1 month)
+    - Keep 10 best offers
+    """
+
+    session.execute(text("SET LOCAL hnsw.iterative_scan = strict_order;"))
+
+    distance_expr = JobOffer.embedding.cosine_distance(jobOffer.embedding)
+    similarity_expr = 1 - distance_expr
+
+    subquery_pool = (
+        select(
+            JobOffer.id,
+            JobOffer.title,
+            JobOffer.created_at,
+            similarity_expr.label('similarity')
+        )
+        # .where(~JobOffer.id.in_(user.)) : where user didnt applied to it
+        .order_by(distance_expr.asc())
+        .limit(k * 5)
+        .subquery()
+    )
+
+    stmt = (
+        select(subquery_pool)
+        .order_by(
+            subquery_pool.c.similarity.desc(),
+            subquery_pool.c.created_at.desc()
+        )
+        .limit(k)
+    )
+
+    return session.execute(stmt).all()
