@@ -1,10 +1,14 @@
 from datetime import datetime
 from decimal import Decimal
+from typing import TYPE_CHECKING
 
-from sqlalchemy import BigInteger, CheckConstraint, ForeignKey, Numeric, func
+from sqlalchemy import BigInteger, CheckConstraint, DateTime, ForeignKey, Numeric, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.base import Base
+
+if TYPE_CHECKING:
+    from app.models.job import JobOffer
 
 
 class Location(Base):
@@ -19,12 +23,15 @@ class Location(Base):
     )
     latitude: Mapped[Decimal | None] = mapped_column(Numeric(9, 6))
     longitude: Mapped[Decimal | None] = mapped_column(Numeric(10, 6))
-    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
     updated_at: Mapped[datetime] = mapped_column(
-        server_default=func.now(), onupdate=func.now()
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
 
     department: Mapped["Department"] = relationship(back_populates="locations")
+    job_offers: Mapped[list["JobOffer"]] = relationship(back_populates="location")
 
     __table_args__ = (
         CheckConstraint("latitude BETWEEN -90 AND 90", name="ck_location_latitude"),
