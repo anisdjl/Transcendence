@@ -9,8 +9,7 @@ from sqlalchemy.sql.sqltypes import BigInteger, Numeric
 from app.base import Base
 
 if TYPE_CHECKING:
-    from app.models.event import AppliedJob
-    from app.models.event import SavedJob
+    from app.models.event import AppliedJob, SavedJob
     from app.models.skill import StudentSkill
     from app.models.user import User
 

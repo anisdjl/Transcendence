@@ -2,12 +2,17 @@
 Hooks contains functions triggered by HTTP requests on users and items.
 """
 
-from fastapi import Request
-from sqlalchemy import select, text
-from sqlalchemy.orm import Session
-from app.database import engine
-from app.models import JobOffer, Skill, User
 from datetime import timedelta
+
+from fastapi import Request
+from sqlalchemy import exists, func, select, text
+from sqlalchemy.orm import Session, aliased
+
+from app.models import AppliedJob, JobOffer, SavedJob, User
+
+SIMILAR_OFFERS_WINDOW = timedelta(days=30)
+SIMILARITY_WEIGHT = 0.5
+
 
 def create_user_string_feature(user: User) -> str:
     """
@@ -18,23 +23,18 @@ def create_user_string_feature(user: User) -> str:
     It should be syntaxically close to an offer string.
     """
 
-    str = "Role: " + ". "
+    profile = user.student_profile
+    if profile is None:
+        return ""
 
-    # for i in range(len(user.skills)):
-    #     if i == 0:
-    #         str += "Skills: "
-    #     str_skill = Skill[user.skills[i].skill_id]
-    #     str += str_skill
-    #     if i < len(user.skills):
-    #         str += ", "
-    #     else:
-    #         str += ". "
+    parts = []
+    skill_names = [student_skill.skill.name for student_skill in profile.skills]
+    if skill_names:
+        parts.append("Skills: " + ", ".join(skill_names) + ". ")
+    if profile.bio:
+        parts.append("Description: " + profile.bio)
 
-    # if user.description is not None:
-    #     str += "Description: "
-    #     str += user.description
-
-    return str
+    return "".join(parts)
 
 
 def create_offer_string_feature(offer: JobOffer) -> str:
@@ -46,16 +46,9 @@ def create_offer_string_feature(offer: JobOffer) -> str:
 
     str_offer = "Role: " + offer.title + ". "
 
-    for i in range(len(offer.skills)):
-        if i == 0:
-            str_offer += "Skills: "
-        str_skill = Skill[offer.skills[i].skill_id]
-        str_offer += str_skill
-        if i != len(offer.skills) - 1:
-            str_offer += ", "
-
-    if len(offer.skills) != 0:
-        str_offer += ". "
+    skill_names = [job_skill.skill.name for job_skill in offer.skills]
+    if skill_names:
+        str_offer += "Skills: " + ", ".join(skill_names) + ". "
 
     if offer.description is not None:
         str_offer += "Description: "
@@ -84,13 +77,13 @@ def create_offer_embedding(jobOffer: JobOffer, request: Request):
 
     jobOffer.embedding = model.encode(create_offer_string_feature(jobOffer))
 
+
 # Hooks
 
 
 def on_user_create(user: User, request: Request):
     print("Hook called: on_user_create")
     create_user_embedding(user, request)
-
 
 
 def on_user_update(user: User, request: Request):
@@ -117,20 +110,21 @@ def on_jobOffer_delete(jobOffer: JobOffer, request: Request):
 
 
 def on_get_similar_jobOffers(
-        session: Session,
-        jobOffer: JobOffer,
-        user: User,
-        request: Request,
-        k: int = 5) -> list[JobOffer]:
+    session: Session, jobOffer: JobOffer, student_id: int, k: int = 5
+) -> list[JobOffer]:
     """
     Returns the top k offers similar to jobOffer.
 
     Search is performed in this order:
-    - Perform hbsw search
-    - Remove offers the user already applied for
-    - Remove outdated offers (> 1 month)
-    - Keep 10 best offers
+    - Perform hnsw search, excluding the source offer, drafts, offers
+      published more than a month ago, and offers the student saved
+      or applied for
+    - Keep k * 5 nearest candidates
+    - Re-rank them on a blend of similarity and recency, keep the k best
     """
+
+    if jobOffer.embedding is None:
+        return []
 
     session.execute(text("SET LOCAL hnsw.iterative_scan = strict_order;"))
 
@@ -138,25 +132,41 @@ def on_get_similar_jobOffers(
     similarity_expr = 1 - distance_expr
 
     subquery_pool = (
-        select(
-            JobOffer,
-            similarity_expr.label('similarity')
-        )
-        # .where(~JobOffer.id.in_(user.)) : where user didnt applied to it
+        select(JobOffer, similarity_expr.label("similarity"))
+        .where(JobOffer.embedding.is_not(None))
         .where(JobOffer.id != jobOffer.id)
-        .where(timedelta(days=0) <= JobOffer.published_at < timedelta(days=30))
+        .where(JobOffer.status != "draft")
+        .where(
+            JobOffer.published_at <= func.now(),
+            JobOffer.published_at > func.now() - SIMILAR_OFFERS_WINDOW,
+        )
+        .where(
+            ~exists().where(
+                SavedJob.job_offer_id == JobOffer.id,
+                SavedJob.student_id == student_id,
+            )
+        )
+        .where(
+            ~exists().where(
+                AppliedJob.job_offer_id == JobOffer.id,
+                AppliedJob.student_id == student_id,
+            )
+        )
         .order_by(distance_expr.asc())
         .limit(k * 5)
         .subquery()
     )
 
-    stmt = (
-        select(subquery_pool)
-        .order_by(
-            subquery_pool.c.similarity.desc(),
-            subquery_pool.c.published_at.desc()
-        )
-        .limit(k)
+    # If results feel
+    # "new but off-topic", raise SIMILARITY_WEIGHT.
+    age_seconds = func.extract("epoch", func.now() - subquery_pool.c.published_at)
+    recency = 1 - age_seconds / SIMILAR_OFFERS_WINDOW.total_seconds()
+    score = (
+        SIMILARITY_WEIGHT * subquery_pool.c.similarity
+        + (1 - SIMILARITY_WEIGHT) * recency
     )
 
-    return session.execute(stmt).all()
+    offers_alias = aliased(JobOffer, subquery_pool)
+    stmt = select(offers_alias).order_by(score.desc()).limit(k)
+
+    return list(session.scalars(stmt).all())

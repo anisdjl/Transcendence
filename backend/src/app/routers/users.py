@@ -10,7 +10,7 @@ Routes dont j'ai besoin:
 """
 
 import jwt
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordBearer
 from jwt.exceptions import PyJWTError
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
@@ -98,6 +98,7 @@ def get_profile(current_user: User = Depends(get_current_user)):
 
 @router.patch("/profile/edit", response_model=UserProfileOut)
 def update_profile(
+    request: Request,
     user: UserPofileUpdate,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
@@ -113,7 +114,12 @@ def update_profile(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Email cannot be set to NULL",
         )
-    if "campus" in profile_stud_data and profile_stud_data["campus"] is None:
+
+    if (
+        profile_stud_data is not None
+        and "campus" in profile_stud_data
+        and profile_stud_data["campus"] is None
+    ):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Campus cannot be set to NULL",
@@ -141,8 +147,8 @@ def update_profile(
         for key, value in profile_stud_data.items():
             setattr(current_user.student_profile, key, value)
 
-    # Hook Function that triggers the encoding phase
-    hooks.on_user_update(current_user)
+    if current_user.role == "student":
+        hooks.on_user_update(current_user, request)
 
     db.commit()
     db.refresh(current_user)
