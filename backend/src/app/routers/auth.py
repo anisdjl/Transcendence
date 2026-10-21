@@ -1,39 +1,24 @@
 import random
 import string
 from datetime import UTC, datetime, timedelta
-
+import pyotp
+import base64
+from io import BytesIO
+import qrcode
 import httpx
 import jwt
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
 from pwdlib import PasswordHash
-from pydantic import BaseModel, ConfigDict, EmailStr
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
-
+import json
 from app.settings import settings
 
 from ..database import get_db
+from .users import get_current_user
 from ..models import StudentProfile, User
-
-
-class Settings(BaseSettings):
-    secret_key: str
-    algorithm: str = "HS256"
-    access_token_expire_minutes: int = 30
-    smtp_host: str = "smtp.gmail.com"
-    smtp_port: int = 587
-    smtp_user: str
-    smtp_password: str
-    email_from: str
-    frontend_url: str
-    uid_api_42: str
-    secrets_key_42: str
-
-    model_config = SettingsConfigDict(extra="ignore")
-
-
-settings = Settings()
 
 FROTY_TWO_URL_ME = "https://api.intra.42.fr/v2/me"
 FORTY_TWO_TOKEN_URL = "https://api.intra.42.fr/oauth/token"
@@ -75,6 +60,8 @@ class Register_staff(BaseModel):
 class LoginWithFortyTwo(BaseModel):
     code: str
 
+class Verfiy2FARequest(BaseModel):
+    code: str = Field(min_length=6, max_length=6)
 
 def check_email(email: str, db: Session):
     email_find = select(User).where(User.email == email)
@@ -307,7 +294,7 @@ async def login_with_42(payload: LoginWithFortyTwo, db: Session = Depends(get_db
         data = user_res.json()
         email = data.get("email")
         login = data.get("login")
-
+        print(json.dumps(data, indent=2))
         user = db.query(User).filter(User.email == email).first()
 
         if not user:
@@ -315,17 +302,37 @@ async def login_with_42(payload: LoginWithFortyTwo, db: Session = Depends(get_db
             if db.query(User).filter(User.login == username).first():
                 username = f"{login}_42"
 
-            user = User(
-                login=username,
-                email=email,
-                role="student",
-                embedding=[random.uniform(-0.1, 0.1) for _ in range(384)],
-				password_hash="hdcbdhcbd"
-                # pour le moment je ne sais pas comment s'appelle les variables
-            )
-            db.add(user)
-            db.commit()
-            db.refresh(user)
+        cursus_users = data.get("cursus_users", [])
+        user_level = 0.0
+
+        for cu in cursus_users:
+            if cu.get("cursus_id") == 21 or cu.get("cursus", {}).get("slug") == "42cursus":
+                user_level = cu.get("level", 0.0)
+                break
+        else:
+            if cursus_users:
+                user_level = cursus_users[-1].get("level", 0.0)
+
+        campus_list = data.get("campus", [])
+        campus_name = campus_list[0].get("name") if campus_list else None
+
+        user = User(
+            login=username,
+            email=email,
+            role=data.get("kind"),
+            embedding=[random.uniform(-0.1, 0.1) for _ in range(384)],
+            password_hash="dhbfhbdhvsd",
+            student_profile=StudentProfile(
+                first_name=data.get("first_name"),
+                last_name=data.get("last_name"),
+                cursus=True,
+                level=user_level,
+                campus=campus_name,
+            ),
+        )
+        db.add(user)
+        db.commit()
+        db.refresh(user)
 
         jwt_token = create_access_token(data={"sub": str(user.id)})
         print(data)
@@ -333,3 +340,59 @@ async def login_with_42(payload: LoginWithFortyTwo, db: Session = Depends(get_db
             "access_token": jwt_token,
             "token_type": "bearer",
         }
+
+
+@router.post("/2fa/setup")
+def generate_2fa_qrcode(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    if user.is_a2f_enabled:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="2fa is already activated on this device",
+        )
+    
+    secret = pyotp.random_base32()
+
+    user.a2f = secret
+    db.commit()
+
+    totp_uri = pyotp.totp.TOTP(secret).provisioning_uri(
+        name=user.email,
+        issuer_name="transcendence",
+    )
+
+    qr = qrcode.make(totp_uri)
+    buffer = BytesIO() #est un fichier temporaire stocké directement dans la RAM. Cela évite d'écrire une image PNG sur le disque dur du conteneur, de gérer des permissions ou de devoir la supprimer après
+    qr.save(buffer, format="PNG")
+    qr_base64 = base64.b64encode(buffer.getvalue()).decode("utf-8")
+
+    return {
+        "qr_code": f"data:image/png;base64,{qr_base64}",
+        "secret": secret,
+    }
+
+@router.post("/2fa/enable")
+def enable_2af(payload: Verfiy2FARequest, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    if not user.a2f:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="No pending 2fa configuration",
+        )
+
+    if user.is_a2f_enabled:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="2fa is already enabled",
+        )
+    
+    totp = pyotp.TOTP(user.a2f)
+
+    if not totp.verify(payload.code, valid_window=1):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid or expired token",
+        )
+
+    user.is_a2f_enabled = True
+    db.commit()
+
+    return {"message": "2fa enabled successfully"}
