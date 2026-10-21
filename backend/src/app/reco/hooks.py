@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session, aliased
 from app.models import AppliedJob, JobOffer, SavedJob, User
 
 SIMILAR_OFFERS_WINDOW = timedelta(days=30)
-SIMILARITY_WEIGHT = 0.5
+SIMILARITY_WEIGHT = 1.0
 
 
 def create_user_string_feature(user: User) -> str:
@@ -117,7 +117,7 @@ def on_get_similar_jobOffers(
     Returns the top k offers similar to jobOffer.
 
     Search is performed in this order:
-    - Perform hnsw search, excluding the source offer, drafts, offers
+    - Perform hnsw search, excluding the source offer, closed offers, drafts, offers
       published more than a month ago, and offers the student saved
       or applied for
     - Keep k * 5 nearest candidates
@@ -136,7 +136,7 @@ def on_get_similar_jobOffers(
         select(JobOffer, similarity_expr.label("similarity"))
         .where(JobOffer.embedding.is_not(None))
         .where(JobOffer.id != jobOffer.id)
-        .where(JobOffer.status != "draft")
+        .where(JobOffer.active.is_(True))
         .where(
             JobOffer.published_at <= func.now(),
             JobOffer.published_at > func.now() - SIMILAR_OFFERS_WINDOW,
@@ -158,6 +158,7 @@ def on_get_similar_jobOffers(
         .subquery()
     )
 
+    # Need to add a minimal similarity value: I dont want offers that are really different (if no similar are availables, dont show anything)
     # If results feel
     # "new but off-topic", raise SIMILARITY_WEIGHT.
     age_seconds = func.extract("epoch", func.now() - subquery_pool.c.published_at)

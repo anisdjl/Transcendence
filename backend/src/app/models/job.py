@@ -98,15 +98,6 @@ Index(
 )
 
 
-Index(
-    "hnsw_cosine_idx",
-    JobOffer.embedding,
-    postgresql_using="hnsw",
-    postgresql_ops={"embedding": "vector_cosine_ops"},
-    postgresql_with={"m": 32, "ef_construction": 200},
-)
-
-
 class ContractType(Base):
     __tablename__: str = "contract_type"
 

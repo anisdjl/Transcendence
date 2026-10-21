@@ -50,4 +50,4 @@ app.add_middleware(
 app.include_router(auth.router, prefix="/api")
 app.include_router(users.router)
 app.include_router(password.router)
-app.include_router(offers.router)
+app.include_router(offers.router, prefix="/api")

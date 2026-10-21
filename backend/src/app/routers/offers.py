@@ -59,8 +59,22 @@ def get_similar_offers(
 
 
 @router.get("/{offer_id}")
-async def read_job_offer() -> schemas.JobOfferResponse:
-    pass
+async def read_job_offer(
+    offer_id: int,
+    db: Annotated[Session, Depends(get_db)],
+    current_user: Annotated[User, Depends(get_current_user)],
+) -> schemas.JobOfferResponse:
+    if current_user.student_profile is None:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only students can get an offer",
+        )
+    job_offer = db.get(JobOffer, offer_id)
+    if job_offer is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Offer not found"
+        )
+    return job_offer
 
 
 @router.post(

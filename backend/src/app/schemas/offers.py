@@ -59,16 +59,14 @@ class JobOfferCreate(BaseModel):
     """
 
     company_id: int
-    source_id: int
     title: str = Field(min_length=1, max_length=120)
-    status: str = Field(default="draft", examples=["draft", "published"])
 
     # Optional
     submitted_by_user_id: int | None = None
-    external_id: str | None = None
     description: str | None = Field(default=None, min_length=1, max_length=5000)
     job_role_id: int | None = None
-    sector_id: int | None = None
+    location_id: int | None = None
+    experience_id: int | None = None
     contract_type_id: int | None = None
     remote_level: int | None = None
     application_url: str | None = None
@@ -106,19 +104,18 @@ class JobOfferResponse(BaseModel):
 
     id: int
     company_id: int
-    source_id: int
     title: str
     company: CompanySummary
-    status: str
+    active: bool
     created_at: datetime
     updated_at: datetime
 
     # Optional
     submitted_by_user_id: int | None = None
-    external_id: str | None = None
     description: str | None = None
     job_role_id: int | None = None
-    sector_id: int | None = None
+    location_id: int | None = None
+    experience_id: int | None = None
     contract_type_id: int | None = None
     remote_level: int | None = None
     application_url: str | None = None
