@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/09 18:40:10 by arouland          #+#    #+#             */
-/*   Updated: 2026/10/19 10:41:17 by arouland         ###   ########.fr       */
+/*   Updated: 2026/10/19 12:51:36 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -66,6 +66,17 @@ export const resources = {
         unavailable: "Pas encore disponible",
         removeOption: "Retirer {{label}}",
         reset: "Réinitialiser",
+        available_zero: "Aucune offre disponible",
+        available_one: "{{count}} offre disponible",
+        available_other: "{{count}} offres disponibles",
+        emptyTitle: "Aucune offre trouvée",
+        emptyDescription: "Modifiez vos critères puis relancez la recherche.",
+        range: "{{first}}–{{last}} sur {{total}} offres",
+        perPage: "Par page",
+        pagination: "Pagination des offres",
+        previous: "Précédent",
+        next: "Suivant",
+        page: "{{current}} / {{total}}",
       },
       login: {
         personalSpace: "Ton espace personnel",
@@ -135,6 +146,17 @@ export const resources = {
         unavailable: "Not available yet",
         removeOption: "Remove {{label}}",
         reset: "Reset",
+        available_zero: "No offers available",
+        available_one: "{{count}} offer available",
+        available_other: "{{count}} offers available",
+        emptyTitle: "No offers found",
+        emptyDescription: "Change your criteria and search again.",
+        range: "{{first}}–{{last}} of {{total}} offers",
+        perPage: "Per page",
+        pagination: "Offer pagination",
+        previous: "Previous",
+        next: "Next",
+        page: "{{current}} / {{total}}",
       },
       login: {
         personalSpace: "Your personal space",
@@ -204,6 +226,17 @@ export const resources = {
         unavailable: "Todavía no disponible",
         removeOption: "Quitar {{label}}",
         reset: "Restablecer",
+        available_zero: "No hay ofertas disponibles",
+        available_one: "{{count}} oferta disponible",
+        available_other: "{{count}} ofertas disponibles",
+        emptyTitle: "No se encontraron ofertas",
+        emptyDescription: "Modifica los criterios y vuelve a buscar.",
+        range: "{{first}}–{{last}} de {{total}} ofertas",
+        perPage: "Por página",
+        pagination: "Paginación de ofertas",
+        previous: "Anterior",
+        next: "Siguiente",
+        page: "{{current}} / {{total}}",
       },
       login: {
         personalSpace: "Tu espacio personal",
