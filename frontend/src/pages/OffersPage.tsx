@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/06 12:40:25 by arouland          #+#    #+#             */
-/*   Updated: 2026/10/20 15:03:17 by arouland         ###   ########.fr       */
+/*   Updated: 2026/10/20 18:32:14 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -103,7 +103,7 @@ export default function OffersPage()
                     </div>
                 ) : (
                     <ul aria-label={t("pages.offers")} className="flex min-w-0 flex-col gap-3">
-                        {offers.map((offer) => (
+                        {visibleOffers.map((offer) => (
                             <li key={offer.id} className="min-w-0">
                                 <JobCard offer={offer} onToggleSaved={handleToggleSaved} />
                             </li>
@@ -133,7 +133,7 @@ export default function OffersPage()
                         <button type="button" disabled={currentPage === 1}
                             onClick={() => setPage(currentPage -1)}
                             className={`inline-flex min-h-10 items-center justify-center rounded border border-outline bg-surface px-3 text-sm font-medium text-ink 
-                                enabled:hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-40${focusStyle}`}>
+                                enabled:hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-40 ${focusStyle}`}>
                             {t("offersUi.previous")}
                         </button>
                         
@@ -144,7 +144,7 @@ export default function OffersPage()
                         <button type="button" disabled={currentPage === pageCount}
                             onClick={() => setPage(currentPage + 1)}
                             className={`inline-flex min-h-10 items-center justify-center rounded border border-outline bg-surface px-3 text-sm font-medium text-ink 
-                                enabled:hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-40${focusStyle}`}>
+                                enabled:hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-40 ${focusStyle}`}>
                                 {t("offersUi.next")}
                         </button>
                     </nav>

@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 08:40:54 by arouland          #+#    #+#             */
-/*   Updated: 2026/10/10 12:17:24 by arouland         ###   ########.fr       */
+/*   Updated: 2026/10/20 18:31:28 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -59,7 +59,8 @@ export default function Sidebar()
     const { t } = useTranslation();
 
     return (
-        <aside className="flex w-full shrink-0 flex-col gap-6 bg-sidebar p-4 md:w-56">
+        <aside className="flex w-full shrink-0 flex-col gap-6 bg-sidebar p-4 
+            md:sticky md:top-0 md:h-dvh md:w-56 md:self-start md:overflow-y-auto">
             <div className="flex h-12 shrink-0 justify-center items-center gap-3">
                 <ThemeIcon src="/icons/logo-42.svg" alt="42" width={46} height={32.2767} />
                 <span className="text-[21px] leading-[30px] font-semibold">Jobboard</span>

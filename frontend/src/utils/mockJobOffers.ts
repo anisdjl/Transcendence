@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/12 16:50:30 by arouland          #+#    #+#             */
-/*   Updated: 2026/10/20 14:54:23 by arouland         ###   ########.fr       */
+/*   Updated: 2026/10/20 18:38:51 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -99,7 +99,7 @@ export const mockJobOffers: JobOffer[] = [
         is_saved: false,
     },
     {
-        id: 101,
+        id: 111,
         external_id: "demo-101",
 
         title: "Développeur·se backend",
@@ -184,7 +184,7 @@ export const mockJobOffers: JobOffer[] = [
         is_saved: false,
     },
     {
-        id: 101,
+        id: 121,
         external_id: "demo-101",
 
         title: "Développeur·se backend",
@@ -269,7 +269,7 @@ export const mockJobOffers: JobOffer[] = [
         is_saved: false,
     },
     {
-        id: 101,
+        id: 131,
         external_id: "demo-101",
 
         title: "Développeur·se backend",
