@@ -27,7 +27,14 @@ def send_email_password_reset(email_to: str, token: str) -> None:
 
     msg.set_content(body)
 
+<<<<<<< HEAD
     with smtplib.SMTP(settings.smtp_host, settings.smtp_port) as server:
         server.starttls()
         server.login(settings.smtp_user, settings.smtp_password)
         server.send_message(msg)
+=======
+	with smtplib.SMTP(settings.smtp_host, settings.smtp_port) as server:
+		server.starttls()
+		server.login(settings.smtp_user, settings.smtp_password)
+		server.send_message(msg)
+>>>>>>> main

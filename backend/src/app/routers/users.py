@@ -22,7 +22,7 @@ from app.reco import hooks
 
 from ..database import get_db
 from ..models import User
-from .auth import settings
+from app.settings import settings
 
 router = APIRouter(prefix="/api", tags=["profile"])
 
