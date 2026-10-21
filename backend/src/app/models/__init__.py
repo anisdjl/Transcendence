@@ -1,7 +1,7 @@
 from importlib import import_module
 
 from app.base import Base
-from app.models.company import Company, JobRole, Sector, Source
+from app.models.company import Company, JobRole
 from app.models.event import AppliedJob, Event, SavedJob
 from app.models.experience import Experience
 from app.models.job import ContractType, JobOffer
@@ -29,7 +29,6 @@ __all__ = (
     "Location",
     "Region",
     "SavedJob",
-    "Sector",
     "Skill",
     "Source",
     "StudentProfile",
