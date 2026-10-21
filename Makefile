@@ -12,6 +12,7 @@ all: up
 
 up: secrets
 	$(COMPOSE) up --build -d
+	@podman compose exec vault sh -c 'VAULT_ADDR="http://127.0.0.1:8200" VAULT_TOKEN=$(cat /run/secrets/vault_token) vault read database/creds/fastapi-role'
 
 secrets:
 	sh nginx/tools/secrets.sh
