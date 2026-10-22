@@ -1,5 +1,7 @@
+from typing import Annotated, TypeAlias
+from fastapi import Depends
 from sqlalchemy import create_engine, text
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy.orm import sessionmaker, Session
 
 from app.settings import settings
 
@@ -24,3 +26,7 @@ def get_db():
         yield db
     finally:
         db.close()
+
+
+# Alias for the db session
+DbSessionDep: TypeAlias = Annotated[Session, Depends(get_db)]
