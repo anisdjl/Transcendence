@@ -4,7 +4,7 @@ Hooks contains functions triggered by HTTP requests on users and items.
 
 from datetime import timedelta
 
-from fastapi import Request
+from fastapi import Request, HTTPException, status
 from sqlalchemy import exists, func, select, text
 from sqlalchemy.orm import Session, aliased
 
@@ -86,10 +86,19 @@ def on_new_event(
         event: Event,
         student_id: int
 ):
-
+    """
+    When a new event is created, we should:
+    - 
+    """
     student = session.get(StudentProfile, student_id)
-
-    if student.
+    if student is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Student not found"
+        )
+    student_events = session.get(Event, student_id)
+    if student_events is not None:
+        
+    
 # First check the event db# hooks.on_new_event()
 # Compute the score of the offer for this user
 # Compute the new user embedding
