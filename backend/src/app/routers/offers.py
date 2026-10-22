@@ -59,7 +59,7 @@ def get_similar_offers(
 
 
 @router.get("/{offer_id}")
-async def read_job_offer(
+def read_job_offer(
     offer_id: int,
     db: Annotated[Session, Depends(get_db)],
     current_user: Annotated[User, Depends(get_current_user)],
@@ -80,7 +80,7 @@ async def read_job_offer(
 @router.post(
     "/", response_model=schemas.JobOfferResponse, status_code=status.HTTP_201_CREATED
 )
-async def create_job_offer(
+def create_job_offer(
     offer: schemas.JobOfferCreate,
     db: Annotated[Session, Depends(get_db)],
     request: Request,
