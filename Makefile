@@ -39,6 +39,9 @@ format:
 test:
 	cd backend && uv run pytest -v
 
+test-auth:
+	cd backend && uv run pytest -v tests/test_auth.py tests/test_2fa.py
+
 # Delete Python caches
 clean:
 	find backend -type d \( -name __pycache__ -o -name .pytest_cache -o -name .ruff_cache -o -name .mypy_cache \) -prune -exec rm -rf {} +
@@ -52,4 +55,4 @@ re: down all
 # Warning: delete the volumes
 reset: fclean all
 
-.PHONY: all up secrets down build logs lint format clean fclean re reset test test-cov up down build logs
+.PHONY: all up secrets down build logs lint format clean fclean re reset test test-auth test-cov up down build logs
