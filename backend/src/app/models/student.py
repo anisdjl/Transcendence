@@ -40,3 +40,4 @@ class StudentProfile(Base):
     skills: Mapped[list["StudentSkill"]] = relationship(back_populates="student")
     saved_jobs: Mapped[list["SavedJob"]] = relationship(back_populates="student")
     applied_jobs: Mapped[list["AppliedJob"]] = relationship(back_populates="student")
+    nb_interactions: Mapped[int] = mapped_column(default=0)
