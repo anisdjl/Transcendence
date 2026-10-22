@@ -55,12 +55,6 @@ def change_password(
             detail="invalid password, must contain at least 1 maj, 1 min, 1 num, 1 special character",
         )
 
-    if validate_password(new_user_password.new_password) is False:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="invalid password, must contain at least 1 maj, 1 min, 1 num, 1 special character",
-        )
-
     current_user.password_hash = password_hash.hash(new_user_password.new_password)
 
     db.commit()

@@ -28,6 +28,10 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 password_hash = PasswordHash.recommended()
 DUMMY_HASH = password_hash.hash("dummypassword")
 
+class Verify2faLogin(BaseModel):
+    token_temp: str
+    code: str = Field(min_length=6, max_length=6)
+
 
 class AccessToken(BaseModel):
     access_token: str
@@ -197,7 +201,6 @@ def register_staff(user: Register_staff, db: Session = Depends(get_db)):
             random.uniform(-0.1, 0.1) for _ in range(384)
         ],  # have to delete by making it none in the db models
     )
-
     db.add(new_user)
     db.commit()
     db.refresh(new_user)
@@ -233,8 +236,39 @@ def authentificate_user(username: str, password: str, db: Session):
         return None
     return user
 
+@router.post("/login/verify-2fa-code", response_model=AccessToken)
+def verify_2fa_code(payload: Verify2faLogin, db: Session = Depends(get_db)):
+    try:
+        payload_jwt = jwt.decode( payload.token_temp, settings.secret_key, algorithms=[settings.algorithm] )
 
-@router.post("/login", response_model=AccessToken)
+        if payload_jwt.get("scope") != "2fa_pending":
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Invalid token")
+    except jwt.ExpiredSignatureError:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Token expired")
+    except jwt.PyJWTError:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token")
+
+    user_id = payload_jwt.get("sub")
+
+    user = db.scalar(select(User).where(User.id == int(user_id)))
+
+    totp = pyotp.TOTP(user.a2f)
+    if not totp.verify(payload.code, valid_window=1):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="2fa code is invalid")
+    
+    access_token = create_access_token(
+        data={"sub": str(user.id)},
+    )
+    return AccessToken(
+        access_token=access_token,
+        token_type="bearer",
+        user_id=user.id,
+        role=user.role,
+        login=user.login,
+    )
+
+
+@router.post("/login")#, response_model=AccessToken)
 def login_path(
     form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)
 ):
@@ -246,6 +280,12 @@ def login_path(
             detail="Incorrect login or password",
             headers={"WWW-Authenticate": "Bearer"},
         )
+
+    if user.is_a2f_enabled:
+        tmp_token = create_access_token(
+            data={"sub": str(user.id), "scope": "2fa_pending"},
+            expires_delta=timedelta(minutes=5))
+        return {"require 2fa": True, "tmp_token": tmp_token}
 
     access_token = create_access_token(data={"sub": str(user.id), "role": user.role})
 
@@ -294,7 +334,7 @@ async def login_with_42(payload: LoginWithFortyTwo, db: Session = Depends(get_db
         data = user_res.json()
         email = data.get("email")
         login = data.get("login")
-        print(json.dumps(data, indent=2))
+
         user = db.query(User).filter(User.email == email).first()
 
         if not user:
@@ -302,40 +342,38 @@ async def login_with_42(payload: LoginWithFortyTwo, db: Session = Depends(get_db
             if db.query(User).filter(User.login == username).first():
                 username = f"{login}_42"
 
-        cursus_users = data.get("cursus_users", [])
-        user_level = 0.0
+            cursus_users = data.get("cursus_users", [])
+            user_level = 0.0
 
-        for cu in cursus_users:
-            if cu.get("cursus_id") == 21 or cu.get("cursus", {}).get("slug") == "42cursus":
-                user_level = cu.get("level", 0.0)
-                break
-        else:
-            if cursus_users:
-                user_level = cursus_users[-1].get("level", 0.0)
+            for cu in cursus_users:
+                if cu.get("cursus_id") == 21 or cu.get("cursus", {}).get("slug") == "42cursus":
+                    user_level = cu.get("level", 0.0)
+                    break
+            else:
+                if cursus_users:
+                    user_level = cursus_users[-1].get("level", 0.0)
 
-        campus_list = data.get("campus", [])
-        campus_name = campus_list[0].get("name") if campus_list else None
+            campus_list = data.get("campus", [])
+            campus_name = campus_list[0].get("name") if campus_list else None
 
-        user = User(
-            login=username,
-            email=email,
-            role=data.get("kind"),
-            embedding=[random.uniform(-0.1, 0.1) for _ in range(384)],
-            password_hash="dhbfhbdhvsd",
-            student_profile=StudentProfile(
-                first_name=data.get("first_name"),
-                last_name=data.get("last_name"),
-                cursus=True,
-                level=user_level,
-                campus=campus_name,
-            ),
-        )
-        db.add(user)
-        db.commit()
-        db.refresh(user)
+            user = User(
+                login=username,
+                email=email,
+                role=data.get("kind"),
+                # embedding=[random.uniform(-0.1, 0.1) for _ in range(384)],
+                student_profile=StudentProfile(
+                    first_name=data.get("first_name"),
+                    last_name=data.get("last_name"),
+                    cursus=True,
+                    level=user_level,
+                    campus=campus_name,
+                ),
+            )
+            db.add(user)
+            db.commit()
+            db.refresh(user)
 
         jwt_token = create_access_token(data={"sub": str(user.id)})
-        print(data)
         return {
             "access_token": jwt_token,
             "token_type": "bearer",
