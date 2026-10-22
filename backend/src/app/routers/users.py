@@ -13,52 +13,16 @@ import jwt
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordBearer
 from jwt.exceptions import PyJWTError
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-# Adding ML hooks and recommend packs
+from app.database import get_db
+from app.models import User
 from app.reco import hooks
-
-from ..database import get_db
-from ..models import User
+from app.schemas.users import UserIn, UserOut, UserUpdate
 from app.settings import settings
 
 router = APIRouter(prefix="/api", tags=["profile"])
-
-
-class StudentProfileUpdate(BaseModel):
-    phone: str | None = None
-    bio: str | None = None
-    campus: str | None = Field(default=None, min_length=1)
-
-
-class UserPofileUpdate(BaseModel):
-    email: EmailStr | None = None
-    student_update: StudentProfileUpdate | None = None
-
-
-class StudentProfileOut(BaseModel):
-    first_name: str
-    last_name: str
-    campus: str
-    level: float
-    cursus: bool
-    phone: str | None = None
-    bio: str | None = None
-
-    model_config = ConfigDict(from_attributes=True)
-
-
-class UserProfileOut(BaseModel):
-    id: int
-    login: str
-    email: EmailStr
-    role: str
-    status: str
-    student_profile: StudentProfileOut | None = None
-
-    model_config = ConfigDict(from_attributes=True)
 
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login")
@@ -67,7 +31,7 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login")
 def get_current_user(
     token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)
 ) -> User:
-    credentials_execption = HTTPException(
+    credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Could not validate credentials",
         headers={"WWW-Authenticate": "Bearer"},
@@ -80,26 +44,26 @@ def get_current_user(
         user_id: str | None = payload.get("sub")
 
         if user_id is None:
-            raise credentials_execption
+            raise credentials_exception
     except PyJWTError:
-        raise credentials_execption
+        raise credentials_exception
 
     user = db.get(User, int(user_id))
     if user is None:
-        raise credentials_execption
+        raise credentials_exception
 
     return user
 
 
-@router.get("/profile", response_model=UserProfileOut)
+@router.get("/profile", response_model=UserOut)
 def get_profile(current_user: User = Depends(get_current_user)):
     return current_user
 
 
-@router.patch("/profile/edit", response_model=UserProfileOut)
+@router.patch("/profile/edit", response_model=UserOut)
 def update_profile(
     request: Request,
-    user: UserPofileUpdate,
+    user: UserUpdate,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):

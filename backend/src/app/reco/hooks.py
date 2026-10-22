@@ -8,7 +8,7 @@ from fastapi import Request
 from sqlalchemy import exists, func, select, text
 from sqlalchemy.orm import Session, aliased
 
-from app.models import AppliedJob, JobOffer, SavedJob, User, Event
+from app.models import AppliedJob, JobOffer, SavedJob, User, Event, StudentProfile
 
 SIMILAR_OFFERS_WINDOW = timedelta(days=30)
 SIMILARITY_WEIGHT = 1.0
@@ -87,6 +87,9 @@ def on_new_event(
         student_id: int
 ):
 
+    student = session.get(StudentProfile, student_id)
+
+    if student.
 # First check the event db# hooks.on_new_event()
 # Compute the score of the offer for this user
 # Compute the new user embedding
