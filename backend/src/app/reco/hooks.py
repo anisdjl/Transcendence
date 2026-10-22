@@ -8,7 +8,7 @@ from fastapi import Request
 from sqlalchemy import exists, func, select, text
 from sqlalchemy.orm import Session, aliased
 
-from app.models import AppliedJob, JobOffer, SavedJob, User
+from app.models import AppliedJob, JobOffer, SavedJob, User, Event
 
 SIMILAR_OFFERS_WINDOW = timedelta(days=30)
 SIMILARITY_WEIGHT = 1.0
@@ -81,6 +81,16 @@ def create_offer_embedding(jobOffer: JobOffer, request: Request):
 
 # Hooks
 
+def on_new_event(
+        session: Session,
+        event: Event,
+        student_id: int
+):
+
+# First check the event db# hooks.on_new_event()
+# Compute the score of the offer for this user
+# Compute the new user embedding
+    pass
 
 def on_user_create(user: User, request: Request):
     print("Hook called: on_user_create")
@@ -111,7 +121,10 @@ def on_jobOffer_delete(jobOffer: JobOffer, request: Request):
 
 
 def on_get_similar_jobOffers(
-    session: Session, jobOffer: JobOffer, student_id: int, k: int = 5
+    session: Session,
+    jobOffer: JobOffer,
+    student_id: int,
+    k: int = 5
 ) -> list[JobOffer]:
     """
     Returns the top k offers similar to jobOffer.
