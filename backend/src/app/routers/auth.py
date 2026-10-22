@@ -15,7 +15,6 @@ from app.settings import settings
 from ..database import get_db
 from ..models import StudentProfile, User
 
-
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 password_hash = PasswordHash.recommended()
