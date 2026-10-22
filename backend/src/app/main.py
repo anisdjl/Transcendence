@@ -21,22 +21,22 @@ _MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 
 generate_locations()
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    """
-    The lifespan function specifies actions performed:
-    - before App Startup -> before 'yield'
-    - after App Closing -> after 'yield'
+# @asynccontextmanager
+# async def lifespan(app: FastAPI):
+#     """
+#     The lifespan function specifies actions performed:
+#     - before App Startup -> before 'yield'
+#     - after App Closing -> after 'yield'
 
-    The ML model is loaded only once.
-    """
+#     The ML model is loaded only once.
+#     """
 
-    app.state.ml_model = SentenceTransformer(_MODEL_NAME)
-    yield
-    del app.state.ml_model
+#     app.state.ml_model = SentenceTransformer(_MODEL_NAME)
+#     yield
+#     del app.state.ml_model
 
 
-app = FastAPI(redirect_slashes=True, lifespan=lifespan)
+app = FastAPI(redirect_slashes=True)#, lifespan=lifespan)
 
 
 app.add_middleware(
