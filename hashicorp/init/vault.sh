@@ -9,7 +9,7 @@ export VAULT_ADDR='http://vault:8200'
 DB_ROOT_PASSWORD=$(cat /run/secrets/postgres_password)
 export VAULT_TOKEN=$(cat /run/secrets/vault_token)
 
-if vault secrets list | grep -q "^database/"; then
+if vault read database/roles/fastapi-role >/dev/null 2>&1; then
   echo "[DEBUG] Deja actif, exit 0 (normal)"
   exit 0
 fi
@@ -28,7 +28,5 @@ vault write database/roles/fastapi-role \
     creation_statements="CREATE ROLE \"{{name}}\" WITH LOGIN PASSWORD '{{password}}' VALID UNTIL '{{expiration}}' SUPERUSER; GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO \"{{name}}\";" \
     default_ttl="200h" \
     max_ttl="24h"
-
-vault write -f database/rotate-root/my-postgresql-database
 
 echo "[DEBUG] Vault pret"
