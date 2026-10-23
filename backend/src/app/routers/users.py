@@ -10,7 +10,7 @@ Routes dont j'ai besoin:
 """
 
 import jwt
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status, Response, Cookie
 from fastapi.security import OAuth2PasswordBearer
 from jwt.exceptions import PyJWTError
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
@@ -65,7 +65,7 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login")
 
 
 def get_current_user(
-    token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)
+    access_token: str | None = Cookie(default=None), db: Session = Depends(get_db)
 ) -> User:
     credentials_execption = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
@@ -73,13 +73,17 @@ def get_current_user(
         headers={"WWW-Authenticate": "Bearer"},
     )
 
+    if not access_token:
+        raise credentials_execption
+
     try:
         payload = jwt.decode(
-            token, settings.secret_key, algorithms=[settings.algorithm]
+            access_token, settings.secret_key, algorithms=[settings.algorithm]
         )
         user_id: str | None = payload.get("sub")
+        scope: str | None = payload.get("scope")
 
-        if user_id is None:
+        if user_id is None or scope == "2fa_pending":
             raise credentials_execption
     except PyJWTError:
         raise credentials_execption

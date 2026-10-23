@@ -1,7 +1,9 @@
+import jwt
 from unittest.mock import AsyncMock, patch
 import pytest
 from sqlalchemy import select
 from app.models import StudentProfile, User
+from app.settings import settings
 from app.routers.auth import (
     check_email,
     check_login,
@@ -76,11 +78,24 @@ def test_register_student_success(client, db_session):
     response = client.post("/api/auth/register/student", json=payload)
     assert response.status_code == 201
     data = response.json()
-    assert "access_token" in data
-    assert data["token_type"] == "bearer"
+    # Le token n'est plus retourné dans le corps JSON (retrait localStorage)
+    assert "access_token" not in data
+    assert "token_type" not in data
     assert data["role"] == "student"
     assert data["login"] == "jdupont"
     assert isinstance(data["user_id"], int)
+
+    # Le token est transmis via cookie HttpOnly
+    assert "access_token" in response.cookies
+    token = response.cookies["access_token"]
+    assert token is not None
+
+    # Vérification du token JWT
+    payload_jwt = jwt.decode(
+        token, settings.secret_key, algorithms=[settings.algorithm]
+    )
+    assert payload_jwt.get("sub") == str(data["user_id"])
+    assert payload_jwt.get("role") == "student"
 
     # Vérification en base de données
     user = db_session.execute(
@@ -172,9 +187,24 @@ def test_register_staff_success(client, db_session):
     response = client.post("/api/auth/register/staff", json=payload)
     assert response.status_code == 201
     data = response.json()
-    assert "access_token" in data
+    # Le token n'est plus retourné dans le corps JSON (retrait localStorage)
+    assert "access_token" not in data
+    assert "token_type" not in data
     assert data["role"] == "staff"
     assert data["login"] == "staff_member"
+    assert isinstance(data["user_id"], int)
+
+    # Le token est transmis via cookie HttpOnly
+    assert "access_token" in response.cookies
+    token = response.cookies["access_token"]
+    assert token is not None
+
+    # Vérification du token JWT
+    payload_jwt = jwt.decode(
+        token, settings.secret_key, algorithms=[settings.algorithm]
+    )
+    assert payload_jwt.get("sub") == str(data["user_id"])
+    assert payload_jwt.get("role") == "staff"
 
     # Vérification en base
     user = db_session.execute(
@@ -230,10 +260,23 @@ def test_login_success_with_login(client, test_user):
     )
     assert response.status_code == 200
     data = response.json()
-    assert "access_token" in data
-    assert data["token_type"] == "bearer"
+    # Le token n'est plus retourné dans le corps JSON (retrait localStorage)
+    assert "access_token" not in data
+    assert "token_type" not in data
+    assert data["require_2fa"] is False
     assert data["login"] == test_user.login
     assert data["user_id"] == test_user.id
+    assert data["role"] == test_user.role
+
+    # Le token est stocké dans le cookie access_token
+    assert "access_token" in response.cookies
+    token = response.cookies["access_token"]
+    assert token is not None
+
+    payload_jwt = jwt.decode(
+        token, settings.secret_key, algorithms=[settings.algorithm]
+    )
+    assert payload_jwt.get("sub") == str(test_user.id)
 
 
 def test_login_success_with_email(client, test_user):
@@ -244,8 +287,11 @@ def test_login_success_with_email(client, test_user):
     )
     assert response.status_code == 200
     data = response.json()
-    assert "access_token" in data
+    assert "access_token" not in data
+    assert "token_type" not in data
+    assert data["require_2fa"] is False
     assert data["login"] == test_user.login
+    assert "access_token" in response.cookies
 
 
 def test_login_invalid_password(client, test_user):
@@ -298,8 +344,15 @@ async def test_login_with_42_success(client, db_session):
         response = client.post("/api/auth/42/login", json={"code": "valid_42_code"})
         assert response.status_code == 200
         data = response.json()
-        assert "access_token" in data
-        assert data["token_type"] == "bearer"
+        assert "access_token" not in data
+        assert "token_type" not in data
+        assert data["login"] == "stud42"
+        assert data["role"] == "student"
+        assert isinstance(data["user_id"], int)
+
+        assert "access_token" in response.cookies
+        token = response.cookies["access_token"]
+        assert token is not None
 
         # Vérification en base
         user = db_session.execute(
@@ -340,3 +393,42 @@ async def test_login_with_42_api_gateway_error(client):
         response = client.post("/api/auth/42/login", json={"code": "some_code"})
         assert response.status_code == 502
         assert response.json()["detail"] == "Cannot join 42 api for getting the profile"
+
+
+# ==========================================
+# 6. Tests de protection des routes par Cookie (get_current_user)
+# ==========================================
+
+def test_get_profile_authenticated_with_cookie(client, test_user, auth_cookies):
+    client.cookies.set("access_token", auth_cookies["access_token"])
+    response = client.get("/api/profile")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["login"] == test_user.login
+    assert data["email"] == test_user.email
+
+
+def test_get_profile_unauthenticated(client):
+    # Aucune authentification (aucun cookie envoyé)
+    client.cookies.clear()
+    response = client.get("/api/profile")
+    assert response.status_code == 401
+    assert response.json()["detail"] == "Could not validate credentials"
+
+
+def test_get_profile_with_invalid_cookie(client):
+    client.cookies.set("access_token", "invalid_token_value")
+    response = client.get("/api/profile")
+    assert response.status_code == 401
+    assert response.json()["detail"] == "Could not validate credentials"
+
+
+def test_get_profile_with_2fa_pending_cookie_rejected(client, test_user):
+    # Un token avec le scope '2fa_pending' ne doit pas permettre d'accéder aux routes protégées
+    token = create_access_token(
+        data={"sub": str(test_user.id), "scope": "2fa_pending"}
+    )
+    client.cookies.set("access_token", token)
+    response = client.get("/api/profile")
+    assert response.status_code == 401
+    assert response.json()["detail"] == "Could not validate credentials"
