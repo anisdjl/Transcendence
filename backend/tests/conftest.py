@@ -99,7 +99,7 @@ def client(db_session):
             pass
 
     app.dependency_overrides[get_db] = override_get_db
-    yield TestClient(app)
+    yield TestClient(app, base_url="https://testserver")
     app.dependency_overrides.clear()
 
 
@@ -150,6 +150,11 @@ def test_user_2fa(db_session):
 
 
 @pytest.fixture
-def auth_headers(test_user):
+def auth_cookies(test_user):
     token = create_access_token(data={"sub": str(test_user.id), "role": test_user.role})
-    return {"Authorization": f"Bearer {token}"}
+    return {"access_token": token}
+
+
+@pytest.fixture
+def auth_headers(auth_cookies):
+    return {"Cookie": f"access_token={auth_cookies['access_token']}"}

@@ -7,7 +7,7 @@ from io import BytesIO
 import qrcode
 import httpx
 import jwt
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Response, Cookie
 from fastapi.security import OAuth2PasswordRequestForm
 from pwdlib import PasswordHash
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
@@ -29,7 +29,6 @@ password_hash = PasswordHash.recommended()
 DUMMY_HASH = password_hash.hash("dummypassword")
 
 class Verify2faLogin(BaseModel):
-    token_temp: str
     code: str = Field(min_length=6, max_length=6)
 
 
@@ -111,9 +110,9 @@ def create_access_token(data: dict, expires_delta: timedelta | None = None):
 
 
 @router.post(
-    "/register/student", response_model=AccessToken, status_code=status.HTTP_201_CREATED
+    "/register/student", status_code=status.HTTP_201_CREATED
 )
-def register_student(user: Register_stud, db: Session = Depends(get_db)):
+def register_student(user: Register_stud, response: Response, db: Session = Depends(get_db)):
     """Register thye new user, check if the email, \
 login is not already used / check the psw if it contains maj min num"""
 
@@ -157,19 +156,25 @@ login is not already used / check the psw if it contains maj min num"""
 
     at = create_access_token(data={"sub": str(new_user.id), "role": new_user.role})
 
-    return AccessToken(
-        access_token=at,
-        token_type="bearer",
-        user_id=new_user.id,
-        role=new_user.role,
-        login=new_user.login,
+    response.set_cookie(
+        key="access_token",
+        value=at,
+        samesite="lax",
+        httponly=True,
+        secure=True,
     )
+
+    return {
+        "user_id": new_user.id,
+        "role": new_user.role,
+        "login": new_user.login,
+    }
 
 
 @router.post(
-    "/register/staff", response_model=AccessToken, status_code=status.HTTP_201_CREATED
+    "/register/staff", status_code=status.HTTP_201_CREATED
 )
-def register_staff(user: Register_staff, db: Session = Depends(get_db)):
+def register_staff(user: Register_staff, response: Response, db: Session = Depends(get_db)):
     """Register thye new user, check if the email, login is not already used /\
  check the psw if it contains maj min num"""
 
@@ -207,13 +212,19 @@ def register_staff(user: Register_staff, db: Session = Depends(get_db)):
 
     at = create_access_token(data={"sub": str(new_user.id), "role": new_user.role})
 
-    return AccessToken(
-        access_token=at,
-        token_type="bearer",
-        user_id=new_user.id,
-        role=new_user.role,
-        login=new_user.login,
+    response.set_cookie(
+        key="access_token",
+        value=at,
+        samesite="lax",
+        httponly=True,
+        secure=True,
     )
+
+    return {
+        "user_id": new_user.id,
+        "role": new_user.role,
+        "login": new_user.login,
+    }
 
 
 def get_user_by_login_or_email(db: Session, identifier: str) -> User | None:
@@ -236,10 +247,14 @@ def authentificate_user(username: str, password: str, db: Session):
         return None
     return user
 
-@router.post("/login/verify-2fa-code", response_model=AccessToken)
-def verify_2fa_code(payload: Verify2faLogin, db: Session = Depends(get_db)):
+@router.post("/login/verify-2fa-code")
+def verify_2fa_code(payload: Verify2faLogin, response: Response, temp_auth_token: str | None = Cookie(default=None), db: Session = Depends(get_db)):
+    
+    if not temp_auth_token:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Expired token")
+    
     try:
-        payload_jwt = jwt.decode( payload.token_temp, settings.secret_key, algorithms=[settings.algorithm] )
+        payload_jwt = jwt.decode( temp_auth_token, settings.secret_key, algorithms=[settings.algorithm] )
 
         if payload_jwt.get("scope") != "2fa_pending":
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Invalid token")
@@ -259,18 +274,27 @@ def verify_2fa_code(payload: Verify2faLogin, db: Session = Depends(get_db)):
     access_token = create_access_token(
         data={"sub": str(user.id)},
     )
-    return AccessToken(
-        access_token=access_token,
-        token_type="bearer",
-        user_id=user.id,
-        role=user.role,
-        login=user.login,
+    response.delete_cookie(key="temp_auth_token")
+
+    response.set_cookie(
+        key="access_token",
+        value=access_token,
+        httponly=True,
+        samesite="lax",
+        secure=True,
+        max_age=86400,
     )
 
+    return {
+        "require_2fa": False,
+        "user_id": user.id,
+        "role": user.role,
+        "login": user.login,
+    }
 
-@router.post("/login")#, response_model=AccessToken)
+@router.post("/login")
 def login_path(
-    form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)
+    response: Response, form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)
 ):
     user = authentificate_user(form_data.username, form_data.password, db)
 
@@ -285,21 +309,37 @@ def login_path(
         tmp_token = create_access_token(
             data={"sub": str(user.id), "scope": "2fa_pending"},
             expires_delta=timedelta(minutes=5))
-        return {"require 2fa": True, "tmp_token": tmp_token}
+
+        response.set_cookie(
+            key="temp_auth_token",
+            value=tmp_token,
+            httponly=True, # empeche le vol du cookie le navigateur ne le donneras jamais
+            secure=True, # il ne renvoie jamais le cookie si la connexion n'est pas chiffre https
+            samesite="lax", # empeche le cookie de voyager si la requete vient d'un autre site
+            max_age=300,
+        )
+        return {"require_2fa": True}
 
     access_token = create_access_token(data={"sub": str(user.id), "role": user.role})
 
-    return AccessToken(
-        access_token=access_token,
-        token_type="bearer",
-        user_id=user.id,
-        role=user.role,
-        login=user.login,
+    response.set_cookie(
+        key="access_token",
+        value=access_token,
+        httponly=True,
+        secure=True,
+        samesite="lax",
+        max_age=86400,
     )
+    return {
+        "require_2fa": False,
+        "user_id": user.id,
+        "role": user.role,
+        "login": user.login,
+    }
 
 
 @router.post("/42/login")
-async def login_with_42(payload: LoginWithFortyTwo, db: Session = Depends(get_db)):
+async def login_with_42(payload: LoginWithFortyTwo, response: Response, db: Session = Depends(get_db)):
     async with httpx.AsyncClient() as client:
         token_res = await client.post(
             FORTY_TWO_TOKEN_URL,
@@ -374,9 +414,20 @@ async def login_with_42(payload: LoginWithFortyTwo, db: Session = Depends(get_db
             db.refresh(user)
 
         jwt_token = create_access_token(data={"sub": str(user.id)})
+        
+        response.set_cookie(
+            key='access_token',
+            value=jwt_token,
+            max_age=86400,
+            httponly=True,
+            samesite="lax",
+            secure=True,
+        )
+
         return {
-            "access_token": jwt_token,
-            "token_type": "bearer",
+            "user_id": user.id,
+            "role": user.role,
+            "login": user.login,
         }
 
 
