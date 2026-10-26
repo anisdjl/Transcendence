@@ -7,7 +7,7 @@ from io import BytesIO
 import qrcode
 import httpx
 import jwt
-from fastapi import APIRouter, Depends, HTTPException, status, Response, Cookie
+from fastapi import APIRouter, Depends, HTTPException, status, Response, Cookie, Request
 from fastapi.security import OAuth2PasswordRequestForm
 from pwdlib import PasswordHash
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
@@ -15,7 +15,7 @@ from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 import json
 from app.settings import settings
-
+from ..ratelimiting import limiter
 from ..database import get_db
 from .users import get_current_user
 from ..models import StudentProfile, User
@@ -112,7 +112,8 @@ def create_access_token(data: dict, expires_delta: timedelta | None = None):
 @router.post(
     "/register/student", status_code=status.HTTP_201_CREATED
 )
-def register_student(user: Register_stud, response: Response, db: Session = Depends(get_db)):
+@limiter.limit("10/minute")
+def register_student(user: Register_stud, request: Request, response: Response, db: Session = Depends(get_db)):
     """Register thye new user, check if the email, \
 login is not already used / check the psw if it contains maj min num"""
 
@@ -174,7 +175,8 @@ login is not already used / check the psw if it contains maj min num"""
 @router.post(
     "/register/staff", status_code=status.HTTP_201_CREATED
 )
-def register_staff(user: Register_staff, response: Response, db: Session = Depends(get_db)):
+@limiter.limit("10/minute")
+def register_staff(user: Register_staff, request: Request, response: Response, db: Session = Depends(get_db)):
     """Register thye new user, check if the email, login is not already used /\
  check the psw if it contains maj min num"""
 
@@ -248,7 +250,8 @@ def authentificate_user(username: str, password: str, db: Session):
     return user
 
 @router.post("/login/verify-2fa-code")
-def verify_2fa_code(payload: Verify2faLogin, response: Response, temp_auth_token: str | None = Cookie(default=None), db: Session = Depends(get_db)):
+@limiter.limit("10/minute")
+def verify_2fa_code(payload: Verify2faLogin, request: Request, response: Response, temp_auth_token: str | None = Cookie(default=None), db: Session = Depends(get_db)):
     
     if not temp_auth_token:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Expired token")
@@ -293,8 +296,9 @@ def verify_2fa_code(payload: Verify2faLogin, response: Response, temp_auth_token
     }
 
 @router.post("/login")
+@limiter.limit("10/minute")
 def login_path(
-    response: Response, form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)
+    request: Request, response: Response, form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)
 ):
     user = authentificate_user(form_data.username, form_data.password, db)
 
@@ -339,7 +343,8 @@ def login_path(
 
 
 @router.post("/42/login")
-async def login_with_42(payload: LoginWithFortyTwo, response: Response, db: Session = Depends(get_db)):
+@limiter.limit("10/minute")
+async def login_with_42(payload: LoginWithFortyTwo, request: Request, response: Response, db: Session = Depends(get_db)):
     async with httpx.AsyncClient() as client:
         token_res = await client.post(
             FORTY_TWO_TOKEN_URL,
@@ -432,7 +437,8 @@ async def login_with_42(payload: LoginWithFortyTwo, response: Response, db: Sess
 
 
 @router.post("/2fa/setup")
-def generate_2fa_qrcode(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+@limiter.limit("10/minute")
+def generate_2fa_qrcode(request: Request, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     if user.is_a2f_enabled:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -460,7 +466,8 @@ def generate_2fa_qrcode(user: User = Depends(get_current_user), db: Session = De
     }
 
 @router.post("/2fa/enable")
-def enable_2af(payload: Verfiy2FARequest, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+@limiter.limit("10/minute")
+def enable_2af(payload: Verfiy2FARequest, request: Request, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     if not user.a2f:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
