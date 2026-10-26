@@ -14,7 +14,9 @@ from sentence_transformers import SentenceTransformer
 from app.database import engine
 from app.models import Base
 from app.api.geo.geo import generate_locations
-
+from slowapi import _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
+from .ratelimiting import limiter
 from .routers import auth, offers, password, users
 
 _MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
@@ -37,6 +39,8 @@ generate_locations()
 
 
 app = FastAPI(redirect_slashes=True)#, lifespan=lifespan)
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 
 app.add_middleware(
