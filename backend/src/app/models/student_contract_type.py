@@ -9,7 +9,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.sql.sqltypes import BigInteger
 
 from app.base import Base
-from app.job import ContractType
+from app.models.job import ContractType
 from app.models.location import Location
 from app.models.student import StudentProfile
 

@@ -14,7 +14,7 @@ class Event(Base):
     __tablename__: str = "event"
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
-    student_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("student.id"), ondelete="CASCADE", index=True)
+    student_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("student_profile.id", ondelete="CASCADE"), index=True)
     job_offer_id: Mapped[int] = mapped_column(
         BigInteger, ForeignKey("job_offer.id"), index=True
     )
@@ -23,6 +23,8 @@ class Event(Base):
     )
     event_type: Mapped[str] = mapped_column()
     dwell_time_seconds: Mapped[int | None] = mapped_column()
+
+    student: Mapped["StudentProfile"] = relationship(back_populates="events")
 
     __table_args__ = (
         CheckConstraint(

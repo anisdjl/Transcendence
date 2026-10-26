@@ -1,9 +1,8 @@
 """
 SqlAlchemy model for student location preferences.
 """
-from typing import String
 
-from sqlalchemy import ForeignKey
+from sqlalchemy import ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.sql.sqltypes import BigInteger
 

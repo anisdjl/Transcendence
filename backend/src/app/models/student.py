@@ -13,6 +13,7 @@ from sqlalchemy import (
     ForeignKey,
     UniqueConstraint,
     func,
+    String,
     text,
 )
 from sqlalchemy.dialects.postgresql import ARRAY
@@ -37,7 +38,7 @@ class StudentProfile(Base):
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
 
-    user_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("user.id"), ondelete="CASCADE")
+    user_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("user.id", ondelete="CASCADE"))
 
     # Student Infos
     first_name: Mapped[str] = mapped_column()
@@ -50,8 +51,12 @@ class StudentProfile(Base):
     cv_file: Mapped[str| None] = mapped_column()
 
     # Student Preferences
-    desired_roles: Mapped[list[str] | None] = mapped_column()
-    min_salary = Mapped[int | None] = mapped_column()
+    desired_roles: Mapped[list[str]] = mapped_column(
+        ARRAY(String),
+        default=list,
+        server_default=text("'{}'")
+    )
+    min_salary: Mapped[int | None] = mapped_column()
     accepted_remote_levels: Mapped[list[int]] = mapped_column(
         ARRAY(SmallInteger),
         default=list,
@@ -79,8 +84,8 @@ class StudentProfile(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
-    events: Mapped["Event | None"] = relationship(
-        back_populates="event",
+    events: Mapped[list[Event]] = relationship(
+        back_populates="student_profile",
         passive_deletes=True
     )
 
@@ -90,9 +95,9 @@ class StudentProfile(Base):
     student_embeddings: Mapped[list[float] | None] = mapped_column(Vector(384), nullable=True)
 
     user: Mapped["User"] = relationship(back_populates="student_profile")
-    skills: Mapped[list["StudentSkill"]] = relationship(back_populates="student")
-    saved_jobs: Mapped[list["SavedJob"]] = relationship(back_populates="student")
-    applied_jobs: Mapped[list["AppliedJob"]] = relationship(back_populates="student")
+    skills: Mapped[list["StudentSkill"]] = relationship(back_populates="student_profile")
+    saved_jobs: Mapped[list["SavedJob"]] = relationship(back_populates="student_profile")
+    applied_jobs: Mapped[list["AppliedJob"]] = relationship(back_populates="student_profile")
     nb_interactions: Mapped[int] = mapped_column(default=0)
 
     __table_args__=(

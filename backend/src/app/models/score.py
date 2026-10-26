@@ -9,6 +9,7 @@ from sqlalchemy import (
     CheckConstraint,
     ForeignKey,
     UniqueConstraint,
+    text,
 )
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.sql.sqltypes import BigInteger
@@ -20,14 +21,14 @@ class Score(Base):
     __tablename__: str = "score"
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
-    student_id: Mapped[int] = mapped_column(ForeignKey("student.id"))
-    offer_id: Mapped[int] = mapped_column(ForeignKey("offer.id"))
+    student_id: Mapped[int] = mapped_column(ForeignKey("student_profile.id"))
+    offer_id: Mapped[int] = mapped_column(ForeignKey("job_offer.id"))
 
     value: Mapped[float] = mapped_column()
     masked: Mapped[bool] = mapped_column(
-        server_default=False
+        server_default=text("false")
     )
     __table_args__ = (
-        UniqueConstraint("student.id", "offer.id", name="uq_s_student_offer"),
+        UniqueConstraint("student_profile.id", "job_offer.id", name="uq_s_student_offer"),
         CheckConstraint("value >= 0", name="ck_score_value")
     )
