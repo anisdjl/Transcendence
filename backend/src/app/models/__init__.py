@@ -6,7 +6,7 @@ from app.models.event import AppliedJob, Event, SavedJob
 from app.models.experience import Experience
 from app.models.job import ContractType, JobOffer
 from app.models.location import Department, Location, Region
-from app.models.score import Score
+from backend.src.app.models.interaction import StudentOfferInteraction
 from app.models.skill import JobSkill, Skill, StudentSkill
 from app.models.student import StudentProfile
 from app.models.student_contract_type import StudentContractType
@@ -35,7 +35,7 @@ __all__ = (
     "Location",
     "Region",
     "SavedJob",
-    "Score",
+    "StudentOfferInteraction",
     "Skill",
     "Source",
     "StudentContractType",

@@ -31,6 +31,7 @@ if TYPE_CHECKING:
     from app.models.student_work_experience import WorkExperience
     from app.models.user import User
     from app.models.event import Event
+    from app.models.interaction import StudentOfferInteraction
 
 
 class StudentProfile(Base):
@@ -65,24 +66,24 @@ class StudentProfile(Base):
 
 
     contract_types: Mapped[list["StudentContractType"]] = relationship(
-        back_populates="student",
+        back_populates="student_profile",
         cascade="all, delete-orphan",
         passive_deletes=True,
     )
     location_preferences: Mapped[list["StudentLocationPreference"]] = relationship(
-        back_populates="student",
+        back_populates="student_profile",
         cascade="all, delete-orphan",
         passive_deletes=True,
     )
 
     # Student Experiences and Education
     work_experiences: Mapped[list["WorkExperience"]] = relationship(
-        back_populates="student",
+        back_populates="student_profile",
         cascade="all, delete-orphan",
         passive_deletes=True,
     )
     education: Mapped[list["Education"]] = relationship(
-        back_populates="student",
+        back_populates="student_profile",
         cascade="all, delete-orphan",
         passive_deletes=True,
     )   
@@ -94,11 +95,12 @@ class StudentProfile(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
-    events: Mapped[list["Event"]] = relationship(
+    interactions: Mapped[list["StudentOfferInteraction"]] = mapped_column(
         back_populates="student_profile",
         cascade="all, delete-orphan",
         passive_deletes=True,
     )
+    nb_interactions: Mapped[int] = mapped_column(server_default=text("0"))
 
     # Embeddings
     pref_embeddings: Mapped[list[float] | None] = mapped_column(Vector(384), nullable=True)
@@ -112,17 +114,7 @@ class StudentProfile(Base):
         cascade="all, delete-orphan",
         passive_deletes=True
         )
-    saved_jobs: Mapped[list["SavedJob"]] = relationship(
-        back_populates="student_profile",
-        cascade="all, delete-orphan",
-        passive_deletes=True
-        )
-    applied_jobs: Mapped[list["AppliedJob"]] = relationship(
-        back_populates="student_profile",
-        cascade="all, delete-orphan",
-        passive_deletes=True
-        )
-    nb_interactions: Mapped[int] = mapped_column(default=0)
+
 
     __table_args__=(
         UniqueConstraint("user_id", name="uq_student_profile_user_id"),

@@ -8,12 +8,16 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     Index,
+    SmallInteger,
     func,
+    text,
     true,
 )
+from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.base import Base
+from app.models.enums import RemoteLevelEnum
 
 if TYPE_CHECKING:
     from app.models import JobOfferImport
@@ -21,6 +25,7 @@ if TYPE_CHECKING:
     from app.models.experience import Experience
     from app.models.location import Location
     from app.models.skill import JobSkill
+    # from app.models.student_contract_type import StudentContractType
 
 
 class JobOffer(Base):
@@ -31,7 +36,7 @@ class JobOffer(Base):
         BigInteger, ForeignKey("company.id"), index=True
     )
     submitted_by_user_id: Mapped[int | None] = mapped_column(
-        BigInteger, ForeignKey("user.id"), index=True
+        BigInteger, ForeignKey("user.id", ondelete="SET NULL"), index=True  # Comment gerer ?
     )
     location_id: Mapped[int | None] = mapped_column(
         BigInteger, ForeignKey("location.id"), index=True
@@ -47,7 +52,11 @@ class JobOffer(Base):
 
     title: Mapped[str] = mapped_column()
     description: Mapped[str | None] = mapped_column()
-    remote_level: Mapped[int | None] = mapped_column()
+    remote_level: Mapped[list[int]] = mapped_column(
+        ARRAY(SmallInteger),
+        default=list,
+        server_default=text("'{}'")
+    )
     application_url: Mapped[str | None] = mapped_column()
     start_date: Mapped[date | None] = mapped_column()
     salary_min: Mapped[int | None] = mapped_column()
@@ -78,7 +87,7 @@ class JobOffer(Base):
     location: Mapped["Location | None"] = relationship(back_populates="job_offers")
     skills: Mapped[list["JobSkill"]] = relationship(
         back_populates="job_offer",
-        cascade="all, delete-orphans",
+        cascade="delete-orphans",
         passive_deletes=True
         )
 
