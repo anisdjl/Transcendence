@@ -14,6 +14,7 @@ if TYPE_CHECKING:
     from app.models.event import AppliedJob, SavedJob
     from app.models.skill import StudentSkill
     from app.models.user import User
+    from app.models.student_work_experience import WorkExperience
 
 
 class RemoteLevelEnum(enum.Enum):
@@ -44,7 +45,12 @@ class StudentProfile(Base):
     # Student Preferences
     min_salary: Mapped[int | None] = mapped_column()
     remote_preferences: Mapped[int] = mapped_column(Enum(RemoteLevelEnum)) # Check if right ?
-
+    # New tables
+    work_experiences: Mapped[list["WorkExperience"]] = relationship(
+        back_populates="student",
+        cascade="all, delete-orphan",
+    )
+    education: Mapped[] = mapped_column()
     # Metadata
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
