@@ -14,8 +14,8 @@ class Settings(BaseSettings):
 	postgres_password: str
 	postgres_db: str
 	postgres_port: str
-	# uid_api_42: str
-	# secrets_key_42: str
+	uid_api_42: str
+	secrets_key_42: str
 
 	model_config = SettingsConfigDict(extra="ignore", secrets_dir= "/run/secrets")
 
