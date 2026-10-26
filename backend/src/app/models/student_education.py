@@ -26,7 +26,7 @@ class Education(Base):
     start_date: Mapped[date | None] = mapped_column()
     end_date: Mapped[date | None] = mapped_column()  # NULL = en cours
 
-    student: Mapped["StudentProfile"] = relationship(back_populates="education")
+    student_profile: Mapped["StudentProfile"] = relationship(back_populates="education")
 
     __table_args__ = (
         CheckConstraint("start_date <= end_date", name="ck_education_dates"),

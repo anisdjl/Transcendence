@@ -34,4 +34,4 @@ class StudentContractType(Base):
     )
 
     contract_type: Mapped["ContractType"] = relationship()
-    student: Mapped["StudentProfile"] = relationship(back_populates="contract_types")
+    student_profile: Mapped["StudentProfile"] = relationship(back_populates="contract_types")

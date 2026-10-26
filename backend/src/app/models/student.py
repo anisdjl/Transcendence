@@ -62,31 +62,42 @@ class StudentProfile(Base):
         default=list,
         server_default=text("'{}'")
     )
+
+
     contract_types: Mapped[list["StudentContractType"]] = relationship(
-        back_populates="student", cascade="all, delete-orphan"
+        back_populates="student",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
     )
     location_preferences: Mapped[list["StudentLocationPreference"]] = relationship(
-        back_populates="student", cascade="all, delete-orphan"
+        back_populates="student",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
     )
 
     # Student Experiences and Education
     work_experiences: Mapped[list["WorkExperience"]] = relationship(
         back_populates="student",
         cascade="all, delete-orphan",
+        passive_deletes=True,
     )
     education: Mapped[list["Education"]] = relationship(
         back_populates="student",
         cascade="all, delete-orphan",
-    )    # Metadata
+        passive_deletes=True,
+    )   
+
+    # Metadata
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
-    events: Mapped[list[Event]] = relationship(
+    events: Mapped[list["Event"]] = relationship(
         back_populates="student_profile",
-        passive_deletes=True
+        cascade="all, delete-orphan",
+        passive_deletes=True,
     )
 
     # Embeddings
@@ -94,10 +105,23 @@ class StudentProfile(Base):
     inter_embeddings: Mapped[list[float] | None] = mapped_column(Vector(384), nullable=True)
     student_embeddings: Mapped[list[float] | None] = mapped_column(Vector(384), nullable=True)
 
-    user: Mapped["User"] = relationship(back_populates="student_profile")
-    skills: Mapped[list["StudentSkill"]] = relationship(back_populates="student_profile")
-    saved_jobs: Mapped[list["SavedJob"]] = relationship(back_populates="student_profile")
-    applied_jobs: Mapped[list["AppliedJob"]] = relationship(back_populates="student_profile")
+    user: Mapped["User"] = relationship(back_populates="student_profile") # ?
+
+    skills: Mapped[list["StudentSkill"]] = relationship(
+        back_populates="student_profile",
+        cascade="all, delete-orphan",
+        passive_deletes=True
+        )
+    saved_jobs: Mapped[list["SavedJob"]] = relationship(
+        back_populates="student_profile",
+        cascade="all, delete-orphan",
+        passive_deletes=True
+        )
+    applied_jobs: Mapped[list["AppliedJob"]] = relationship(
+        back_populates="student_profile",
+        cascade="all, delete-orphan",
+        passive_deletes=True
+        )
     nb_interactions: Mapped[int] = mapped_column(default=0)
 
     __table_args__=(

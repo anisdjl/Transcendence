@@ -16,7 +16,7 @@ class Event(Base):
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
     student_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("student_profile.id", ondelete="CASCADE"), index=True)
     job_offer_id: Mapped[int] = mapped_column(
-        BigInteger, ForeignKey("job_offer.id"), index=True
+        BigInteger, ForeignKey("job_offer.id", ondelete="CASCADE"), index=True
     )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
@@ -44,10 +44,10 @@ class SavedJob(Base):
     __tablename__: str = "saved_job"
 
     job_offer_id: Mapped[int] = mapped_column(
-        BigInteger, ForeignKey("job_offer.id"), primary_key=True
+        BigInteger, ForeignKey("job_offer.id", ondelete="CASCADE"), primary_key=True
     )
     student_id: Mapped[int] = mapped_column(
-        BigInteger, ForeignKey("student_profile.id"), primary_key=True
+        BigInteger, ForeignKey("student_profile.id", ondelete="CASCADE"), primaryKey=True
     )
     saved_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
@@ -60,10 +60,10 @@ class AppliedJob(Base):
     __tablename__: str = "applied_job"
 
     job_offer_id: Mapped[int] = mapped_column(
-        BigInteger, ForeignKey("job_offer.id"), primary_key=True
+        BigInteger, ForeignKey("job_offer.id", ondelete="CASCADE"), primary_key=True
     )
     student_id: Mapped[int] = mapped_column(
-        BigInteger, ForeignKey("student_profile.id"), primary_key=True
+        BigInteger, ForeignKey("student_profile.id", ondelete="CASCADE"), primaryKey=True
     )
     applied_at: Mapped[datetime] = mapped_column(server_default=func.now())
 

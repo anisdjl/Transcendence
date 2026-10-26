@@ -76,7 +76,11 @@ class JobOffer(Base):
     )
     experience: Mapped["Experience | None"] = relationship(back_populates="job_offers")
     location: Mapped["Location | None"] = relationship(back_populates="job_offers")
-    skills: Mapped[list["JobSkill"]] = relationship(back_populates="job_offer")
+    skills: Mapped[list["JobSkill"]] = relationship(
+        back_populates="job_offer",
+        cascade="all, delete-orphans",
+        passive_deletes=True
+        )
 
     __table_args__ = (
         Index("ix_job_offer_active_expires_at", "active", "expires_at"),

@@ -23,21 +23,21 @@ class StudentSkill(Base):
     __tablename__: str = "student_skill"
 
     student_id: Mapped[int] = mapped_column(
-        BigInteger, ForeignKey("student_profile.id"), primary_key=True
+        BigInteger, ForeignKey("student_profile.id", ondelete="CASCADE"), primary_key=True
     )
     skill_id: Mapped[int] = mapped_column(
         BigInteger, ForeignKey("skill.id"), primary_key=True
     )
     skill: Mapped["Skill"] = relationship()
 
-    student: Mapped["StudentProfile"] = relationship(back_populates="skills")
+    student_profile: Mapped["StudentProfile"] = relationship(back_populates="skills")
 
 
 class JobSkill(Base):
     __tablename__: str = "job_skill"
 
     job_offer_id: Mapped[int] = mapped_column(
-        BigInteger, ForeignKey("job_offer.id"), primary_key=True
+        BigInteger, ForeignKey("job_offer.id", ondelete="CASCADE"), primary_key=True
     )
     skill_id: Mapped[int] = mapped_column(
         BigInteger, ForeignKey("skill.id"), primary_key=True
