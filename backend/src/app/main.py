@@ -19,7 +19,7 @@ from slowapi.errors import RateLimitExceeded
 from .ratelimiting import limiter
 from app.api.alternance.alternance import alternance_sync
 
-from .routers import auth, offers, password, users
+from .routers import auth, offers, password, users, admin
 
 _MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 
@@ -58,3 +58,4 @@ app.include_router(auth.router, prefix="/api")
 app.include_router(users.router)
 app.include_router(password.router)
 app.include_router(offers.router, prefix="/api")
+app.include_router(admin.router)

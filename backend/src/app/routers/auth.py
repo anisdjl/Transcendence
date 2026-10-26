@@ -114,7 +114,7 @@ def create_access_token(data: dict, expires_delta: timedelta | None = None):
 )
 @limiter.limit("10/minute")
 def register_student(user: Register_stud, request: Request, response: Response, db: Session = Depends(get_db)):
-    """Register thye new user, check if the email, \
+    """Register the new user, check if the email, \
 login is not already used / check the psw if it contains maj min num"""
 
     if validate_password(user.password) is False:
@@ -177,7 +177,7 @@ login is not already used / check the psw if it contains maj min num"""
 )
 @limiter.limit("10/minute")
 def register_staff(user: Register_staff, request: Request, response: Response, db: Session = Depends(get_db)):
-    """Register thye new user, check if the email, login is not already used /\
+    """Register the new user, check if the email, login is not already used /\
  check the psw if it contains maj min num"""
 
     if validate_password(user.password) is False:
