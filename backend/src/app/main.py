@@ -17,11 +17,14 @@ from app.api.geo.geo import generate_locations
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from .ratelimiting import limiter
+from app.api.alternance.alternance import alternance_sync
+
 from .routers import auth, offers, password, users
 
 _MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 
 generate_locations()
+# alternance_sync()
 
 # @asynccontextmanager
 # async def lifespan(app: FastAPI):
