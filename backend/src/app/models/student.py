@@ -28,7 +28,8 @@ class StudentProfile(Base):
     __table_args__ = (UniqueConstraint("user_id", name="uq_student_profile_user_id"),)
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
-    user_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("user.id"))
+
+    user_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("user.id"), ondelete="CASCADE")
 
     # Student Infos
     first_name: Mapped[str] = mapped_column()

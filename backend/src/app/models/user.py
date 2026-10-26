@@ -32,7 +32,8 @@ class User(Base):
     )
 
     student_profile: Mapped["StudentProfile | None"] = relationship(
-        back_populates="user"
+        back_populates="user",
+        passive_deletes=True
     )
 
     __table_args__ = (
