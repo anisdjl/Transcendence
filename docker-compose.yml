@@ -50,15 +50,9 @@ services:
       - ./backend/alembic.ini:/app/alembic.ini
       - cv_files_volume:/app/downloads/cv
       - vault_agora:/shared
-    secrets:
-      - postgres_password
-      - vault_token
-      - vault_admin
     depends_on:
       postgresql:
         condition: service_healthy
-      vault-init:
-        condition: service_completed_successfully
     env_file:
       - .env
     environment:

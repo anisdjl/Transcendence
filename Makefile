@@ -11,7 +11,9 @@ RUN_BACKEND_NODEPS := $(COMPOSE) run --rm --no-deps backend
 all: up
 
 up: secrets
+	@./unseal.sh &
 	$(COMPOSE) up --build -d
+	@podman compose exec -it vault sh -c 'VAULT_ADDR="http://127.0.0.1:8200" vault login -method=userpass username=elf404 > /dev/null && VAULT_ADDR="http://127.0.0.1:8200" vault read database/creds/fastapi-role'
 
 secrets:
 	sh nginx/tools/secrets.sh
@@ -42,6 +44,7 @@ clean:
 # Warning: delete the volumes
 fclean: clean
 	$(COMPOSE) down --volumes --remove-orphans
+	@rm pass.txt
 
 re: down all
 

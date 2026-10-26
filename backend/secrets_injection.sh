@@ -10,7 +10,6 @@ done
 
 ROLE_ID=$(cat /shared/role_id)
 SECRET_ID=$(cat /shared/secret_id)
-rm -f /shared/role_id /shared/secret_id
 
 # Conncexion AppRole
 VAULT_LOGIN=$(curl -s --request POST \
@@ -24,6 +23,7 @@ if [ "$TEMP_TOKEN" = "null" ] || [ -z "$TEMP_TOKEN" ]; then
     exit 1
 fi
 
+rm -f /shared/role_id /shared/secret_id
 VAULT_RESPONSE=$(curl -s -H "X-Vault-Token: ${TEMP_TOKEN}" http://vault:8200/v1/database/creds/fastapi-role)
 
 #extraction
