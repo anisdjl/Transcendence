@@ -1,18 +1,22 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   SidebarSettings.jsx                                :+:      :+:    :+:   */
+/*   SidebarSettings.tsx                                :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 14:31:19 by arouland          #+#    #+#             */
-/*   Updated: 2026/10/08 01:01:02 by arouland         ###   ########.fr       */
+/*   Updated: 2026/10/12 16:51:40 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 import { useEffect, useState } from "react";
+import { languages } from "../utils/i18n";
+import { useTranslation } from "react-i18next";
 
-function getInitialTheme()
+type Theme = "light" | "dark";
+
+function getInitialTheme() : Theme
 {
     try {
         const savedTheme = localStorage.getItem("jobboard-theme");
@@ -29,6 +33,8 @@ function getInitialTheme()
 export default function SidebarSettings()
 {
     const [theme, setTheme] = useState(getInitialTheme);
+    const {t, i18n} = useTranslation();
+    const activeLanguage = i18n.resolvedLanguage;
 
     useEffect(() => {
         document.documentElement.dataset.theme = theme
@@ -41,7 +47,7 @@ export default function SidebarSettings()
         }
     }, [theme])
 
-    function getButtonClasses(isSelected) {
+    function getButtonClasses(isSelected :  boolean) {
         const baseClasses = `flex border h-9 items-center justify-center rounded-[4px] text-sm font-medium 
             focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`;
 
@@ -51,22 +57,30 @@ export default function SidebarSettings()
     return (
         <div className="mt-auto flex w-48 max-w-full flex-col gap-2">
             
-            <div role="group" aria-label="Langue" className="flex gap-2">
-                <button type="button" aria-pressed={true} className={`${getButtonClasses(true)} w-[58px]`}>FR</button>
-                <button type="button" aria-pressed={false} className={`${getButtonClasses(false)} w-[58px]`}>EN</button>
-                <button type="button" aria-pressed={false} className={`${getButtonClasses(false)} w-[58px]`}>ES</button>
+            <div role="group" aria-label={t("settings.language")} className="flex gap-2">
+               {languages.map((language) => {
+                const isSelected = activeLanguage === language.code;
+
+                return (
+                    <button key={language.code} type="button" lang={language.code} aria-label={language.name} aria-pressed={isSelected}
+                        onClick={() => i18n.changeLanguage(language.code)}
+                        className={`${getButtonClasses(isSelected)} w-[58px] cursor-pointer`}>
+                        {language.label}
+                    </button>
+                )
+               })}
             </div>
             
-            <div role="group" aria-label="Apparence" className="flex gap-2">
+            <div role="group" aria-label={t("settings.appearance")} className="flex gap-2">
                 <button type="button" aria-pressed={theme === "light"}
                     onClick={() => setTheme("light")} 
                     className={`${getButtonClasses(theme === "light")} w-[92px] cursor-pointer`}>
-                        Clair
+                        {t("settings.light")}
                 </button>
                 <button type="button" aria-pressed={theme === "dark"}
                     onClick={() => setTheme("dark")} 
                     className={`${getButtonClasses(theme === "dark")} w-[92px] cursor-pointer`}>
-                        Sombre
+                        {t("settings.dark")}
                 </button>
             </div>
         </div>

@@ -1,25 +1,28 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   App.jsx                                            :+:      :+:    :+:   */
+/*   App.tsx                                            :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/01 00:36:05 by arouland          #+#    #+#             */
-/*   Updated: 2026/10/09 17:26:43 by arouland         ###   ########.fr       */
+/*   Updated: 2026/10/19 11:43:29 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 import Sidebar from "./components/Sidebar";
 import Topbar from "./components/Topbar";
 import { Outlet, useMatches } from "react-router";
+import { useTranslation } from "react-i18next";
+import { isPageHandle } from "./app/pageTitles";
 
 export default function App()
 {
+    const { t } = useTranslation();
     const matches = useMatches();
 
-    const currentPage = [...matches].reverse().find((match) => match.handle?.title);
-    const pageTitle = currentPage?.handle.title ?? "Jobboard";
+    const currentHandle = [...matches].reverse().map((match) => match.handle).find(isPageHandle);
+    const pageTitle = currentHandle? t(currentHandle.titleKey) : "Jobboard";
     
     return (
       <div className="flex min-h-screen flex-col bg-page font-sans text-ink md:flex-row">

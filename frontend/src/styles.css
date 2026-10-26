@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/01 00:36:08 by arouland          #+#    #+#             */
-/*   Updated: 2026/10/08 16:36:38 by arouland         ###   ########.fr       */
+/*   Updated: 2026/10/12 16:52:55 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,6 +25,7 @@
     --color-muted: #5e7069;
     --color-accent: #007c7e;
     --color-tint: #e0f7f4;
+    --color-subtle: #f1f4f3;
 }
 
 :root {
@@ -44,6 +45,7 @@
     --color-muted: #a7b8af;
     --color-accent: #56ddcc;
     --color-tint: #123f3b;
+    --color-subtle: #29322f;
 }
 
 body {
@@ -72,6 +74,7 @@ body {
     .bg-sidebar,
     .bg-surface,
     .bg-tint,
+    .bg-subtle,
     button
   ) {
     transition:
