@@ -13,7 +13,8 @@ help:
 	@echo "  make erd        Generate ERD"
 
 #Alembic command
-ALEMBIC = $(COMPOSE) exec backend alembic
+# ALEMBIC = $(COMPOSE) exec backend alembic
+ALEMBIC = $(COMPOSE) run --rm backend alembic
 
 current:
 	cd .. && $(ALEMBIC) current
@@ -22,8 +23,11 @@ upgrade:
 	cd .. && $(ALEMBIC) upgrade head
 
 revision:
-	@read -p "Migration name: " name; \
-	cd .. && $(ALEMBIC) revision --autogenerate -m "$$name"
+	cd .. && $(COMPOSE) run --rm backend alembic revision --autogenerate -m "$(name)"
+
+# revision:
+# 	@read -p "Migration name: " name; \
+# 	cd .. && $(ALEMBIC) revision --autogenerate -m "$$name"
 
 downgrade:
 	cd .. && $(ALEMBIC) downgrade -1

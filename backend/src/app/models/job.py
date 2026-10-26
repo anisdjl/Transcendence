@@ -53,7 +53,7 @@ class JobOffer(Base):
     salary_min: Mapped[int | None] = mapped_column()
     salary_max: Mapped[int | None] = mapped_column()
     active: Mapped[bool] = mapped_column(default=True, server_default=true())
-    # is_confirmed: Mapped[bool] = mapped_column(default=False, server_default=false())
+    is_confirmed: Mapped[bool] = mapped_column(default=False)
     published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
@@ -78,7 +78,7 @@ class JobOffer(Base):
     experience: Mapped["Experience | None"] = relationship(back_populates="job_offers")
     location: Mapped["Location | None"] = relationship(back_populates="job_offers")
     skills: Mapped[list["JobSkill"]] = relationship(back_populates="job_offer")
-    
+
     __table_args__ = (
         Index("ix_job_offer_active_expires_at", "active", "expires_at"),
         CheckConstraint(
@@ -88,6 +88,15 @@ class JobOffer(Base):
         CheckConstraint("salary_max >= 0", name="ck_salary_max"),
         CheckConstraint("salary_min <= salary_max", name="ck_salary_range"),
     )
+
+
+Index(
+    "hnsw_cosine_idx",
+    JobOffer.embedding,
+    postgresql_using="hnsw",
+    postgresql_ops={"embedding": "vector_cosine_ops"},
+    postgresql_with={"m": 32, "ef_construction": 200},
+)
 
 
 class ContractType(Base):
