@@ -13,12 +13,14 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.database import engine
 from app.models import Base
 from app.api.geo.geo import generate_locations
+from app.api.alternance.alternance import alternance_sync
 
 from .routers import auth, password, users
 
 _MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 
 generate_locations()
+alternance_sync()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):

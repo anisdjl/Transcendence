@@ -59,7 +59,6 @@ class Source(Base):
     )
     last_synced_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     last_export_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
-    # Fingerprint of the filters, covered providers and mapping version.
     sync_scope_hash: Mapped[str | None] = mapped_column(String(64))
     sync_status: Mapped[str] = mapped_column(
         default="idle", server_default=text("'idle'")
