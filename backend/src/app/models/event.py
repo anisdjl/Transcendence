@@ -14,7 +14,7 @@ class Event(Base):
     __tablename__: str = "event"
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
-    user_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("user.id"), index=True)
+    student_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("student.id"), ondelete="CASCADE", index=True)
     job_offer_id: Mapped[int] = mapped_column(
         BigInteger, ForeignKey("job_offer.id"), index=True
     )

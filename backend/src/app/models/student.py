@@ -29,6 +29,7 @@ if TYPE_CHECKING:
     from app.models.student_location import StudentLocationPreference
     from app.models.student_work_experience import WorkExperience
     from app.models.user import User
+    from app.models.event import Event
 
 
 class StudentProfile(Base):
@@ -62,6 +63,7 @@ class StudentProfile(Base):
     location_preferences: Mapped[list["StudentLocationPreference"]] = relationship(
         back_populates="student", cascade="all, delete-orphan"
     )
+
     # Student Experiences and Education
     work_experiences: Mapped[list["WorkExperience"]] = relationship(
         back_populates="student",
@@ -76,6 +78,10 @@ class StudentProfile(Base):
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
+    events: Mapped["Event | None"] = relationship(
+        back_populates="event",
+        passive_deletes=True
     )
 
     # Embeddings

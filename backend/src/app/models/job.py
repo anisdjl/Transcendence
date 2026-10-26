@@ -67,7 +67,6 @@ class JobOffer(Base):
     embedding: Mapped[list[float] | None] = mapped_column(Vector(384), nullable=True)
     # embedding_hash: Mapped[str | None] = mapped_column(String(64)) for opti, optional
 
-    score: Mapped[int] = mapped_column(default=0)
     company: Mapped["Company"] = relationship("Company", back_populates="job_offers")
     import_data: Mapped["JobOfferImport | None"] = relationship(
         back_populates="job_offer",

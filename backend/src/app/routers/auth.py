@@ -123,7 +123,6 @@ login is not already used / check the psw if it contains maj min num"""
         email=user.email,
         password_hash=hashed_password,
         role="student",
-        embedding=None,
         student_profile=StudentProfile(
             first_name=user.first_name,
             last_name=user.last_name,
@@ -181,9 +180,6 @@ def register_staff(user: Register_staff, db: Session = Depends(get_db)):
         email=user.email,
         password_hash=hashed_password,
         role="staff",
-        embedding=[
-            random.uniform(-0.1, 0.1) for _ in range(384)
-        ],  # have to delete by making it none in the db models
     )
 
     db.add(new_user)
