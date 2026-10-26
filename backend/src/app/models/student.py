@@ -15,6 +15,8 @@ if TYPE_CHECKING:
     from app.models.skill import StudentSkill
     from app.models.user import User
     from app.models.student_work_experience import WorkExperience
+    from app.models.student_education import Education
+
 
 
 class RemoteLevelEnum(enum.Enum):
@@ -50,8 +52,10 @@ class StudentProfile(Base):
         back_populates="student",
         cascade="all, delete-orphan",
     )
-    education: Mapped[] = mapped_column()
-    # Metadata
+    education: Mapped[list["Education"]] = relationship(
+        back_populates="student",
+        cascade="all, delete-orphan",
+    )    # Metadata
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
