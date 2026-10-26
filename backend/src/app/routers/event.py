@@ -1,111 +1,55 @@
 """
 Routes definitions for events.
+
+Events are not stored: each one updates the interaction between the current
+student and an offer, and through it the student's profile.
 """
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, FastAPI, HTTPException, status
-from sqlalchemy.orm import Session
+from fastapi import APIRouter, Depends, HTTPException, status
 
 from app.database import DbSessionDep
-from app.models import Event, JobOffer, User
-from app.routers.users import get_current_user
-from app.schemas.event import EventIn, EventOut
+from app.models import JobOffer, StudentOfferInteraction, User
 from app.reco import hooks
-
-# Routes: POST 
+from app.routers.users import get_current_user
+from app.schemas.event import EventIn, InteractionOut
 
 router = APIRouter(
     prefix="/events", tags=["events"], responses={404: {"description": "Not found"}}
 )
 
-@router.post(
-        "/",
-        response_model=EventOut,
-        status_code=status.HTTP_201_CREATED
-        )
-def save_event(
+
+@router.post("/", response_model=InteractionOut)
+def post_event(
     event: EventIn,
     db: DbSessionDep,
-    current_user: Annotated[User, Depends(get_current_user)]
-) -> EventOut:
+    current_user: Annotated[User, Depends(get_current_user)],
+) -> StudentOfferInteraction:
+    """
+    Applies an event of the current student on an offer.
 
-    if current_user.student_profile is None:
+    Returns the new state of the (student, offer) interaction.
+    """
+
+    student = current_user.student_profile
+    if student is None:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Only students can post offers related events",
         )
 
-    db_event = Event(**event.model_dump())
+    job_offer = db.get(JobOffer, event.job_offer_id)
+    if job_offer is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Offer not found"
+        )
 
-    # Update user profile
-    # hooks.on_new_event()
-    
-    db.add(db_event)
+    interaction = hooks.on_new_event(
+        db, student, job_offer, event.event_type, event.dwell_time_seconds
+    )
+
     db.commit()
-    db.refresh(db_event)
+    db.refresh(interaction)
 
-    return db_event
-
-
-@router.get(
-    "/{event_id}",
-    response_model=EventOut,
-    status_code=status.HTTP_404_NOT_FOUND
-    )
-def get_event_by_id(
-    event_id: int,
-    db: DbSessionDep,
-    current_user:Annotated[User, Depends(get_current_user)]
-) -> EventOut:
-
-    if current_user.student_profile is None:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Only students can read an event",
-        )
-
-    event = db.get(Event, event_id)
-    if event is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Event not found"
-        )
-    if event.user_id != current_user.id:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Not allowed"
-        )
-
-    return event
-
-
-@router.get(
-    "/",
-    response_model=list[EventOut],
-    status_code=status.HTTP_404_NOT_FOUND
-    )
-def get_events(
-    db: DbSessionDep,
-    current_user:Annotated[User, Depends(get_current_user)]
-) -> list[EventOut]:
-
-    if current_user.student_profile is None:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Only students can read events",
-        )
-
-    event = db.get(Event, current_user.id)
-    if event is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Event not found"
-        )
-    if event.user_id != current_user.id:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Not allowed"
-        )
-
-    return event
+    return interaction

@@ -11,9 +11,9 @@ from sqlalchemy import (
     CheckConstraint,
     DateTime,
     ForeignKey,
+    String,
     UniqueConstraint,
     func,
-    String,
     text,
 )
 from sqlalchemy.dialects.postgresql import ARRAY
@@ -21,17 +21,16 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.sql.sqltypes import BigInteger, Numeric, SmallInteger
 
 from app.base import Base
+from app.models.enums import RemoteLevelEnum
 
 if TYPE_CHECKING:
-    from app.models.event import AppliedJob, SavedJob
+    from app.models.interaction import StudentOfferInteraction
     from app.models.skill import StudentSkill
     from app.models.student_contract_type import StudentContractType
     from app.models.student_education import Education
     from app.models.student_location import StudentLocationPreference
     from app.models.student_work_experience import WorkExperience
     from app.models.user import User
-    from app.models.event import Event
-    from app.models.interaction import StudentOfferInteraction
 
 
 class StudentProfile(Base):
@@ -58,6 +57,7 @@ class StudentProfile(Base):
         server_default=text("'{}'")
     )
     min_salary: Mapped[int | None] = mapped_column()
+    # Values of RemoteLevelEnum. Empty means no constraint.
     accepted_remote_levels: Mapped[list[int]] = mapped_column(
         ARRAY(SmallInteger),
         default=list,
@@ -95,17 +95,17 @@ class StudentProfile(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
-    interactions: Mapped[list["StudentOfferInteraction"]] = mapped_column(
+    interactions: Mapped[list["StudentOfferInteraction"]] = relationship(
         back_populates="student_profile",
         cascade="all, delete-orphan",
         passive_deletes=True,
     )
-    nb_interactions: Mapped[int] = mapped_column(server_default=text("0"))
+    nb_interactions: Mapped[int] = mapped_column(default=0, server_default=text("0"))
 
-    # Embeddings
-    pref_embeddings: Mapped[list[float] | None] = mapped_column(Vector(384), nullable=True)
-    inter_embeddings: Mapped[list[float] | None] = mapped_column(Vector(384), nullable=True)
-    student_embeddings: Mapped[list[float] | None] = mapped_column(Vector(384), nullable=True)
+    # Embeddings: embedding = a * pref_embedding + (1 - a) * inter_embedding
+    pref_embedding: Mapped[list[float] | None] = mapped_column(Vector(384), nullable=True)
+    inter_embedding: Mapped[list[float] | None] = mapped_column(Vector(384), nullable=True)
+    embedding: Mapped[list[float] | None] = mapped_column(Vector(384), nullable=True)
 
     user: Mapped["User"] = relationship(back_populates="student_profile") # ?
 
@@ -121,7 +121,9 @@ class StudentProfile(Base):
         CheckConstraint("min_salary >= 0",
         name="ck_student_min_salary"),
         CheckConstraint(
-            "accepted_remote_levels <@ ARRAY[0, 1, 2, 3]::smallint[]",
+            "accepted_remote_levels <@ ARRAY["
+            + ", ".join(str(level.value) for level in RemoteLevelEnum)
+            + "]::smallint[]",
             name="ck_student_accepted_remote_levels",
         ),
     )

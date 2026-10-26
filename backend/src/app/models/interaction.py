@@ -1,77 +1,58 @@
 """
-SqlAlchemy model for the score table.
+SqlAlchemy model for the student / offer interaction table.
 
-A score exists when a student interacts with an offer.
+One row per (student, offer) pair, created on the first event the student
+sends about the offer. Each state column holds the date it was reached
+(NULL = not reached), and score is recomputed from these states.
 """
 
+from datetime import datetime
 from typing import TYPE_CHECKING
 
-from sqlalchemy import (
-    CheckConstraint,
-    ForeignKey,
-    DateTime,
-    UniqueConstraint,
-    text,
-    func,
-)
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, func, text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.sql.sqltypes import BigInteger
 
 from app.base import Base
-from datetime import datetime
 
 if TYPE_CHECKING:
     from app.models.student import StudentProfile
 
 
 class StudentOfferInteraction(Base):
-    __tablename__: str = "score"
+    __tablename__: str = "student_offer_interaction"
 
-    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
-    student_id: Mapped[int] = mapped_column(ForeignKey("student_profile.id", ondelete="CASCADE"))
-    job_offer_id: Mapped[int] = mapped_column(ForeignKey("job_offer.id", ondelete="CASCADE"))
-
-    student_profile = Mapped["StudentProfile"] = relationship(back_populates="StudentOfferInteraction")
+    student_id: Mapped[int] = mapped_column(
+        BigInteger,
+        ForeignKey("student_profile.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    job_offer_id: Mapped[int] = mapped_column(
+        BigInteger,
+        ForeignKey("job_offer.id", ondelete="CASCADE"),
+        primary_key=True,
+        # The primary key only indexes lookups by student first.
+        index=True,
+    )
 
     score: Mapped[float] = mapped_column(default=0, server_default=text("0"))
 
-    # States
-    masked_job: Mapped[datetime | None] = mapped_column(
-        DateTime(timezone=True),
-        server_default=None,
-        onupdate=func.now()
-    )
-    clicked_on_job: Mapped[datetime | None] = mapped_column(
-        DateTime(timezone=True),
-        server_default=None,
-        onupdate=func.now()
-    )
-    viewd_job_10_sec: Mapped[datetime | None] = mapped_column(
-        DateTime(timezone=True),
-        server_default=None,
-        onupdate=func.now()
-    )
-    saved_job: Mapped[datetime | None] = mapped_column(
-        DateTime(timezone=True),
-        server_default=None,
-        onupdate=func.now()
-    )
-    visited_job_site: Mapped[datetime | None] = mapped_column(
-        DateTime(timezone=True),
-        server_default=None,
-        onupdate=func.now()
-    )
-    applied_to_job: Mapped[datetime | None] = mapped_column(
-        DateTime(timezone=True),
-        server_default=None,
-        onupdate=func.now()
-    )
+    # States: written by the transitions only, never by onupdate
+    clicked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    viewed_10s_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    saved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    site_visited_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    applied_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    masked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
 
+    student_profile: Mapped["StudentProfile"] = relationship(
+        back_populates="interactions"
+    )
+
     __table_args__ = (
-        UniqueConstraint("student_id", "job_offer_id", name="uq_s_student_offer"),
-        CheckConstraint("value >= 0", name="ck_score_value")
+        CheckConstraint("score >= 0", name="ck_student_offer_interaction_score"),
     )

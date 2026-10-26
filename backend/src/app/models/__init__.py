@@ -2,11 +2,11 @@ from importlib import import_module
 
 from app.base import Base
 from app.models.company import Company, JobRole
-from app.models.event import AppliedJob, Event, SavedJob
+from app.models.enums import RemoteLevelEnum
 from app.models.experience import Experience
+from app.models.interaction import StudentOfferInteraction
 from app.models.job import ContractType, JobOffer
 from app.models.location import Department, Location, Region
-from backend.src.app.models.interaction import StudentOfferInteraction
 from app.models.skill import JobSkill, Skill, StudentSkill
 from app.models.student import StudentProfile
 from app.models.student_contract_type import StudentContractType
@@ -20,13 +20,11 @@ JobOfferImport = _import_models.JobOfferImport
 Source = _import_models.Source
 
 __all__ = (
-    "AppliedJob",
     "Base",
     "Company",
     "ContractType",
     "Department",
     "Education",
-    "Event",
     "Experience",
     "JobOffer",
     "JobOfferImport",
@@ -34,14 +32,14 @@ __all__ = (
     "JobSkill",
     "Location",
     "Region",
-    "SavedJob",
-    "StudentOfferInteraction",
+    "RemoteLevelEnum",
     "Skill",
     "Source",
     "StudentContractType",
     "StudentLocationPreference",
+    "StudentOfferInteraction",
     "StudentProfile",
     "StudentSkill",
     "User",
-    "WorkExperience"
+    "WorkExperience",
 )

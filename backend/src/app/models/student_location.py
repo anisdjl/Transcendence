@@ -2,12 +2,16 @@
 SqlAlchemy model for student location preferences.
 """
 
+from typing import TYPE_CHECKING
+
 from sqlalchemy import ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.sql.sqltypes import BigInteger
 
 from app.base import Base
-from app.models.student import StudentProfile
+
+if TYPE_CHECKING:
+    from app.models.student import StudentProfile
 
 
 class StudentLocationPreference(Base):

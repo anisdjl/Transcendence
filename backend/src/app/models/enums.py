@@ -3,10 +3,9 @@ Enums, no dependencies.
 """
 
 import enum
-from sqlalchemy import Enum
 
-class RemoteLevelEnum(enum.Enum):
-    no_filter = 0
-    on_site = 1
-    hybrid = 2
-    full_remote = 3
+
+class RemoteLevelEnum(enum.IntEnum):
+    on_site = 0
+    hybrid = 1
+    full_remote = 2

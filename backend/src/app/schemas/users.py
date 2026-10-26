@@ -5,7 +5,7 @@ from typing import Annotated
 from decimal import Decimal
 from pydantic import BaseModel, EmailStr, Field, ConfigDict
 from datetime import datetime
-from app.models import User as UserDb, StudentSkill as StudentSkillDb, AppliedJob, SavedJob
+from app.models import User as UserDb, StudentSkill as StudentSkillDb
 
 class Skill(BaseModel):
     id: int
@@ -36,8 +36,6 @@ class StudentIn(BaseModel):
     updated_at: datetime
     user: UserDb
     skills_ids: list[StudentSkill]
-    saved_jobs: list[SavedJob] | None = None
-    applied_jobs: list[AppliedJob] | None = None
     nb_interactions: int = 0 # here ?
     
     # Validator on update >= create
@@ -52,9 +50,6 @@ class StudentUpdate(BaseModel):
     level: Annotated[Decimal, Field(..., max_digits=2, decimal_places=2)] |None = None
     campus: str | None = Field(default=None, min_length=1)
     skills_ids: list[StudentSkill] | None = None
-    # Should they be in StudentUpdate ?
-    saved_jobs: list[SavedJob] | None = None
-    applied_jobs: list[AppliedJob] | None = None
 
 
 class StudentOut(BaseModel):
@@ -72,8 +67,6 @@ class StudentOut(BaseModel):
     updated_at: datetime
     user: UserDb
     skills_ids: list[StudentSkill]
-    saved_jobs: list[SavedJob] | None = None
-    applied_jobs: list[AppliedJob] | None = None
     nb_interactions: int = 0
 
     model_config = ConfigDict(

@@ -1,17 +1,18 @@
 """
 SqlAlchemy model for student contract type preferences.
 """
-import enum
-from datetime import date
 
-from sqlalchemy import CheckConstraint, ForeignKey
+from typing import TYPE_CHECKING
+
+from sqlalchemy import ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.sql.sqltypes import BigInteger
 
 from app.base import Base
-from app.models.job import ContractType
-from app.models.location import Location
-from app.models.student import StudentProfile
+
+if TYPE_CHECKING:
+    from app.models.job import ContractType
+    from app.models.student import StudentProfile
 
 
 class StudentContractType(Base):

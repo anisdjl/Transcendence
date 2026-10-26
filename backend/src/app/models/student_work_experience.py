@@ -1,12 +1,18 @@
 """
 SqlAlchemy model for student work experiences.
 """
-from datetime import datetime, date
-from app.models.student import StudentProfile
-from app.base import Base
-from sqlalchemy import DateTime, ForeignKey, UniqueConstraint, func, Enum, CheckConstraint
+
+from datetime import date
+from typing import TYPE_CHECKING
+
+from sqlalchemy import CheckConstraint, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy.sql.sqltypes import BigInteger, Numeric
+from sqlalchemy.sql.sqltypes import BigInteger
+
+from app.base import Base
+
+if TYPE_CHECKING:
+    from app.models.student import StudentProfile
 
 
 class WorkExperience(Base):
