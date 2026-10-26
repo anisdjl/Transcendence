@@ -16,7 +16,7 @@ class Skill(BaseModel):
 class StudentSkill(BaseModel):
     student_id: int
     skill_id: int
-    is_necessary: bool = False
+     # is_necessary: bool = False
     student: "StudentOut"
 
 

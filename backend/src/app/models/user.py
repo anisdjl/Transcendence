@@ -31,8 +31,6 @@ class User(Base):
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
 
-    embedding: Mapped[list[float] | None] = mapped_column(Vector(384), nullable=True)
-
     student_profile: Mapped["StudentProfile | None"] = relationship(
         back_populates="user"
     )

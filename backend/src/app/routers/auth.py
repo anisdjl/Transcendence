@@ -123,7 +123,7 @@ login is not already used / check the psw if it contains maj min num"""
         email=user.email,
         password_hash=hashed_password,
         role="student",
-        embedding=[random.uniform(-0.1, 0.1) for _ in range(384)],
+        embedding=None,
         student_profile=StudentProfile(
             first_name=user.first_name,
             last_name=user.last_name,
@@ -132,6 +132,8 @@ login is not already used / check the psw if it contains maj min num"""
             campus=user.campus,
         ),
     )
+
+    # On user create
 
     db.add(new_user)
     db.commit()

@@ -71,8 +71,6 @@ def create_user_embedding(user: User, request: Request):
 
     user.embedding = model.encode(create_user_string_feature(user))
 
-    user.embedding = model.encode(create_user_string_feature(user))
-
 
 def create_offer_embedding(jobOffer: JobOffer, request: Request):
     model = request.app.state.ml_model
@@ -97,7 +95,7 @@ def on_new_event(
         )
     student_events = session.get(Event, student_id)
     if student_events is not None:
-        
+        pass
     
 # First check the event db# hooks.on_new_event()
 # Compute the score of the offer for this user
