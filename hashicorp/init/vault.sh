@@ -2,7 +2,6 @@
 set -e
 
 echo " [DEBUG] Start"
-
 export VAULT_ADDR='http://vault:8200'
 sleep 8
 echo "[DEBUG] Attente du déverrouillage manuel de Vault..."
@@ -11,7 +10,7 @@ until curl -s $VAULT_ADDR/v1/sys/health | grep -q '"sealed":false'; do
 done
 
 DB_ROOT_PASSWORD=$(cat /run/secrets/postgres_password)
-export VAULT_TOKEN=$(cat /run/secrets/vault_token)
+export VAULT_TOKEN=$(cat /run/secrets/vault_token | tr -d '\n\r ')
 
 # Check
 if ! vault secrets list | grep -q "^database/"; then
