@@ -10,96 +10,86 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 from app.models import User as UserDb
 
+# Skill
 
-class Skill(BaseModel):
+class SkillOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    # from_attributes=True permet d'accepter des objets (ex: provenant d'une db), pas seulement des dict ou du JSON
+
     id: int
-    name: str = Field(min_length=1, max_length=120)
+    name: str
     slug: str
 
 
-class StudentSkill(BaseModel):
-    student_id: int
-    skill_id: int
-    # is_necessary: bool = False
-    student: "StudentOut"
+class StudentSkillOut(BaseModel):
+    """
+    Read from a StudentSkill row: StudentProfile.skills[i]
+    """
+    model_config = ConfigDict(from_attributes=True)
+
+    skill: SkillOut
 
 
 # Student Profile
 
-
-class StudentIn(BaseModel):
-    first_name: str
-    last_name: str
-    # user_id: int
-    cv_file: str | None = None
-    phone: str | None = None  # Verification ?
-    bio: str | None = None
-    cursus: bool
-    level: Decimal = Field(..., max_digits=2, decimal_places=2)
-    campus: str | None = Field(default=None, min_length=1)
-    created_at: datetime
-    updated_at: datetime
-    user: UserDb
-    skills_ids: list[StudentSkill]
-    nb_interactions: int = 0  # here ?
-
-    # Validator on update >= create
-
+# StudentIn -> Un profil etudiant sera cree au moment du premier enregistrement/de la creation, de son user associe (s'il s agit d un eleve et non pas d un staff ou d un admin)
 
 class StudentUpdate(BaseModel):
     first_name: str | None = None
     last_name: str | None = None
-    cv_file: str | None = None
-    phone: str | None = None  # Verification ?
+    phone: str | None = None
     bio: str | None = None
+    level: Annotated[Decimal, Field(max_digits=4, decimal_places=2, ge=0)] | None = None
     cursus: bool | None = None
-    level: Annotated[Decimal, Field(..., max_digits=2, decimal_places=2)] | None = None
-    campus: str | None = Field(default=None, min_length=1)
-    skills_ids: list[StudentSkill] | None = None
+    campus: str | None = None
+    cv_file: str | None = None
+    # desired_roles ? min_salary ? accepted_remote_levels ? contract_types? location preferences ? work xp ? education ? 
 
 
 class StudentOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
+    user_id: int
     first_name: str
     last_name: str
-    user_id: int
-    cv_file: str | None = None
-    phone: str | None = None  # Verification ?
+    phone: str | None = None
     bio: str | None = None
-    cursus: bool
     level: Decimal
-    campus: str | None = None
+    cursus: bool
+    campus: str
+    cv_file: str | None = None
+    desired_roles: list[str]
+    min_salary: int | None = None
+    accepted_remote_levels: list[int]
+    # contract_types ?
+    # location_preferences ?
+    # work_experiences ?
+    # education ?
+    skills: list[StudentSkillOut]
     created_at: datetime
     updated_at: datetime
-    user: UserDb
-    skills_ids: list[StudentSkill]
-    nb_interactions: int = 0
-
-    model_config = ConfigDict(
-        from_attributes=True, strict=True, extra="forbid", defer_build=True
-    )
 
 
 # User
 
-
-class UserIn(BaseModel):
-    pass
-
+# UserIn -> un user sera cree au moment de son premier enregistrement via register
 
 class UserUpdate(BaseModel):
     email: EmailStr | None = None
     student_update: StudentUpdate | None = None
-
+    # login ? 
+    # password ? The user should be able to change its password
 
 class UserOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     login: str
     email: EmailStr
     role: str
+    # password_hash, a2f, is_a2f_enabled ?
     status: str
     student_profile: StudentOut | None = None
-
-    model_config = ConfigDict(
-        from_attributes=True, strict=True, extra="forbid", defer_build=True
-    )
+    created_at: datetime
+    updated_at: datetime

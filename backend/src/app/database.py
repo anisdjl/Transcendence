@@ -27,6 +27,3 @@ def get_db():
         yield db
     finally:
         db.close()
-
-
-# Alias for the db session

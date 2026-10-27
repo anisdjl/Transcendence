@@ -84,6 +84,11 @@ class StudentProfile(Base):
         cascade="all, delete-orphan",
         passive_deletes=True,
     )
+    skills: Mapped[list["StudentSkill"]] = relationship(
+        back_populates="student_profile",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
 
     # Metadata
     created_at: Mapped[datetime] = mapped_column(
@@ -110,11 +115,6 @@ class StudentProfile(Base):
 
     user: Mapped["User"] = relationship(back_populates="student_profile")  # ?
 
-    skills: Mapped[list["StudentSkill"]] = relationship(
-        back_populates="student_profile",
-        cascade="all, delete-orphan",
-        passive_deletes=True,
-    )
 
     __table_args__ = (
         UniqueConstraint("user_id", name="uq_student_profile_user_id"),

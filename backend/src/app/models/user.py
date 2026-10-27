@@ -23,6 +23,11 @@ class User(Base):
     a2f: Mapped[str | None] = mapped_column()
     is_a2f_enabled: Mapped[bool] = mapped_column(default=False)
     status: Mapped[str] = mapped_column(default="offline")
+    student_profile: Mapped["StudentProfile | None"] = relationship(
+        back_populates="user",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
@@ -30,11 +35,6 @@ class User(Base):
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
 
-    student_profile: Mapped["StudentProfile | None"] = relationship(
-        back_populates="user",
-        cascade="all, delete-orphan",
-        passive_deletes=True,
-    )
 
     __table_args__ = (
         CheckConstraint(
