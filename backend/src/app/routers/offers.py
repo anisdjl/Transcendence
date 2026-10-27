@@ -77,14 +77,11 @@ def get_saved_offers(
 
     saved_job_offers = db.scalars(stmt).all()
 
-    return saved_job_offers
+    return list(saved_job_offers)
 
 
 # GET - applied offers
-@router.get(
-        "/applied",
-        response_model=list[JobOfferOut]
-        )
+@router.get("/applied",response_model=list[JobOfferOut])
 def get_applied_offers(
     db: Annotated[Session, Depends(get_db)],
     current_user: Annotated[User, Depends(get_current_user)]
@@ -92,7 +89,39 @@ def get_applied_offers(
     """
     Returns applied offers of the current user.
     """
-    pass
+
+    if current_user.student_profile is None:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Non student users can not get applied offers."
+        )
+
+    stmt = (
+        select(JobOffer)
+        .join(
+            StudentOfferInteraction,
+            JobOffer.id == StudentOfferInteraction.job_offer_id
+        )
+        .join(
+            StudentProfile,
+            StudentProfile.id == StudentOfferInteraction.student_id
+        )
+        .where(
+            StudentProfile.user_id == current_user.student_profile.id,
+            JobOffer.is_confirmed.is_(True),
+            StudentOfferInteraction.applied_at.is_not(None),
+            StudentOfferInteraction.masked_at.is_(None)
+        )
+        .order_by(StudentOfferInteraction.applied_at)
+        .desc()
+    )
+
+    print(stmt)
+
+    applied_job_offers = db.scalars(stmt).all()
+
+    return list(applied_job_offers)
+
 
 
 @router.get(
