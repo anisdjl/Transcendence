@@ -1,4 +1,5 @@
 from datetime import UTC, datetime, timedelta
+from typing import Annotated
 
 import jwt
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
@@ -33,8 +34,8 @@ class ResetPassword(BaseModel):
 @router.patch("/profile/password", status_code=status.HTTP_200_OK)
 def change_password(
     new_user_password: ChangePassword,
-    current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db),
+    current_user: Annotated[User, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)],
 ):
     if not password_hash.verify(
         new_user_password.current_password, current_user.password_hash
@@ -77,7 +78,7 @@ def create_reset_token(user: User) -> str:
 def forget_password(
     payload: ForgetPaswword,
     background_tasks: BackgroundTasks,
-    db: Session = Depends(get_db),
+    db: Annotated[Session, Depends(get_db)],
 ):
     user = db.execute(
         select(User).where(User.email == payload.email)
@@ -96,7 +97,7 @@ def forget_password(
 
 
 @router.post("/profile/reset-password")
-def reset_password(payload: ResetPassword, db: Session = Depends(get_db)):
+def reset_password(payload: ResetPassword, db: Annotated[Session, Depends(get_db)]):
     invalid_token_error = HTTPException(
         status_code=status.HTTP_400_BAD_REQUEST,
         detail="Invalid or expired token",

@@ -1,8 +1,8 @@
 import base64
-import random
 import string
 from datetime import UTC, datetime, timedelta
 from io import BytesIO
+from typing import Annotated
 
 import httpx
 import jwt
@@ -120,7 +120,7 @@ def register_student(
     user: Register_stud,
     request: Request,
     response: Response,
-    db: Session = Depends(get_db),
+    db: Annotated[Session, Depends(get_db)],
 ):
     """Register the new user, check if the email, \
 login is not already used / check the psw if it contains maj min num"""
@@ -149,7 +149,6 @@ login is not already used / check the psw if it contains maj min num"""
         email=user.email,
         password_hash=hashed_password,
         role="student",
-        embedding=[random.uniform(-0.1, 0.1) for _ in range(384)],
         student_profile=StudentProfile(
             first_name=user.first_name,
             last_name=user.last_name,
@@ -158,6 +157,8 @@ login is not already used / check the psw if it contains maj min num"""
             campus=user.campus,
         ),
     )
+
+    # On user create
 
     db.add(new_user)
     db.commit()
@@ -186,7 +187,7 @@ def register_staff(
     user: Register_staff,
     request: Request,
     response: Response,
-    db: Session = Depends(get_db),
+    db: Annotated[Session, Depends(get_db)],
 ):
     """Register the new user, check if the email, login is not already used /\
  check the psw if it contains maj min num"""
@@ -215,9 +216,6 @@ def register_staff(
         email=user.email,
         password_hash=hashed_password,
         role="staff",
-        embedding=[
-            random.uniform(-0.1, 0.1) for _ in range(384)
-        ],  # have to delete by making it none in the db models
     )
     db.add(new_user)
     db.commit()
@@ -267,8 +265,8 @@ def verify_2fa_code(
     payload: Verify2faLogin,
     request: Request,
     response: Response,
-    temp_auth_token: str | None = Cookie(default=None),
-    db: Session = Depends(get_db),
+    db: Annotated[Session, Depends(get_db)],
+    temp_auth_token: Annotated[str | None, Cookie()] = None,
 ):
 
     if not temp_auth_token:
@@ -331,8 +329,8 @@ def verify_2fa_code(
 def login_path(
     request: Request,
     response: Response,
-    form_data: OAuth2PasswordRequestForm = Depends(),
-    db: Session = Depends(get_db),
+    db: Annotated[Session, Depends(get_db)],
+    form_data: Annotated[OAuth2PasswordRequestForm, Depends()],
 ):
     user = authentificate_user(form_data.username, form_data.password, db)
 
@@ -383,7 +381,7 @@ async def login_with_42(
     payload: LoginWithFortyTwo,
     request: Request,
     response: Response,
-    db: Session = Depends(get_db),
+    db: Annotated[Session, Depends(get_db)],
 ):
     async with httpx.AsyncClient() as client:
         token_res = await client.post(
@@ -483,8 +481,8 @@ async def login_with_42(
 @limiter.limit("10/minute")
 def generate_2fa_qrcode(
     request: Request,
-    user: User = Depends(get_current_user),
-    db: Session = Depends(get_db),
+    db: Annotated[Session, Depends(get_db)],
+    user: Annotated[User, Depends(get_current_user)],
 ):
     if user.is_a2f_enabled:
         raise HTTPException(
@@ -518,8 +516,8 @@ def generate_2fa_qrcode(
 def enable_2af(
     payload: Verfiy2FARequest,
     request: Request,
-    user: User = Depends(get_current_user),
-    db: Session = Depends(get_db),
+    db: Annotated[Session, Depends(get_db)],
+    user: Annotated[User, Depends(get_current_user)],
 ):
     if not user.a2f:
         raise HTTPException(

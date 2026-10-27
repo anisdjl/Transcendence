@@ -5,8 +5,10 @@ Resources:
 # from fastapi.responses import RedirectResponse
 
 
+from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from sentence_transformers import SentenceTransformer
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
@@ -20,22 +22,23 @@ _MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 generate_locations()
 # alternance_sync()
 
-# @asynccontextmanager
-# async def lifespan(app: FastAPI):
-#     """
-#     The lifespan function specifies actions performed:
-#     - before App Startup -> before 'yield'
-#     - after App Closing -> after 'yield'
 
-#     The ML model is loaded only once.
-#     """
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """
+    The lifespan function specifies actions performed:
+    - before App Startup -> before 'yield'
+    - after App Closing -> after 'yield'
 
-#     app.state.ml_model = SentenceTransformer(_MODEL_NAME)
-#     yield
-#     del app.state.ml_model
+    The ML model is loaded only once.
+    """
+
+    app.state.ml_model = SentenceTransformer(_MODEL_NAME)
+    yield
+    del app.state.ml_model
 
 
-app = FastAPI(redirect_slashes=True)  # , lifespan=lifespan)
+app = FastAPI(redirect_slashes=True, lifespan=lifespan)
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 

@@ -14,11 +14,13 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.base import Base
+from app.models.enums import RemoteLevelEnum
 
 if TYPE_CHECKING:
     from app.models import JobOfferImport
     from app.models.company import Company
     from app.models.experience import Experience
+    from app.models.interaction import StudentOfferInteraction
     from app.models.location import Location
     from app.models.skill import JobSkill
 
@@ -31,7 +33,7 @@ class JobOffer(Base):
         BigInteger, ForeignKey("company.id"), index=True
     )
     submitted_by_user_id: Mapped[int | None] = mapped_column(
-        BigInteger, ForeignKey("user.id"), index=True
+        BigInteger, ForeignKey("user.id", ondelete="SET NULL"), index=True
     )
     location_id: Mapped[int | None] = mapped_column(
         BigInteger, ForeignKey("location.id"), index=True
@@ -48,6 +50,7 @@ class JobOffer(Base):
 
     title: Mapped[str] = mapped_column()
     description: Mapped[str | None] = mapped_column()
+    # Value of RemoteLevelEnum
     remote_level: Mapped[int | None] = mapped_column()
     application_url: Mapped[str | None] = mapped_column()
     start_date: Mapped[date | None] = mapped_column()
@@ -78,7 +81,16 @@ class JobOffer(Base):
     )
     experience: Mapped["Experience | None"] = relationship(back_populates="job_offers")
     location: Mapped["Location | None"] = relationship(back_populates="job_offers")
-    skills: Mapped[list["JobSkill"]] = relationship(back_populates="job_offer")
+    skills: Mapped[list["JobSkill"]] = relationship(
+        back_populates="job_offer", cascade="all, delete-orphan", passive_deletes=True
+    )
+
+    # Interactions
+    interactions: Mapped[list["StudentOfferInteraction"]] = relationship(
+        back_populates="job_offer",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
 
     __table_args__ = (
         Index("ix_job_offer_active_expires_at", "active", "expires_at"),
@@ -88,6 +100,12 @@ class JobOffer(Base):
         CheckConstraint("salary_min >= 0", name="ck_salary_min"),
         CheckConstraint("salary_max >= 0", name="ck_salary_max"),
         CheckConstraint("salary_min <= salary_max", name="ck_salary_range"),
+        CheckConstraint(
+            "remote_level IN ("
+            + ", ".join(str(level.value) for level in RemoteLevelEnum)
+            + ")",
+            name="ck_job_offer_remote_level",
+        ),
     )
 
 
