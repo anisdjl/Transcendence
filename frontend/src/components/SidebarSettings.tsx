@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 14:31:19 by arouland          #+#    #+#             */
-/*   Updated: 2026/10/27 14:41:13 by arouland         ###   ########.fr       */
+/*   Updated: 2026/10/27 14:42:17 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -55,7 +55,7 @@ export default function SidebarSettings()
     }
 
     return (
-        <div className="w-48 max-w-full flex-col gap-2">
+        <div className="flex flex-col w-48 max-w-full flex-col gap-2">
             
             <div role="group" aria-label={t("settings.language")} className="flex gap-2">
                {languages.map((language) => {

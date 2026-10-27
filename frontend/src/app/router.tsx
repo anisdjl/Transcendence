@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/09 12:01:19 by arouland          #+#    #+#             */
-/*   Updated: 2026/10/27 11:29:30 by arouland         ###   ########.fr       */
+/*   Updated: 2026/10/27 16:14:55 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,6 +19,7 @@ import type { PageTitleKey } from "./pageTitles";
 import OfferDetailsPage from "../pages/OfferDetailsPage";
 import LoginPage from "../pages/LoginPage";
 import RequireAuth from "../components/RequireAuth";
+import ProfilePage from "../pages/ProfilePage";
 
 type PagePlaceholderProps = {
     titleKey: PageTitleKey;
@@ -87,7 +88,7 @@ export const router = createBrowserRouter([
                     },
                     {
                         path: "profile",
-                        element: <PagePlaceholder titleKey="pages.profile" />,
+                        element: <ProfilePage />,
                         handle: pageHandle("pages.profile"),
                     },
                     {

@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 08:40:54 by arouland          #+#    #+#             */
-/*   Updated: 2026/10/27 14:40:43 by arouland         ###   ########.fr       */
+/*   Updated: 2026/10/27 15:57:27 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -58,7 +58,7 @@ const navigationItems = [
 export default function Sidebar()
 {
     const { t } = useTranslation();
-    const { user, logout} = useAuth();
+    const { user, logout } = useAuth();
     
     let name = "";
     let role = t("login.guest");

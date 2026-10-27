@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/09 18:40:10 by arouland          #+#    #+#             */
-/*   Updated: 2026/10/27 12:56:04 by arouland         ###   ########.fr       */
+/*   Updated: 2026/10/27 16:43:06 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -99,6 +99,13 @@ export const resources = {
         staff: "Staff",
         admin: "Administrateur",
       },
+      profile: {
+        firstName: "Prénom",
+        lastName: "Nom",
+        username: "Identifiant",
+        email: "Email",
+        role: "Rôle",
+      },
     },
   },
 
@@ -190,6 +197,13 @@ export const resources = {
         staff: "Staff",
         admin: "Administrator",
       },
+      profile: {
+        firstName: "First name",
+        lastName: "Last name",
+        username: "Username",
+        email: "Email",
+        role: "Role",
+      },
     },
   },
 
@@ -280,6 +294,13 @@ export const resources = {
         student: "Estudiante",
         staff: "Personal",
         admin: "Administrador",
+      },
+      profile: {
+        firstName: "Nombre",
+        lastName: "Apellidos",
+        username: "Usuario",
+        email: "Correo electrónico",
+        role: "Rol",
       },
     },
   },
