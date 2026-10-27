@@ -1,6 +1,13 @@
 """
 Routes for job offers.
 
+- GET /offers/                          -> list of job offers
+- GET /offers/saved                     -> list of job offers
+- GET /offers/applied                   -> list of job offers
+- GET /offers/recommended               -> list of job offers
+- GET /offers/{offer_id}/similar-offers -> list of job offers
+- POST /offers/                         -> one created offer
+
 References:
 - https://fastapi.tiangolo.com/tutorial/bigger-applications/#another-module-with-apirouter
 """
@@ -11,11 +18,11 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.schemas.offers import JobOfferIn, JobOfferOut
 from app.database import get_db
-from app.models import JobOffer, JobSkill, Skill, User
+from app.models import JobOffer, JobSkill, Skill, User, StudentOfferInteraction, StudentProfile
 from app.reco import hooks
 from app.routers.users import get_current_user
+from app.schemas.offers import JobOfferIn, JobOfferOut
 
 router = APIRouter(
     prefix="/offers", tags=["offers"], responses={404: {"description": "Not found"}}
@@ -31,10 +38,7 @@ def get_offers_by_filter() -> list[JobOfferOut]:
     pass
 
 # GET - saved offers
-@router.get(
-        "/saved",
-        response_model=list[JobOfferOut]
-        )
+@router.get("/saved",response_model=list[JobOfferOut])
 def get_saved_offers(
     db: Annotated[Session, Depends(get_db)],
     current_user: Annotated[User, Depends(get_current_user)]
@@ -42,7 +46,38 @@ def get_saved_offers(
     """
     Returns saved offers of the current user.
     """
-    pass
+
+    if current_user.student_profile is None:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Non student users can not get saved offers."
+        )
+
+    stmt = (
+        select(JobOffer)
+        .join(
+            StudentOfferInteraction,
+            JobOffer.id == StudentOfferInteraction.job_offer_id
+        )
+        .join(
+            StudentProfile,
+            StudentProfile.id == StudentOfferInteraction.student_id
+        )
+        .where(
+            StudentProfile.user_id == current_user.student_profile.id,
+            JobOffer.is_confirmed.is_(True),
+            StudentOfferInteraction.saved_at.is_not(None),
+            StudentOfferInteraction.masked_at.is_(None)
+        )
+        .order_by(StudentOfferInteraction.saved_at)
+        .desc()
+    )
+
+    print(stmt)
+
+    saved_job_offers = db.scalars(stmt).all()
+
+    return saved_job_offers
 
 
 # GET - applied offers
