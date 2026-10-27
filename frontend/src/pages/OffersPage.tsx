@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/06 12:40:25 by arouland          #+#    #+#             */
-/*   Updated: 2026/10/20 18:32:14 by arouland         ###   ########.fr       */
+/*   Updated: 2026/10/21 18:47:36 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -122,7 +122,7 @@ export default function OffersPage()
                         </label>
                         <select id={pageSizeId} value={pageSize}
                             onChange={(event) => handlePageSizeChange(Number(event.target.value))}
-                            className={`h-10 rounded border border-outline bg-surface px-2 text-sm text-ink ${focusStyle}`}>
+                            className={`h-10 border border-outline bg-surface px-3 text-sm text-ink ${focusStyle}`}>
                             {PAGE_SIZES.map((size) => (
                                 <option key={size} value={size}>{size}</option>
                             ))}    

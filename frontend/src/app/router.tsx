@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/09 12:01:19 by arouland          #+#    #+#             */
-/*   Updated: 2026/10/16 12:35:27 by arouland         ###   ########.fr       */
+/*   Updated: 2026/10/27 11:29:30 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,6 +18,7 @@ import { pageHandle } from "./pageTitles";
 import type { PageTitleKey } from "./pageTitles";
 import OfferDetailsPage from "../pages/OfferDetailsPage";
 import LoginPage from "../pages/LoginPage";
+import RequireAuth from "../components/RequireAuth";
 
 type PagePlaceholderProps = {
     titleKey: PageTitleKey;
@@ -62,24 +63,9 @@ export const router = createBrowserRouter([
                 handle: pageHandle("pages.offers"),
             },
             {
-                path: "saved",
-                element: <PagePlaceholder titleKey="pages.saved" />,
-                handle: pageHandle("pages.saved"),
-            },
-            {
-                path: "applications",
-                element: <PagePlaceholder titleKey="pages.applications" />,
-                handle: pageHandle("pages.applications"),
-            },
-            {
                 path: "login",
                 element: <LoginPage />,
                 handle: pageHandle("pages.login"),
-            },
-            {
-                path: "profile",
-                element: <PagePlaceholder titleKey="pages.profile" />,
-                handle: pageHandle("pages.profile"),
             },
             {
                 path: "resources",
@@ -87,9 +73,29 @@ export const router = createBrowserRouter([
                 handle: pageHandle("pages.resources"),
             },
             {
-                path: "submit",
-                element: <PagePlaceholder titleKey="pages.submit" />,
-                handle: pageHandle("pages.submit"),
+                element: <RequireAuth />,
+                children: [
+                    {
+                        path: "saved",
+                        element: <PagePlaceholder titleKey="pages.saved" />,
+                        handle: pageHandle("pages.saved"),
+                    },
+                    {
+                        path: "applications",
+                        element: <PagePlaceholder titleKey="pages.applications" />,
+                        handle: pageHandle("pages.applications"),
+                    },
+                    {
+                        path: "profile",
+                        element: <PagePlaceholder titleKey="pages.profile" />,
+                        handle: pageHandle("pages.profile"),
+                    },
+                    {
+                        path: "submit",
+                        element: <PagePlaceholder titleKey="pages.submit" />,
+                        handle: pageHandle("pages.submit"),
+                    },
+                ],
             },
             {
                 path: "*",

@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/09 18:40:10 by arouland          #+#    #+#             */
-/*   Updated: 2026/10/19 12:51:36 by arouland         ###   ########.fr       */
+/*   Updated: 2026/10/25 00:37:31 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -87,6 +87,12 @@ export const resources = {
         submit: "Se connecter",
         hint: "Utilise les identifiants de ton compte Jobboard.",
         back: "← Continuer à consulter les offres",
+        loading: "Connexion…",
+        invalidCredentials: "Identifiant ou mot de passe incorrect.",
+        networkError: "Connexion au serveur impossible. Vérifiez votre connexion.",
+        serverError: "La connexion n’a pas pu aboutir. Réessayez.",
+        guest: "Visiteur",
+        logout: "Se déconnecter",
 },
     },
   },
@@ -167,6 +173,12 @@ export const resources = {
         submit: "Log in",
         hint: "Use your Jobboard account credentials.",
         back: "← Continue browsing offers",
+        loading: "Signing in…",
+        invalidCredentials: "Incorrect username or password.",
+        networkError: "Unable to reach the server. Check your connection.",
+        serverError: "Sign-in could not be completed. Please try again.",
+        guest: "Guest",
+        logout: "Log out",
 },
     },
   },
@@ -247,6 +259,12 @@ export const resources = {
         submit: "Iniciar sesión",
         hint: "Utiliza las credenciales de tu cuenta Jobboard.",
         back: "← Seguir consultando ofertas",
+        loading: "Iniciando sesión…",
+        invalidCredentials: "Usuario o contraseña incorrectos.",
+        networkError: "No se puede contactar con el servidor. Comprueba tu conexión.",
+        serverError: "No se pudo completar el inicio de sesión. Inténtalo de nuevo.",
+        guest: "Visitante",
+        logout: "Cerrar sesión",
 },
     },
   },
