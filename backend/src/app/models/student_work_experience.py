@@ -30,7 +30,9 @@ class WorkExperience(Base):
     start_date: Mapped[date | None] = mapped_column()
     end_date: Mapped[date | None] = mapped_column()  # NULL = en cours
 
-    student_profile: Mapped["StudentProfile"] = relationship(back_populates="work_experiences")
+    student_profile: Mapped["StudentProfile"] = relationship(
+        back_populates="work_experiences"
+    )
 
     __table_args__ = (
         CheckConstraint("start_date <= end_date", name="ck_work_experience_dates"),

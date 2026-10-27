@@ -144,7 +144,9 @@ def update_student_embedding(student: StudentProfile):
     When one of them is missing, the other one is used alone.
     """
 
-    pref = None if student.pref_embedding is None else _normalize(student.pref_embedding)
+    pref = (
+        None if student.pref_embedding is None else _normalize(student.pref_embedding)
+    )
     inter = (
         None if student.inter_embedding is None else _normalize(student.inter_embedding)
     )
@@ -178,7 +180,9 @@ def create_offer_embedding(jobOffer: JobOffer, request: Request):
 
     jobOffer.embedding = model.encode(create_offer_string_feature(jobOffer))
 
+
 # Hooks
+
 
 def on_new_event(
     session: Session,
@@ -239,6 +243,7 @@ def on_new_event(
 
     return interaction
 
+
 def on_user_create(user: User, request: Request):
     print("Hook called: on_user_create")
     create_user_embedding(user, request)
@@ -268,10 +273,7 @@ def on_jobOffer_delete(jobOffer: JobOffer, request: Request):
 
 
 def on_get_similar_jobOffers(
-    session: Session,
-    jobOffer: JobOffer,
-    student_id: int,
-    k: int = 5
+    session: Session, jobOffer: JobOffer, student_id: int, k: int = 5
 ) -> list[JobOffer]:
     """
     Returns the top k offers similar to jobOffer.

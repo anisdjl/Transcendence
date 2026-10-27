@@ -1,7 +1,8 @@
 from typing import Annotated, TypeAlias
+
 from fastapi import Depends
 from sqlalchemy import create_engine, text
-from sqlalchemy.orm import sessionmaker, Session
+from sqlalchemy.orm import Session, sessionmaker
 
 from app.settings import settings
 

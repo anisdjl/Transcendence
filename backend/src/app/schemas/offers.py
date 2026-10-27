@@ -48,7 +48,6 @@ def check_date_le_now(date: datetime | None) -> datetime | None:
     return date
 
 
-
 class JobOfferCreate(BaseModel):
     """
     Fields a client may send to create an offer.

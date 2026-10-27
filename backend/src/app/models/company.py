@@ -25,6 +25,7 @@ class Company(Base):
         CheckConstraint("siren ~ '^[0-9]{9}$'", name="ck_company_siren_format"),
     )
 
+
 class JobRole(Base):
     __tablename__ = "job_role"
 

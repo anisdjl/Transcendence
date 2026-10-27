@@ -38,7 +38,9 @@ class StudentProfile(Base):
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
 
-    user_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("user.id", ondelete="CASCADE"))
+    user_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("user.id", ondelete="CASCADE")
+    )
 
     # Student Infos
     first_name: Mapped[str] = mapped_column()
@@ -48,22 +50,17 @@ class StudentProfile(Base):
     level: Mapped[Decimal] = mapped_column(Numeric(4, 2))
     cursus: Mapped[bool] = mapped_column()
     campus: Mapped[str] = mapped_column(index=True)
-    cv_file: Mapped[str| None] = mapped_column()
+    cv_file: Mapped[str | None] = mapped_column()
 
     # Student Preferences
     desired_roles: Mapped[list[str]] = mapped_column(
-        ARRAY(String),
-        default=list,
-        server_default=text("'{}'")
+        ARRAY(String), default=list, server_default=text("'{}'")
     )
     min_salary: Mapped[int | None] = mapped_column()
     # Values of RemoteLevelEnum. Empty means no constraint.
     accepted_remote_levels: Mapped[list[int]] = mapped_column(
-        ARRAY(SmallInteger),
-        default=list,
-        server_default=text("'{}'")
+        ARRAY(SmallInteger), default=list, server_default=text("'{}'")
     )
-
 
     contract_types: Mapped[list["StudentContractType"]] = relationship(
         back_populates="student_profile",
@@ -86,7 +83,7 @@ class StudentProfile(Base):
         back_populates="student_profile",
         cascade="all, delete-orphan",
         passive_deletes=True,
-    )   
+    )
 
     # Metadata
     created_at: Mapped[datetime] = mapped_column(
@@ -103,23 +100,25 @@ class StudentProfile(Base):
     nb_interactions: Mapped[int] = mapped_column(default=0, server_default=text("0"))
 
     # Embeddings: embedding = a * pref_embedding + (1 - a) * inter_embedding
-    pref_embedding: Mapped[list[float] | None] = mapped_column(Vector(384), nullable=True)
-    inter_embedding: Mapped[list[float] | None] = mapped_column(Vector(384), nullable=True)
+    pref_embedding: Mapped[list[float] | None] = mapped_column(
+        Vector(384), nullable=True
+    )
+    inter_embedding: Mapped[list[float] | None] = mapped_column(
+        Vector(384), nullable=True
+    )
     embedding: Mapped[list[float] | None] = mapped_column(Vector(384), nullable=True)
 
-    user: Mapped["User"] = relationship(back_populates="student_profile") # ?
+    user: Mapped["User"] = relationship(back_populates="student_profile")  # ?
 
     skills: Mapped[list["StudentSkill"]] = relationship(
         back_populates="student_profile",
         cascade="all, delete-orphan",
-        passive_deletes=True
-        )
+        passive_deletes=True,
+    )
 
-
-    __table_args__=(
+    __table_args__ = (
         UniqueConstraint("user_id", name="uq_student_profile_user_id"),
-        CheckConstraint("min_salary >= 0",
-        name="ck_student_min_salary"),
+        CheckConstraint("min_salary >= 0", name="ck_student_min_salary"),
         CheckConstraint(
             "accepted_remote_levels <@ ARRAY["
             + ", ".join(str(level.value) for level in RemoteLevelEnum)

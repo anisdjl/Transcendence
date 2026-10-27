@@ -23,7 +23,9 @@ class StudentSkill(Base):
     __tablename__: str = "student_skill"
 
     student_id: Mapped[int] = mapped_column(
-        BigInteger, ForeignKey("student_profile.id", ondelete="CASCADE"), primary_key=True
+        BigInteger,
+        ForeignKey("student_profile.id", ondelete="CASCADE"),
+        primary_key=True,
     )
     skill_id: Mapped[int] = mapped_column(
         BigInteger, ForeignKey("skill.id"), primary_key=True

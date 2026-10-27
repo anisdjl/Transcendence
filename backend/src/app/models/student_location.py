@@ -24,6 +24,10 @@ class StudentLocationPreference(Base):
     country_code: Mapped[str] = mapped_column(String(2), index=True)  # ISO, obligatoire
     region_code: Mapped[str | None] = mapped_column(ForeignKey("region.code"))
     department_code: Mapped[str | None] = mapped_column(ForeignKey("department.code"))
-    location_id: Mapped[int | None] = mapped_column(BigInteger, ForeignKey("location.id"))
+    location_id: Mapped[int | None] = mapped_column(
+        BigInteger, ForeignKey("location.id")
+    )
 
-    student_profile: Mapped["StudentProfile"] = relationship(back_populates="location_preferences")
+    student_profile: Mapped["StudentProfile"] = relationship(
+        back_populates="location_preferences"
+    )

@@ -10,7 +10,7 @@ Routes dont j'ai besoin:
 """
 
 import jwt
-from fastapi import APIRouter, Depends, HTTPException, Request, status, Response, Cookie
+from fastapi import APIRouter, Cookie, Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordBearer
 from jwt.exceptions import PyJWTError
 from sqlalchemy import select
@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models import User
 from app.reco import hooks
-from app.schemas.users import UserIn, UserOut, UserUpdate
+from app.schemas.users import UserOut, UserUpdate
 from app.settings import settings
 
 router = APIRouter(prefix="/api", tags=["profile"])
@@ -38,7 +38,7 @@ def get_current_user(
     )
 
     if not access_token:
-        raise credentials_execption
+        raise credentials_exception
 
     try:
         payload = jwt.decode(
@@ -48,7 +48,7 @@ def get_current_user(
         scope: str | None = payload.get("scope")
 
         if user_id is None or scope == "2fa_pending":
-            raise credentials_execption
+            raise credentials_exception
     except PyJWTError:
         raise credentials_exception
 
