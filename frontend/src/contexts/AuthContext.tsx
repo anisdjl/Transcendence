@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/23 22:25:01 by arouland          #+#    #+#             */
-/*   Updated: 2026/10/24 22:25:54 by arouland         ###   ########.fr       */
+/*   Updated: 2026/10/27 12:53:31 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,6 +18,10 @@ type AuthUser = {
     login: string;
     email: string;
     role: string;
+    student_profile?: {
+        first_name: string;
+        last_name: string;
+    } | null;
 };
 
 type Session = {

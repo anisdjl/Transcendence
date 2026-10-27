@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/09 18:40:10 by arouland          #+#    #+#             */
-/*   Updated: 2026/10/25 00:37:31 by arouland         ###   ########.fr       */
+/*   Updated: 2026/10/27 12:56:04 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -93,7 +93,12 @@ export const resources = {
         serverError: "La connexion n’a pas pu aboutir. Réessayez.",
         guest: "Visiteur",
         logout: "Se déconnecter",
-},
+      },
+      roles: {
+        student: "Étudiant",
+        staff: "Staff",
+        admin: "Administrateur",
+      },
     },
   },
 
@@ -179,7 +184,12 @@ export const resources = {
         serverError: "Sign-in could not be completed. Please try again.",
         guest: "Guest",
         logout: "Log out",
-},
+      },
+      roles: {
+        student: "Student",
+        staff: "Staff",
+        admin: "Administrator",
+      },
     },
   },
 
@@ -265,7 +275,12 @@ export const resources = {
         serverError: "No se pudo completar el inicio de sesión. Inténtalo de nuevo.",
         guest: "Visitante",
         logout: "Cerrar sesión",
-},
+      },
+      roles: {
+        student: "Estudiante",
+        staff: "Personal",
+        admin: "Administrador",
+      },
     },
   },
 };

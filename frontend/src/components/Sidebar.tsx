@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 08:40:54 by arouland          #+#    #+#             */
-/*   Updated: 2026/10/25 00:40:04 by arouland         ###   ########.fr       */
+/*   Updated: 2026/10/27 14:40:43 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -60,6 +60,25 @@ export default function Sidebar()
     const { t } = useTranslation();
     const { user, logout} = useAuth();
     
+    let name = "";
+    let role = t("login.guest");
+
+    if (user)
+    {
+        name = user.login;
+        role = user.role;
+
+        if (user.student_profile)
+            name = `${user.student_profile.first_name} ${user.student_profile.last_name}`
+
+        if (user.role === "student")
+            role = t("roles.student");
+        else if (user.role === "staff")
+            role = t("roles.staff");
+        else if (user.role === "admin")
+            role = t("roles.admin");
+    }
+
     const authButtonClass = `flex min-h-10 w-full shrink-0 items-center justify-center rounded border border-outline bg-surface px-3 py-2 text-sm font-medium text-ink
         hover:bg-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`;
     
@@ -71,7 +90,7 @@ export default function Sidebar()
                 <span className="text-[21px] leading-[30px] font-semibold">Jobboard</span>
             </div>
                 <p className="h-7 shrink-0 truncate rounded bg-surface px-2 text-center text-[12px] leading-7 font-medium">
-                    {user ? user.login : t("login.guest")}
+                    {role}
                 </p>
 
                 <nav aria-label={t("common.mainNavigation")}>
@@ -94,17 +113,31 @@ export default function Sidebar()
                     </ul>
                 </nav>
 
-                {user ? (
-                    <button type="button" onClick={logout} className={authButtonClass}>
-                        {t("login.logout")}
-                    </button>
-                ) : (
-                    <Link to="/login" className={authButtonClass}>
-                        {t("login.submit")}
-                    </Link>
-                )}
+                <div className="flex flex-col gap-6 md:mt-auto">
+                    <SidebarSettings />
+                    <div className="flex flex-col gap-3">
+                        {user && (
+                            <Link to="/profile" className="rounded p-2 hover:bg-subtle">
+                                <p className="truncate text-sm font-medium text-ink">
+                                    {name}
+                                </p>
+                                <p className="truncate text-xs text-muted">
+                                    {user.login}
+                                </p>
+                            </Link>
+                        )}
 
-                <SidebarSettings />
+                        {user ? (
+                            <button type="button" onClick={logout} className={authButtonClass}>
+                                {t("login.logout")}
+                            </button>
+                            ) : (
+                            <Link to="/login" className={authButtonClass}>
+                                {t("login.submit")}
+                            </Link>
+                        )}
+                    </div>
+                </div>
         </aside>
     )
 }
