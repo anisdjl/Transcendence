@@ -19,6 +19,6 @@ class EventIn(BaseModel):
         "save_job",  # un seul et check if already save ?
         "unsave_job",
         "click_apply",
-        "mask_job"
-        ]
+        "mask_job",
+    ]
     dwell_time_seconds: int = Field(default=0, ge=0)

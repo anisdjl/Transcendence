@@ -10,7 +10,7 @@ Routes dont j'ai besoin:
 """
 
 import jwt
-from fastapi import APIRouter, Depends, HTTPException, Request, status, Response, Cookie
+from fastapi import APIRouter, Cookie, Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordBearer
 from jwt.exceptions import PyJWTError
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
@@ -19,10 +19,10 @@ from sqlalchemy.orm import Session
 
 # Adding ML hooks and recommend packs
 from app.reco import hooks
+from app.settings import settings
 
 from ..database import get_db
 from ..models import User
-from app.settings import settings
 
 router = APIRouter(prefix="/api", tags=["profile"])
 

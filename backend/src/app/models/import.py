@@ -65,7 +65,9 @@ class Source(Base):
     )
     last_sync_error: Mapped[str | None] = mapped_column(Text)
 
-    offer_imports: Mapped[list["JobOfferImport"]] = relationship(back_populates="source")
+    offer_imports: Mapped[list["JobOfferImport"]] = relationship(
+        back_populates="source"
+    )
 
     __table_args__ = (
         CheckConstraint(
