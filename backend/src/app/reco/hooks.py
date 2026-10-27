@@ -79,6 +79,7 @@ def create_offer_embedding(jobOffer: JobOffer, request: Request):
 
     jobOffer.embedding = model.encode(create_offer_string_feature(jobOffer))
 
+
 # Hooks
 
 

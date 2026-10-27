@@ -40,7 +40,8 @@ class JobOffer(Base):
         BigInteger, ForeignKey("job_role.id"), index=True
     )
     contract_type_id: Mapped[int | None] = mapped_column(
-        BigInteger, ForeignKey("contract_type.id"), index=True)
+        BigInteger, ForeignKey("contract_type.id"), index=True
+    )
     experience_id: Mapped[int | None] = mapped_column(
         BigInteger, ForeignKey("experience.id"), index=True
     )
@@ -63,7 +64,7 @@ class JobOffer(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
-    
+
     # Item Embedding
     embedding: Mapped[list[float] | None] = mapped_column(Vector(384), nullable=True)
     # embedding_hash: Mapped[str | None] = mapped_column(String(64)) for opti, optional

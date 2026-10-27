@@ -1,24 +1,26 @@
+import base64
 import random
 import string
 from datetime import UTC, datetime, timedelta
-import pyotp
-import base64
 from io import BytesIO
-import qrcode
+
 import httpx
 import jwt
-from fastapi import APIRouter, Depends, HTTPException, status, Response, Cookie, Request
+import pyotp
+import qrcode
+from fastapi import APIRouter, Cookie, Depends, HTTPException, Request, Response, status
 from fastapi.security import OAuth2PasswordRequestForm
 from pwdlib import PasswordHash
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
-import json
+
 from app.settings import settings
-from ..ratelimiting import limiter
+
 from ..database import get_db
-from .users import get_current_user
 from ..models import StudentProfile, User
+from ..ratelimiting import limiter
+from .users import get_current_user
 
 FROTY_TWO_URL_ME = "https://api.intra.42.fr/v2/me"
 FORTY_TWO_TOKEN_URL = "https://api.intra.42.fr/oauth/token"
@@ -27,6 +29,7 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 password_hash = PasswordHash.recommended()
 DUMMY_HASH = password_hash.hash("dummypassword")
+
 
 class Verify2faLogin(BaseModel):
     code: str = Field(min_length=6, max_length=6)
@@ -63,8 +66,10 @@ class Register_staff(BaseModel):
 class LoginWithFortyTwo(BaseModel):
     code: str
 
+
 class Verfiy2FARequest(BaseModel):
     code: str = Field(min_length=6, max_length=6)
+
 
 def check_email(email: str, db: Session):
     email_find = select(User).where(User.email == email)
@@ -109,12 +114,15 @@ def create_access_token(data: dict, expires_delta: timedelta | None = None):
     return encoded_jwt
 
 
-@router.post(
-    "/register/student", status_code=status.HTTP_201_CREATED
-)
+@router.post("/register/student", status_code=status.HTTP_201_CREATED)
 @limiter.limit("10/minute")
-def register_student(user: Register_stud, request: Request, response: Response, db: Session = Depends(get_db)):
-    """Register thye new user, check if the email, \
+def register_student(
+    user: Register_stud,
+    request: Request,
+    response: Response,
+    db: Session = Depends(get_db),
+):
+    """Register the new user, check if the email, \
 login is not already used / check the psw if it contains maj min num"""
 
     if validate_password(user.password) is False:
@@ -172,12 +180,15 @@ login is not already used / check the psw if it contains maj min num"""
     }
 
 
-@router.post(
-    "/register/staff", status_code=status.HTTP_201_CREATED
-)
+@router.post("/register/staff", status_code=status.HTTP_201_CREATED)
 @limiter.limit("10/minute")
-def register_staff(user: Register_staff, request: Request, response: Response, db: Session = Depends(get_db)):
-    """Register thye new user, check if the email, login is not already used /\
+def register_staff(
+    user: Register_staff,
+    request: Request,
+    response: Response,
+    db: Session = Depends(get_db),
+):
+    """Register the new user, check if the email, login is not already used /\
  check the psw if it contains maj min num"""
 
     if validate_password(user.password) is False:
@@ -249,22 +260,39 @@ def authentificate_user(username: str, password: str, db: Session):
         return None
     return user
 
+
 @router.post("/login/verify-2fa-code")
 @limiter.limit("10/minute")
-def verify_2fa_code(payload: Verify2faLogin, request: Request, response: Response, temp_auth_token: str | None = Cookie(default=None), db: Session = Depends(get_db)):
-    
+def verify_2fa_code(
+    payload: Verify2faLogin,
+    request: Request,
+    response: Response,
+    temp_auth_token: str | None = Cookie(default=None),
+    db: Session = Depends(get_db),
+):
+
     if not temp_auth_token:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Expired token")
-    
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="Expired token"
+        )
+
     try:
-        payload_jwt = jwt.decode( temp_auth_token, settings.secret_key, algorithms=[settings.algorithm] )
+        payload_jwt = jwt.decode(
+            temp_auth_token, settings.secret_key, algorithms=[settings.algorithm]
+        )
 
         if payload_jwt.get("scope") != "2fa_pending":
-            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Invalid token")
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN, detail="Invalid token"
+            )
     except jwt.ExpiredSignatureError:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Token expired")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="Token expired"
+        )
     except jwt.PyJWTError:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token"
+        )
 
     user_id = payload_jwt.get("sub")
 
@@ -272,8 +300,10 @@ def verify_2fa_code(payload: Verify2faLogin, request: Request, response: Respons
 
     totp = pyotp.TOTP(user.a2f)
     if not totp.verify(payload.code, valid_window=1):
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="2fa code is invalid")
-    
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="2fa code is invalid"
+        )
+
     access_token = create_access_token(
         data={"sub": str(user.id)},
     )
@@ -295,10 +325,14 @@ def verify_2fa_code(payload: Verify2faLogin, request: Request, response: Respons
         "login": user.login,
     }
 
+
 @router.post("/login")
 @limiter.limit("10/minute")
 def login_path(
-    request: Request, response: Response, form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)
+    request: Request,
+    response: Response,
+    form_data: OAuth2PasswordRequestForm = Depends(),
+    db: Session = Depends(get_db),
 ):
     user = authentificate_user(form_data.username, form_data.password, db)
 
@@ -312,14 +346,15 @@ def login_path(
     if user.is_a2f_enabled:
         tmp_token = create_access_token(
             data={"sub": str(user.id), "scope": "2fa_pending"},
-            expires_delta=timedelta(minutes=5))
+            expires_delta=timedelta(minutes=5),
+        )
 
         response.set_cookie(
             key="temp_auth_token",
             value=tmp_token,
-            httponly=True, # empeche le vol du cookie le navigateur ne le donneras jamais
-            secure=True, # il ne renvoie jamais le cookie si la connexion n'est pas chiffre https
-            samesite="lax", # empeche le cookie de voyager si la requete vient d'un autre site
+            httponly=True,  # empeche le vol du cookie le navigateur ne le donneras jamais
+            secure=True,  # il ne renvoie jamais le cookie si la connexion n'est pas chiffre https
+            samesite="lax",  # empeche le cookie de voyager si la requete vient d'un autre site
             max_age=300,
         )
         return {"require_2fa": True}
@@ -344,7 +379,12 @@ def login_path(
 
 @router.post("/42/login")
 @limiter.limit("10/minute")
-async def login_with_42(payload: LoginWithFortyTwo, request: Request, response: Response, db: Session = Depends(get_db)):
+async def login_with_42(
+    payload: LoginWithFortyTwo,
+    request: Request,
+    response: Response,
+    db: Session = Depends(get_db),
+):
     async with httpx.AsyncClient() as client:
         token_res = await client.post(
             FORTY_TWO_TOKEN_URL,
@@ -391,7 +431,10 @@ async def login_with_42(payload: LoginWithFortyTwo, request: Request, response: 
             user_level = 0.0
 
             for cu in cursus_users:
-                if cu.get("cursus_id") == 21 or cu.get("cursus", {}).get("slug") == "42cursus":
+                if (
+                    cu.get("cursus_id") == 21
+                    or cu.get("cursus", {}).get("slug") == "42cursus"
+                ):
                     user_level = cu.get("level", 0.0)
                     break
             else:
@@ -419,9 +462,9 @@ async def login_with_42(payload: LoginWithFortyTwo, request: Request, response: 
             db.refresh(user)
 
         jwt_token = create_access_token(data={"sub": str(user.id)})
-        
+
         response.set_cookie(
-            key='access_token',
+            key="access_token",
             value=jwt_token,
             max_age=86400,
             httponly=True,
@@ -438,13 +481,17 @@ async def login_with_42(payload: LoginWithFortyTwo, request: Request, response: 
 
 @router.post("/2fa/setup")
 @limiter.limit("10/minute")
-def generate_2fa_qrcode(request: Request, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def generate_2fa_qrcode(
+    request: Request,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
     if user.is_a2f_enabled:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="2fa is already activated on this device",
         )
-    
+
     secret = pyotp.random_base32()
 
     user.a2f = secret
@@ -456,7 +503,7 @@ def generate_2fa_qrcode(request: Request, user: User = Depends(get_current_user)
     )
 
     qr = qrcode.make(totp_uri)
-    buffer = BytesIO() #est un fichier temporaire stocké directement dans la RAM. Cela évite d'écrire une image PNG sur le disque dur du conteneur, de gérer des permissions ou de devoir la supprimer après
+    buffer = BytesIO()  # est un fichier temporaire stocké directement dans la RAM. Cela évite d'écrire une image PNG sur le disque dur du conteneur, de gérer des permissions ou de devoir la supprimer après
     qr.save(buffer, format="PNG")
     qr_base64 = base64.b64encode(buffer.getvalue()).decode("utf-8")
 
@@ -465,9 +512,15 @@ def generate_2fa_qrcode(request: Request, user: User = Depends(get_current_user)
         "secret": secret,
     }
 
+
 @router.post("/2fa/enable")
 @limiter.limit("10/minute")
-def enable_2af(payload: Verfiy2FARequest, request: Request, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def enable_2af(
+    payload: Verfiy2FARequest,
+    request: Request,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
     if not user.a2f:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -479,7 +532,7 @@ def enable_2af(payload: Verfiy2FARequest, request: Request, user: User = Depends
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="2fa is already enabled",
         )
-    
+
     totp = pyotp.TOTP(user.a2f)
 
     if not totp.verify(payload.code, valid_window=1):
