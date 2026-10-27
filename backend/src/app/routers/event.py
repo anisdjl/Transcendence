@@ -7,9 +7,9 @@ student and an offer, and through it the student's profile.
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Session, status
 
-from app.database import DbSessionDep
+from app.database import get_db
 from app.models import JobOffer, StudentOfferInteraction, User
 from app.reco import hooks
 from app.routers.users import get_current_user
@@ -23,7 +23,7 @@ router = APIRouter(
 @router.post("/", response_model=InteractionOut)
 def post_event(
     event: EventIn,
-    db: DbSessionDep,
+    db: Annotated[Session, Depends(get_db)],
     current_user: Annotated[User, Depends(get_current_user)],
 ) -> StudentOfferInteraction:
     """
