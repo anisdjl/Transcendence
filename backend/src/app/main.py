@@ -5,6 +5,7 @@ Resources:
 # from fastapi.responses import RedirectResponse
 
 
+from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sentence_transformers import SentenceTransformer
