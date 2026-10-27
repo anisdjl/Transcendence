@@ -9,6 +9,8 @@ Routes dont j'ai besoin:
     renvoie la liste des offres recommendees pour cet user
 """
 
+from typing import Annotated, TypeAlias
+
 import jwt
 from fastapi import APIRouter, Cookie, Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordBearer
@@ -16,7 +18,7 @@ from jwt.exceptions import PyJWTError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.database import get_db
+from app.database import DbSessionDep
 from app.models import User
 from app.reco import hooks
 from app.schemas.users import UserOut, UserUpdate
@@ -24,12 +26,11 @@ from app.settings import settings
 
 router = APIRouter(prefix="/api", tags=["profile"])
 
-
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login")
 
 
 def get_current_user(
-    access_token: str | None = Cookie(default=None), db: Session = Depends(get_db)
+    access_token: str | None = Cookie(default=None), db: Session = DbSessionDep
 ) -> User:
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
@@ -59,8 +60,11 @@ def get_current_user(
     return user
 
 
+CurrentUserDep: TypeAlias = Annotated[User, Depends(get_current_user)]
+
+
 @router.get("/profile", response_model=UserOut)
-def get_profile(current_user: User = Depends(get_current_user)):
+def get_profile(current_user: User = CurrentUserDep):
     return current_user
 
 
@@ -68,8 +72,8 @@ def get_profile(current_user: User = Depends(get_current_user)):
 def update_profile(
     request: Request,
     user: UserUpdate,
-    current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db),
+    current_user: User = CurrentUserDep,
+    db: Session = DbSessionDep,
 ):
     update_data = user.model_dump(exclude_unset=True)
 
