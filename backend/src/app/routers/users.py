@@ -19,7 +19,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.models import User, Skill, StudentSkill
+from app.models import Skill, StudentSkill, User
 from app.reco import hooks
 from app.schemas.users import UserOut, UserUpdate
 from app.settings import settings
@@ -120,7 +120,7 @@ def update_profile(
             if len(skills) != len(set(skill_ids)):
                 raise HTTPException(
                     status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                    detail="Unkown skill id",
+                    detail="Unknown skill id",
                 )
             current = {ss.skill_id: ss for ss in current_user.student_profile.skills}
             current_user.student_profile.skills = [

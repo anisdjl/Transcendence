@@ -115,7 +115,6 @@ class StudentProfile(Base):
 
     user: Mapped["User"] = relationship(back_populates="student_profile")  # ?
 
-
     __table_args__ = (
         UniqueConstraint("user_id", name="uq_student_profile_user_id"),
         CheckConstraint("min_salary >= 0", name="ck_student_min_salary"),

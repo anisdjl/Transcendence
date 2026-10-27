@@ -5,7 +5,7 @@ moves the embeddings from user to student_profile, adds the student
 preferences tables and the delete cascades.
 
 Revision ID: decf2d3f4484
-Revises: b3f1c2d4e5a6
+Revises: 66087e82417c
 Create Date: 2026-10-26 12:00:00.000000
 
 """
@@ -20,7 +20,7 @@ from alembic import op
 
 # revision identifiers, used by Alembic.
 revision: str = "decf2d3f4484"
-down_revision: str | Sequence[str] | None = "b3f1c2d4e5a6"
+down_revision: str | Sequence[str] | None = "66087e82417c"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
@@ -124,15 +124,6 @@ def upgrade() -> None:
     )
     op.create_check_constraint(
         "ck_job_offer_remote_level", "job_offer", "remote_level IN (0, 1, 2)"
-    )
-    op.create_index(
-        "hnsw_cosine_idx",
-        "job_offer",
-        ["embedding"],
-        unique=False,
-        postgresql_using="hnsw",
-        postgresql_with={"m": 32, "ef_construction": 200},
-        postgresql_ops={"embedding": "vector_cosine_ops"},
     )
 
     # Cascades on the existing association tables
@@ -326,7 +317,6 @@ def downgrade() -> None:
         ["id"],
     )
 
-    op.drop_index("hnsw_cosine_idx", table_name="job_offer")
     op.drop_constraint("ck_job_offer_remote_level", "job_offer", type_="check")
     op.drop_constraint(
         "job_offer_submitted_by_user_id_fkey", "job_offer", type_="foreignkey"

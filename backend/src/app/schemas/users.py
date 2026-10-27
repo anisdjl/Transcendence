@@ -8,8 +8,6 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
-from app.models import User as UserDb
-
 # Skill
 
 class SkillOut(BaseModel):
@@ -43,7 +41,8 @@ class StudentUpdate(BaseModel):
     cursus: bool | None = None
     campus: str | None = None
     cv_file: str | None = None
-    # desired_roles ? min_salary ? accepted_remote_levels ? contract_types? location preferences ? work xp ? education ? 
+    # desired_roles ? min_salary ? accepted_remote_levels ? contract_types? location preferences ? work xp ? education ?
+    skill_ids: list[int] | None = None
 
 
 class StudentOut(BaseModel):

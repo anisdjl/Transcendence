@@ -35,7 +35,6 @@ class User(Base):
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
 
-
     __table_args__ = (
         CheckConstraint(
             "(is_a2f_enabled = FALSE) OR (a2f IS NOT NULL)",

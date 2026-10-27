@@ -8,7 +8,6 @@ student and an offer, and through it the student's profile.
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
-
 from sqlalchemy.orm import Session
 
 from app.database import get_db

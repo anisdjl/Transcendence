@@ -4,11 +4,13 @@ Resources:
 """
 # from fastapi.responses import RedirectResponse
 
-from fastapi import FastAPI, lifespan, asynccontextmanager
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from sentence_transformers import SentenceTransformer
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
-from sentence_transformers import SentenceTransformer
 
 from app.api.geo.geo import generate_locations
 
@@ -19,6 +21,7 @@ _MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 
 generate_locations()
 # alternance_sync()
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
