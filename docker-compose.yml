@@ -137,29 +137,28 @@ services:
     secrets:
       - postgres_password
       - vault_admin
+      - init_role_id
     volumes:
       - vault_agora:/shared
       - ./secrets/vault_token.txt:/run/secrets/vault_token:ro
     networks:
       - Transcendance_network
 
-  # vault-unseal:
-  #   image: transcendance:hashicorp-unseal
-  #   build:
-  #     context: ./hashicorp/unseal/
-  #   restart: on-failure
-  #   cap_add:
-  #     - IPC_LOCK
-  #   volumes:
-  #     - ./hashicorp/config:/vault/config:ro
-  #     - vault_unseal_data:/vault/file
-  #     - ./secrets/transit:/vault/keys:U
-  #   healthcheck:
-  #     test: ["CMD-SHELL", "VAULT_ADDR=http://127.0.0.1:8200 vault status"]
-  #     interval: 5s
-  #     retries: 30
-  #   networks:
-  #     - Transcendance_network
+  vault-renew:
+      image: docker.io/hashicorp/vault:1.20
+      cap_add:
+        - IPC_LOCK
+      depends_on:
+        - vault
+      restart: always
+      command: ["agent", "-config=/vault/config/renew.hcl"]
+      secrets:
+        - init_role_id
+      volumes:
+        - ./hashicorp/renew.hcl:/vault/config/renew.hcl:ro
+        - vault_agora:/shared
+      networks:
+        - Transcendance_network
 
 secrets:
   tls_key:
@@ -172,6 +171,8 @@ secrets:
     file: ./secrets/vault_token.txt
   vault_admin:
     file: ./secrets/vault_admin.txt
+  init_role_id:
+      file: ./secrets/init_role_id.txt
 
 networks:
   Transcendance_network:

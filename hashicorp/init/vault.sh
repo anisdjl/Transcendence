@@ -47,11 +47,12 @@ EOF
 vault auth enable approle || true
 
 vault write auth/approle/role/backend-role token_policies="fastapi-policy" \
-    token_ttl=1h token_max_ttl=1h secret_id_num_uses=1
+    token_ttl=1h token_max_ttl=1h
+
+vault write -f -format=json auth/approle/role/backend-role/secret-id secret_id_num_uses=1 | grep -o '"secret_id": *"[^"]*"' | head -n 1 | cut -d'"' -f4 > /shared/backend_secret_id
 
 echo "[DEBUG] Recup"
-vault read -field=role_id auth/approle/role/backend-role/role-id > /shared/role_id
-vault write -field=secret_id -f auth/approle/role/backend-role/secret-id > /shared/secret_id
+vault write auth/approle/role/backend-role/role-id role_id="$(cat /run/secrets/init_role_id)"
 
 echo "[DEBUG] Creation du compte"
 
@@ -69,8 +70,5 @@ vault auth enable userpass || true
 vault write auth/userpass/users/elf404 \
     password="$(cat /run/secrets/vault_admin)" \
     policies="admin-policy"
-
-echo "[DEBUG] Destruction du token"
-vault token revoke -self
 
 echo "[DEBUG] Vault pret"

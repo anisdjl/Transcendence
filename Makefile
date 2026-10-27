@@ -13,7 +13,6 @@ all: up
 up: secrets
 	@./unseal.sh &
 	$(COMPOSE) up --build -d
-	@podman compose exec vault sh -c 'VAULT_ADDR="http://127.0.0.1:8200" vault login -method=userpass username=elf404 > /dev/null && VAULT_ADDR="http://127.0.0.1:8200" vault read database/creds/fastapi-role'
 
 secrets:
 	sh nginx/tools/secrets.sh
@@ -26,6 +25,9 @@ build:
 
 logs:
 	$(COMPOSE) logs -f
+
+adminer:
+	@podman compose exec vault sh -c 'VAULT_ADDR="http://127.0.0.1:8200" vault login -method=userpass username=elf404 > /dev/null && VAULT_ADDR="http://127.0.0.1:8200" vault read database/creds/fastapi-role'
 
 # Check lint
 lint:

@@ -17,15 +17,16 @@ KEYS_FILE="pass.txt"
 TOKEN_SECRET_FILE="./secrets/vault_token.txt"
 
 # Init
-echo " [DEBUG] Unseal"
-echo " [DEBUG] Init clé"
-podman exec "$VAULT_CONTAINER" vault operator init -address=http://127.0.0.1:8200 > "$OUTPUT" || true
+if curl -s http://127.0.0.1:8200/v1/sys/health | grep -q '"initialized":false'; then
+    echo " [DEBUG] Unseal"
+    echo " [DEBUG] Init clé"
+    podman exec "$VAULT_CONTAINER" vault operator init -address=http://127.0.0.1:8200 > "$OUTPUT" || true
+    > "$KEYS_FILE"
 
-> "$KEYS_FILE"
-
-# Extraire les mdp :
-grep -oP 'Unseal Key [0-9]+: \K[a-zA-Z0-9+/=]+' "$OUTPUT" | sort -u >> "$KEYS_FILE"
-grep -oP 'Initial Root Token: \K(hvs\.[a-zA-Z0-9_-]+)' "$OUTPUT" | sort -u >> "$KEYS_FILE"
+    # Extraire les mdp :
+    grep -oP 'Unseal Key [0-9]+: \K[a-zA-Z0-9+/=]+' "$OUTPUT" | sort -u >> "$KEYS_FILE"
+    grep -oP 'Initial Root Token: \K(hvs\.[a-zA-Z0-9_-]+)' "$OUTPUT" | sort -u >> "$KEYS_FILE"
+fi
 
 echo "[DEBUG] Mise a jour token"
 tail -n 1 "$KEYS_FILE" | tr -d '\n\r ' > "$TOKEN_SECRET_FILE"
@@ -36,9 +37,12 @@ while IFS= read -u 3 -r key; do
     clean_key=$(echo "$key" | tr -d '\n\r ')
 
     if [ "$n" -le 3 ] && [ -n "$clean_key" ]; then
+        echo "Mot de passe " $n
         podman exec "$VAULT_CONTAINER" vault operator unseal -address=http://127.0.0.1:8200 "$clean_key" > /dev/null
     fi
     n=$((n + 1))
 done 3< "$KEYS_FILE"
 
-rm "$OUTPUT"
+if [ -e "$OUTPUT" ]; then
+    rm "$OUTPUT"
+fi
