@@ -22,8 +22,41 @@ router = APIRouter(
 )
 
 
-@router.get("/")
-async def read_offers() -> list[schemas.JobOfferResponse]:
+# Search - hard filters
+@router.get(
+        "/",
+        response_model=list[schemas.JobOfferResponse]
+        )
+def get_offers_by_filter() -> list[schemas.JobOfferResponse]:
+    pass
+
+# GET - saved offers
+@router.get(
+        "/saved",
+        response_model=list[schemas.JobOfferResponse]
+        )
+def get_saved_offers(
+    db: Annotated[Session, Depends(get_db)],
+    current_user: Annotated[User, Depends(get_current_user)]
+) -> list[schemas.JobOfferResponse]:
+    """
+    Returns saved offers of the current user.
+    """
+    pass
+
+
+# GET - applied offers
+@router.get(
+        "/applied",
+        response_model=list[schemas.JobOfferResponse]
+        )
+def get_applied_offers(
+    db: Annotated[Session, Depends(get_db)],
+    current_user: Annotated[User, Depends(get_current_user)]
+) -> list[schemas.JobOfferResponse]:
+    """
+    Returns applied offers of the current user.
+    """
     pass
 
 

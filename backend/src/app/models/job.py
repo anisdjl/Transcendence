@@ -20,6 +20,7 @@ if TYPE_CHECKING:
     from app.models import JobOfferImport
     from app.models.company import Company
     from app.models.experience import Experience
+    from app.models.interaction import StudentOfferInteraction
     from app.models.location import Location
     from app.models.skill import JobSkill
 
@@ -82,6 +83,13 @@ class JobOffer(Base):
     location: Mapped["Location | None"] = relationship(back_populates="job_offers")
     skills: Mapped[list["JobSkill"]] = relationship(
         back_populates="job_offer", cascade="all, delete-orphan", passive_deletes=True
+    )
+
+    # Interactions
+    interactions: Mapped[list["StudentOfferInteraction"]] = relationship(
+        back_populates="job_offer",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
     )
 
     __table_args__ = (

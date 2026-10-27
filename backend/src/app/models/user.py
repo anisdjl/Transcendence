@@ -28,6 +28,7 @@ class User(Base):
         cascade="all, delete-orphan",
         passive_deletes=True,
     )
+
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
