@@ -19,6 +19,7 @@ import type { PageTitleKey } from "./pageTitles";
 import OfferDetailsPage from "../pages/OfferDetailsPage";
 import LoginPage from "../pages/LoginPage";
 
+
 type PagePlaceholderProps = {
     titleKey: PageTitleKey;
 }

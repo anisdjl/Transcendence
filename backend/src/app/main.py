@@ -15,7 +15,7 @@ from app.database import engine
 from app.models import Base
 from app.api.geo.geo import generate_locations
 
-from .routers import auth, offers, password, users
+from .routers import auth, files, offers, password, users
 
 _MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 
@@ -51,3 +51,4 @@ app.include_router(auth.router, prefix="/api")
 app.include_router(users.router)
 app.include_router(password.router)
 app.include_router(offers.router, prefix="/api")
+app.include_router(files.router)
