@@ -1,4 +1,5 @@
 import base64
+import random
 import string
 from datetime import UTC, datetime, timedelta
 from io import BytesIO
@@ -121,7 +122,7 @@ def register_student(
     response: Response,
     db: Session = Depends(get_db),
 ):
-    """Register thye new user, check if the email, \
+    """Register the new user, check if the email, \
 login is not already used / check the psw if it contains maj min num"""
 
     if validate_password(user.password) is False:
@@ -188,7 +189,7 @@ def register_staff(
     response: Response,
     db: Session = Depends(get_db),
 ):
-    """Register thye new user, check if the email, login is not already used /\
+    """Register the new user, check if the email, login is not already used /\
  check the psw if it contains maj min num"""
 
     if validate_password(user.password) is False:
