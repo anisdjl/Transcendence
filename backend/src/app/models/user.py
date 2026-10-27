@@ -1,7 +1,6 @@
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from pgvector.sqlalchemy import Vector
 from sqlalchemy import CheckConstraint, DateTime, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.sql.sqltypes import BigInteger
@@ -24,17 +23,17 @@ class User(Base):
     a2f: Mapped[str | None] = mapped_column()
     is_a2f_enabled: Mapped[bool] = mapped_column(default=False)
     status: Mapped[str] = mapped_column(default="offline")
+    student_profile: Mapped["StudentProfile | None"] = relationship(
+        back_populates="user",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
-    )
-
-    embedding: Mapped[list[float] | None] = mapped_column(Vector(384), nullable=True)
-
-    student_profile: Mapped["StudentProfile | None"] = relationship(
-        back_populates="user"
     )
 
     __table_args__ = (

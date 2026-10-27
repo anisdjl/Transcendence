@@ -11,7 +11,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app import schemas
+from app.schemas.offers import JobOfferIn, JobOfferOut
 from app.database import get_db
 from app.models import JobOffer, JobSkill, Skill, User
 from app.reco import hooks
@@ -22,14 +22,47 @@ router = APIRouter(
 )
 
 
-@router.get("/")
-async def read_offers() -> list[schemas.JobOfferResponse]:
+# Search - hard filters
+@router.get(
+        "/",
+        response_model=list[JobOfferOut]
+        )
+def get_offers_by_filter() -> list[JobOfferOut]:
+    pass
+
+# GET - saved offers
+@router.get(
+        "/saved",
+        response_model=list[JobOfferOut]
+        )
+def get_saved_offers(
+    db: Annotated[Session, Depends(get_db)],
+    current_user: Annotated[User, Depends(get_current_user)]
+) -> list[JobOfferOut]:
+    """
+    Returns saved offers of the current user.
+    """
+    pass
+
+
+# GET - applied offers
+@router.get(
+        "/applied",
+        response_model=list[JobOfferOut]
+        )
+def get_applied_offers(
+    db: Annotated[Session, Depends(get_db)],
+    current_user: Annotated[User, Depends(get_current_user)]
+) -> list[JobOfferOut]:
+    """
+    Returns applied offers of the current user.
+    """
     pass
 
 
 @router.get(
     "/{offer_id}/similar-offers",
-    response_model=list[schemas.JobOfferResponse],
+    response_model=list[JobOfferOut],
 )
 def get_similar_offers(
     offer_id: int,
@@ -59,11 +92,11 @@ def get_similar_offers(
 
 
 @router.get("/{offer_id}")
-async def read_job_offer(
+def get_job_offer_by_id(
     offer_id: int,
     db: Annotated[Session, Depends(get_db)],
     current_user: Annotated[User, Depends(get_current_user)],
-) -> schemas.JobOfferResponse:
+) -> JobOfferOut:
     if current_user.student_profile is None:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -78,13 +111,15 @@ async def read_job_offer(
 
 
 @router.post(
-    "/", response_model=schemas.JobOfferResponse, status_code=status.HTTP_201_CREATED
+    "/",
+    response_model=JobOfferOut,
+    status_code=status.HTTP_201_CREATED
 )
-async def create_job_offer(
-    offer: schemas.JobOfferCreate,
+def create_job_offer(
+    offer: JobOfferIn,
     db: Annotated[Session, Depends(get_db)],
     request: Request,
-) -> schemas.JobOfferResponse:
+) -> JobOfferOut:
     """
     Creates a new job offer that respects the schemas.
 
