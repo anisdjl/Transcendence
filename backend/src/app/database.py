@@ -1,4 +1,4 @@
-from typing import Annotated, TypeAlias
+from typing import Annotated
 
 from fastapi import Depends
 from sqlalchemy import create_engine, text
@@ -30,4 +30,3 @@ def get_db():
 
 
 # Alias for the db session
-DbSessionDep: TypeAlias = Annotated[Session, Depends(get_db)]
