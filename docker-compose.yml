@@ -109,19 +109,19 @@ services:
       - Transcendance_network
 
   vault:
-      image: transcendance:hashicorp
-      build:
-        context: ./hashicorp
-      ports:
-        - "8200:8200"
-      cap_add:
-        - IPC_LOCK
-      restart: unless-stopped
-      volumes:
-        - ./hashicorp/config:/vault/config:ro
-        - vault_data:/vault/file
-      networks:
-        - Transcendance_network
+    image: transcendance:hashicorp
+    build:
+      context: ./hashicorp
+    ports:
+      - "8200:8200"
+    cap_add:
+      - IPC_LOCK
+    restart: unless-stopped
+    volumes:
+      - ./hashicorp/config:/vault/config:ro
+      - vault_data:/vault/file
+    networks:
+      - Transcendance_network
 
   vault-init:
     image: transcendance:hashicorp-init
@@ -136,7 +136,6 @@ services:
       POSTGRES_DB: "${POSTGRES_DB}"
     secrets:
       - postgres_password
-      - vault_token
       - vault_admin
     volumes:
       - vault_agora:/shared

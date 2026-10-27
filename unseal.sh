@@ -1,7 +1,13 @@
 #!/bin/sh
 set -e
 
-VAULT="podman compose exec -T vault vault"
+until podman ps --format "{{.Names}}" | grep "vault" | grep -v "init" | grep -q "."; do
+  sleep 1
+done
+
+VAULT_CONTAINER=$(podman ps --format "{{.Names}}" | grep "vault" | grep -v "init" | head -n 1)
+VAULT="podman exec $VAULT_CONTAINER vault"
+
 until $VAULT status -address=http://127.0.0.1:8200 >/dev/null 2>&1 || [ $? -eq 2 ]; do
   sleep 1
 done
@@ -13,14 +19,13 @@ TOKEN_SECRET_FILE="./secrets/vault_token.txt"
 # Init
 echo " [DEBUG] Unseal"
 echo " [DEBUG] Init clé"
-podman compose exec vault vault operator init -address=http://127.0.0.1:8200 > vault_output.txt
+podman exec "$VAULT_CONTAINER" vault operator init -address=http://127.0.0.1:8200 > "$OUTPUT" || true
 
 > "$KEYS_FILE"
 
 # Extraire les mdp :
-
-grep -oP 'Unseal Key [0-9]+: \K.*' "$OUTPUT" | sort -u >> "$KEYS_FILE"
-grep -oP 'Initial Root Token: \K(hvs\.[a-zA-Z0-9]+)' "$OUTPUT" | sort -u >> "$KEYS_FILE"
+grep -oP 'Unseal Key [0-9]+: \K[a-zA-Z0-9+/=]+' "$OUTPUT" | sort -u >> "$KEYS_FILE"
+grep -oP 'Initial Root Token: \K(hvs\.[a-zA-Z0-9_-]+)' "$OUTPUT" | sort -u >> "$KEYS_FILE"
 
 echo "[DEBUG] Mise a jour token"
 tail -n 1 "$KEYS_FILE" | tr -d '\n\r ' > "$TOKEN_SECRET_FILE"
@@ -31,8 +36,7 @@ while IFS= read -u 3 -r key; do
     clean_key=$(echo "$key" | tr -d '\n\r ')
 
     if [ "$n" -le 3 ] && [ -n "$clean_key" ]; then
-        # echo " [DEBUG] Envoi de la cle $n..."
-        podman compose exec -T vault vault operator unseal -address=http://127.0.0.1:8200 "$clean_key" > /dev/null
+        podman exec "$VAULT_CONTAINER" vault operator unseal -address=http://127.0.0.1:8200 "$clean_key" > /dev/null
     fi
     n=$((n + 1))
 done 3< "$KEYS_FILE"

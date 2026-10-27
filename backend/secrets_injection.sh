@@ -23,7 +23,7 @@ if [ "$TEMP_TOKEN" = "null" ] || [ -z "$TEMP_TOKEN" ]; then
     exit 1
 fi
 
-rm -f /shared/role_id /shared/secret_id
+#rm -f /shared/role_id /shared/secret_id
 VAULT_RESPONSE=$(curl -s -H "X-Vault-Token: ${TEMP_TOKEN}" http://vault:8200/v1/database/creds/fastapi-role)
 
 #extraction
