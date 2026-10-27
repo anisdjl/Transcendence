@@ -144,15 +144,21 @@ def update_student_embedding(student: StudentProfile):
     When one of them is missing, the other one is used alone.
     """
 
-    pref = (
-        None if student.pref_embedding is None else _normalize(student.pref_embedding)
-    )
-    inter = (
-        None if student.inter_embedding is None else _normalize(student.inter_embedding)
-    )
+    if student.pref_embedding is None:
+        pref = None
+    else:
+        pref = _normalize(student.pref_embedding)
+
+    if student.inter_embedding is None:
+        inter = None
+    else:
+        inter = _normalize(student.inter_embedding)
 
     if pref is None or inter is None:
-        student.embedding = inter if pref is None else pref
+        if pref is None:
+            student.embedding = inter
+        else:
+            student.embedding = pref
         return
 
     a = PREF_WEIGHT_LIMIT + PREF_WEIGHT_LIMIT / (1 + student.nb_interactions)
