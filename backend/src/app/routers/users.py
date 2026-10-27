@@ -19,7 +19,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.models import User
+from app.models import User, Skill, StudentSkill
 from app.reco import hooks
 from app.schemas.users import UserOut, UserUpdate
 from app.settings import settings
@@ -114,6 +114,18 @@ def update_profile(
                 detail="Staff accounts do not have\
  a student profile to update",
             )
+        skill_ids = profile_stud_data.pop("skill_ids", None)
+        if skill_ids is not None:
+            skills = db.scalars(select(Skill).where(Skill.id.in_(skill_ids))).all()
+            if len(skills) != len(set(skill_ids)):
+                raise HTTPException(
+                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                    detail="Unkown skill id",
+                )
+            current = {ss.skill_id: ss for ss in current_user.student_profile.skills}
+            current_user.student_profile.skills = [
+                current.get(skill.id) or StudentSkill(skill=skill) for skill in skills
+            ]
         for key, value in profile_stud_data.items():
             setattr(current_user.student_profile, key, value)
 
