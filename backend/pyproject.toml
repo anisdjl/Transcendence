@@ -32,6 +32,8 @@ dependencies = [
     "pillow>=13.0.0",
     "slowapi>=0.1.10",
     "numpy>=2.5.4",
+    "pydantic-extra-types>=2.11.1",
+    "phonenumbers>=9.0.42",
 ]
 
 [build-system]

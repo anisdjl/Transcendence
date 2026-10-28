@@ -6,9 +6,31 @@ Pydantic schemas for StudentProfile.
 - Out: a student profile can be sent to the frontend
 """
 
-from pydantic import BaseModel, ConfigDict
 
-# A deplacer dans schemas/student.py
+from decimal import Decimal
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+from pydantic_extra_types.phone_numbers import PhoneNumber
+
+
+class StudentContractType(BaseModel):
+    pass
+
+class StudentLocationPreferences(BaseModel):
+    pass
+
+class WorkExperience(BaseModel):
+    pass
+
+class Education(BaseModel):
+    pass
+
+class StudentSkill(BaseModel):
+    pass
+
+
+# A placer dans schemas/student.py
 
 class StudentProfileUpdate(BaseModel):
     """
@@ -18,7 +40,28 @@ class StudentProfileUpdate(BaseModel):
 
     Only student can update a student profile.
     """
+    model_config = ConfigDict(str_strip_whitespace=True)
 
+    first_name: Annotated[str | None, Field(min_length=1, max_length=120)]
+    last_name: Annotated[str | None, Field(min_length=1, max_length=120)]
+    phone: PhoneNumber | None = None
+    bio: Annotated[str | None, Field(max_length=500)]
+
+    # 42, a student shouldn't be able to modify ?
+    level: Annotated[Decimal | None, Field(max_digits=2, decimal_places=2)]
+    cursus: bool | None = None
+
+    # A completer
+    cv_file: Annotated[str | None, Field()]
+
+    desired_roles: list[str] | None = list
+    min_salary: Annotated[int | None, Field(ge=0)]
+    accepted_remote_levels: Literal[0, 1, 2] | None = None
+    contract_types: list[StudentContractType] | None = None
+    location_preferences: list[StudentLocationPreferences] | None = None
+    work_experiences: list[WorkExperience] | None = None
+    education: list[Education] | None = None
+    skills: list[StudentSkill] | None = None
 
 class StudentProfileOut(BaseModel):
     """
