@@ -7,10 +7,22 @@ from typing import Annotated
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
-from app.schemas.offers import check_date_le_now
+# from app.schemas.offers import check_date_le_now
 from app.schemas.student import StudentProfileOut
 
 # A deplacer dans schemas/interaction.py
+
+
+def check_date_le_now(date: datetime | None) -> datetime | None:
+    if date is None:
+        return date
+    if date > datetime.now(date.tzinfo):
+        raise ValueError(
+            "The date time must be less\
+ or equal to current date time."
+        )
+    return date
+
 
 class StudentOfferInteractionUpdate(BaseModel):
     """
@@ -20,11 +32,14 @@ class StudentOfferInteractionUpdate(BaseModel):
 
     Update the interaction if it exists, create if not.
     """
+
     job_offer_id: int
     clicked_at: Annotated[datetime | None, Field(AfterValidator(check_date_le_now))]
     viewed_10s_at: Annotated[datetime | None, Field(AfterValidator(check_date_le_now))]
     saved_at: Annotated[datetime | None, Field(AfterValidator(check_date_le_now))]
-    site_visited_at: Annotated[datetime | None, Field(AfterValidator(check_date_le_now))]
+    site_visited_at: Annotated[
+        datetime | None, Field(AfterValidator(check_date_le_now))
+    ]
     applied_at: Annotated[datetime | None, Field(AfterValidator(check_date_le_now))]
     maksed_at: Annotated[datetime | None, Field(AfterValidator(check_date_le_now))]
 
@@ -33,6 +48,7 @@ class StudentOfferInteractionOut(BaseModel):
     """
     Reserved to the staff.
     """
+
     model_config = ConfigDict(from_attributes=True)
 
     student_id: int

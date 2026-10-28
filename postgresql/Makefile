@@ -16,9 +16,6 @@ help:
 # ALEMBIC = $(COMPOSE) exec backend alembic
 ALEMBIC = $(COMPOSE) run --rm backend alembic
 
-current:
-	cd .. && $(ALEMBIC) current
-
 upgrade:
 	cd .. && $(ALEMBIC) upgrade head
 
@@ -32,10 +29,17 @@ revision:
 downgrade:
 	cd .. && $(ALEMBIC) downgrade -1
 
+heads:
+	cd .. && $(COMPOSE) run --rm backend alembic heads
+
+current:
+	cd .. && $(COMPOSE) run --rm backend alembic current
+
 history:
-	cd .. && $(ALEMBIC) history
+	cd .. && $(COMPOSE) run --rm backend alembic history --verbose
 
-
+merge:
+	cd .. && $(COMPOSE) run --rm backend alembic merge heads -m "merge heads"
 
 #SQL save command
 dump:
