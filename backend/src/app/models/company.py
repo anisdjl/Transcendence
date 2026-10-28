@@ -17,12 +17,14 @@ class Company(Base):
     name: Mapped[str] = mapped_column(index=True)
     siren: Mapped[str | None] = mapped_column(String(9), unique=True)
     url_website: Mapped[str | None] = mapped_column()
+    url_logo: Mapped[str | None] = mapped_column()
 
     job_offers: Mapped[list["JobOffer"]] = relationship(back_populates="company")
 
     __table_args__ = (
         CheckConstraint("siren ~ '^[0-9]{9}$'", name="ck_company_siren_format"),
     )
+
 
 class JobRole(Base):
     __tablename__ = "job_role"

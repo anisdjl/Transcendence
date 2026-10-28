@@ -9,72 +9,38 @@ Routes dont j'ai besoin:
     renvoie la liste des offres recommendees pour cet user
 """
 
+from typing import Annotated
+
 import jwt
-from fastapi import APIRouter, Depends, HTTPException, Request, status, Response, Cookie
+from fastapi import APIRouter, Cookie, Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordBearer
 from jwt.exceptions import PyJWTError
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-# Adding ML hooks and recommend packs
+from app.database import get_db
+from app.models import Skill, StudentSkill, User
 from app.reco import hooks
-
-from ..database import get_db
-from ..models import User
+from app.schemas.users import UserOut, UserUpdate
 from app.settings import settings
 
 router = APIRouter(prefix="/api", tags=["profile"])
-
-
-class StudentProfileUpdate(BaseModel):
-    phone: str | None = None
-    bio: str | None = None
-    campus: str | None = Field(default=None, min_length=1)
-
-
-class UserPofileUpdate(BaseModel):
-    email: EmailStr | None = None
-    student_update: StudentProfileUpdate | None = None
-
-
-class StudentProfileOut(BaseModel):
-    first_name: str
-    last_name: str
-    campus: str
-    level: float
-    cursus: bool
-    phone: str | None = None
-    bio: str | None = None
-
-    model_config = ConfigDict(from_attributes=True)
-
-
-class UserProfileOut(BaseModel):
-    id: int
-    login: str
-    email: EmailStr
-    role: str
-    status: str
-    student_profile: StudentProfileOut | None = None
-
-    model_config = ConfigDict(from_attributes=True)
-
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login")
 
 
 def get_current_user(
-    access_token: str | None = Cookie(default=None), db: Session = Depends(get_db)
+    db: Annotated[Session, Depends(get_db)],
+    access_token: Annotated[str | None, Cookie()] = None,
 ) -> User:
-    credentials_execption = HTTPException(
+    credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Could not validate credentials",
         headers={"WWW-Authenticate": "Bearer"},
     )
 
     if not access_token:
-        raise credentials_execption
+        raise credentials_exception
 
     try:
         payload = jwt.decode(
@@ -84,28 +50,28 @@ def get_current_user(
         scope: str | None = payload.get("scope")
 
         if user_id is None or scope == "2fa_pending":
-            raise credentials_execption
+            raise credentials_exception
     except PyJWTError:
-        raise credentials_execption
+        raise credentials_exception
 
     user = db.get(User, int(user_id))
     if user is None:
-        raise credentials_execption
+        raise credentials_exception
 
     return user
 
 
-@router.get("/profile", response_model=UserProfileOut)
-def get_profile(current_user: User = Depends(get_current_user)):
+@router.get("/profile", response_model=UserOut)
+def get_profile(current_user: Annotated[User, Depends(get_current_user)]):
     return current_user
 
 
-@router.patch("/profile/edit", response_model=UserProfileOut)
+@router.patch("/profile/edit", response_model=UserOut)
 def update_profile(
     request: Request,
-    user: UserPofileUpdate,
-    current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db),
+    user: UserUpdate,
+    db: Annotated[Session, Depends(get_db)],
+    current_user: Annotated[User, Depends(get_current_user)],
 ):
     update_data = user.model_dump(exclude_unset=True)
 
@@ -148,6 +114,18 @@ def update_profile(
                 detail="Staff accounts do not have\
  a student profile to update",
             )
+        skill_ids = profile_stud_data.pop("skill_ids", None)
+        if skill_ids is not None:
+            skills = db.scalars(select(Skill).where(Skill.id.in_(skill_ids))).all()
+            if len(skills) != len(set(skill_ids)):
+                raise HTTPException(
+                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                    detail="Unknown skill id",
+                )
+            current = {ss.skill_id: ss for ss in current_user.student_profile.skills}
+            current_user.student_profile.skills = [
+                current.get(skill.id) or StudentSkill(skill=skill) for skill in skills
+            ]
         for key, value in profile_stud_data.items():
             setattr(current_user.student_profile, key, value)
 

@@ -31,7 +31,7 @@ class JobSkill(BaseModel):
     job_offer_id: int
     skill_id: int
     is_necessary: bool = False
-    job_offer: "JobOfferResponse"
+    job_offer: "JobOfferOut"
 
 
 def check_date_le_now(date: datetime | None) -> datetime | None:
@@ -48,8 +48,7 @@ def check_date_le_now(date: datetime | None) -> datetime | None:
     return date
 
 
-
-class JobOfferCreate(BaseModel):
+class JobOfferIn(BaseModel):
     """
     Fields a client may send to create an offer.
 
@@ -78,7 +77,7 @@ class JobOfferCreate(BaseModel):
 
     # Custom Constraints
     @model_validator(mode="after")
-    def check_fields(self) -> "JobOfferCreate":
+    def check_fields(self) -> "JobOfferIn":
         if (
             self.salary_min is not None
             and self.salary_max is not None
@@ -91,7 +90,7 @@ class JobOfferCreate(BaseModel):
         return self
 
 
-class JobOfferResponse(BaseModel):
+class JobOfferOut(BaseModel):
     """
     An offer as returned by the API, read from a JobOffer row.
 
