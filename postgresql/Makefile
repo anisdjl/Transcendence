@@ -1,6 +1,5 @@
 COMPOSE = podman compose
 
-
 help:
 	@echo "Database commands:"
 	@echo "  make current    Show current Alembic revision"
@@ -16,9 +15,6 @@ help:
 # ALEMBIC = $(COMPOSE) exec backend alembic
 ALEMBIC = $(COMPOSE) run --rm backend alembic
 
-current:
-	cd .. && $(ALEMBIC) current
-
 upgrade:
 	cd .. && $(ALEMBIC) upgrade head
 
@@ -26,16 +22,23 @@ revision:
 	cd .. && $(COMPOSE) run --rm backend alembic revision --autogenerate -m "$(name)"
 
 # revision:
-# 	@read -p "Migration name: " name; \
-# 	cd .. && $(ALEMBIC) revision --autogenerate -m "$$name"
+#     @read -p "Migration name: " name; \
+#     cd .. && $(ALEMBIC) revision --autogenerate -m "$$name"
 
 downgrade:
 	cd .. && $(ALEMBIC) downgrade -1
 
+heads:
+	cd .. && $(COMPOSE) run --rm backend alembic heads
+
+current:
+	cd .. && $(COMPOSE) run --rm backend alembic current
+
 history:
-	cd .. && $(ALEMBIC) history
+	cd .. && $(COMPOSE) run --rm backend alembic history --verbose
 
-
+merge:
+	cd .. && $(COMPOSE) run --rm backend alembic merge heads -m "merge heads"
 
 #SQL save command
 dump:
