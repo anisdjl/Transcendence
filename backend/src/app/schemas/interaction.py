@@ -1,0 +1,48 @@
+"""
+Pydantic schemas for student-offer interactions' validation.
+"""
+
+from datetime import datetime
+from typing import Annotated
+
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field
+
+from app.schemas.offers import check_date_le_now
+from app.schemas.student import StudentProfileOut
+
+# A deplacer dans schemas/interaction.py
+
+class StudentOfferInteractionUpdate(BaseModel):
+    """
+    Pydantic model receives when an interaction is made.
+
+    No _in: ther is only one patch.
+
+    Update the interaction if it exists, create if not.
+    """
+    job_offer_id: int
+    clicked_at: Annotated[datetime | None, Field(AfterValidator(check_date_le_now))]
+    viewed_10s_at: Annotated[datetime | None, Field(AfterValidator(check_date_le_now))]
+    saved_at: Annotated[datetime | None, Field(AfterValidator(check_date_le_now))]
+    site_visited_at: Annotated[datetime | None, Field(AfterValidator(check_date_le_now))]
+    applied_at: Annotated[datetime | None, Field(AfterValidator(check_date_le_now))]
+    maksed_at: Annotated[datetime | None, Field(AfterValidator(check_date_le_now))]
+
+
+class StudentOfferInteractionOut(BaseModel):
+    """
+    Reserved to the staff.
+    """
+    model_config = ConfigDict(from_attributes=True)
+
+    student_id: int
+    job_offer_id: int
+    score: float
+    clicked_at: datetime | None
+    viewed_10s_at: datetime | None = None
+    saved_at: datetime | None = None
+    site_visited_at: datetime | None = None
+    applied_at: datetime | None = None
+    masked_at: datetime | None = None
+    updated_at: datetime | None = None
+    student_profile: StudentProfileOut
