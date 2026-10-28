@@ -2,13 +2,24 @@
 pydantic contracts for HTTP requests check.
 """
 
-from datetime import date, datetime
+from datetime import datetime
 from typing import Annotated, Literal
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validator, HttpUrl
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    HttpUrl,
+    model_validator,
+)
 
-
-
+from app.schemas.interaction import (
+    StudentOfferInteractionOut,
+    StudentOfferInteractionUpdate,
+)
+from app.schemas.skill import JobSkill
+from app.schemas.student import StudentProfileOut, StudentProfileUpdate
 
 # Date Validators
 
@@ -47,79 +58,11 @@ class CompanySummary(BaseModel):
     url_website: str | None = None
 
 
-class Skill(BaseModel):
-    id: int
-    name: str = Field(min_length=1, max_length=120)
-    slug: str
-
-
-class JobSkill(BaseModel):
-    job_offer_id: int
-    skill_id: int
-    is_necessary: bool = False
-    job_offer: "JobOfferOut"
-
-
 class LocationOut(BaseModel):
     """
     A completer
     """
     pass
-
-
-# A deplacer dans schemas/student.py
-
-class StudentProfileUpdate(BaseModel):
-    """
-    Pydantic Model for to update a student profile.
-
-    No _in: a student profile should be created with empty or default values when a student user registers.
-
-    Only student can update a student profile.
-    """
-
-
-class StudentProfileOut(BaseModel):
-    """
-    Pydantic Model for to pass to the frontend.
-    """
-
-
-# A deplacer dans schemas/interaction.py
-
-class StudentOfferInteractionUpdate(BaseModel):
-    """
-    Pydantic model receives when an interaction is made.
-
-    No _in: ther is only one patch.
-
-    Update the interaction if it exists, create if not.
-    """
-    job_offer_id: int
-    clicked_at: Annotated[datetime | None, Field(AfterValidator(check_date_le_now))]
-    viewed_10s_at: Annotated[datetime | None, Field(AfterValidator(check_date_le_now))]
-    saved_at: Annotated[datetime | None, Field(AfterValidator(check_date_le_now))]
-    site_visited_at: Annotated[datetime | None, Field(AfterValidator(check_date_le_now))]
-    applied_at: Annotated[datetime | None, Field(AfterValidator(check_date_le_now))]
-    maksed_at: Annotated[datetime | None, Field(AfterValidator(check_date_le_now))]
-
-class StudentOfferInteractionOut(BaseModel):
-    """
-    Reserved to the staff.
-    """
-    model_config = ConfigDict(from_attributes=True)
-
-    student_id: int
-    job_offer_id: int
-    score: float
-    clicked_at: datetime | None = None
-    viewed_10s_at: datetime | None = None
-    saved_at: datetime | None = None
-    site_visited_at: datetime | None = None
-    applied_at: datetime | None = None
-    masked_at: datetime | None = None
-    updated_at: datetime | None = None
-    student_profile: StudentProfileOut
 
 
 # Pydantic Model for JobOfferIn
