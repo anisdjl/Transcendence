@@ -6,7 +6,7 @@ Pydantic schemas for StudentProfile.
 - Out: a student profile can be sent to the frontend
 """
 
-
+from datetime import datetime
 from decimal import Decimal
 from typing import Annotated, Literal
 
@@ -68,6 +68,28 @@ class StudentProfileOut(BaseModel):
     Pydantic Model for to pass to the frontend.
     """
     model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    user_id: int
+    first_name: str
+    last_name: str
+    phone: PhoneNumber
+    bio: str
+    level: Decimal
+    cursus: bool
+    campus: str
+    cv_file: str
+    desired_roles: list[str]
+    min_salary: int
+    contract_types: list[StudentContractType]
+    location_preferences: list[StudentLocationPreferences]
+    work_experiences: list[WorkExperience]
+    education: list[Education]
+    skills: list[StudentSkill]
+    created_at: datetime
+    updated_at: datetime
+    # interactions ? Laisser la logique au backend ?
+    nb_interactions: int
 
 
 
