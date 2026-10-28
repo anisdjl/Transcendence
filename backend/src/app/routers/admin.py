@@ -74,11 +74,9 @@ def update_admin(
         select(JobOffer)
         .where(JobOffer.is_confirmed == False)
         .order_by(JobOffer.created_at.desc())
-        .limit(10) # je ne suis pas sur de la limite
+        .limit(10)  # je ne suis pas sur de la limite
     ).all()
-    total_offers_count = db.scalar(
-        select(func.count(JobOffer.id))
-	)
+    total_offers_count = db.scalar(select(func.count(JobOffer.id)))
     return {
         "stats": {
             "total_users": total_users,

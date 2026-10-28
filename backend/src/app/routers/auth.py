@@ -461,9 +461,9 @@ async def login_with_42(
 
         if user.is_a2f_enabled:
             tmp_token = create_access_token(
-            data={"sub": str(user.id), "scope": "2fa_pending"},
-            expires_delta=timedelta(minutes=5),
-        )
+                data={"sub": str(user.id), "scope": "2fa_pending"},
+                expires_delta=timedelta(minutes=5),
+            )
 
         response.set_cookie(
             key="temp_auth_token",

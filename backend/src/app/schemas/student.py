@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict
 
 # A deplacer dans schemas/student.py
 
+
 class StudentProfileUpdate(BaseModel):
     """
     Pydantic Model for to update a student profile.
@@ -24,7 +25,5 @@ class StudentProfileOut(BaseModel):
     """
     Pydantic Model for to pass to the frontend.
     """
+
     model_config = ConfigDict(from_attributes=True)
-
-
-

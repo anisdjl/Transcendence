@@ -18,4 +18,3 @@ class JobSkill(BaseModel):
     skill_id: int
     is_necessary: bool = False
     job_offer: "JobOfferOut"
-
