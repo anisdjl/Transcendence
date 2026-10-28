@@ -18,11 +18,13 @@ from jwt.exceptions import PyJWTError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.schemas.student import StudentProfileOut, StudentProfileUpdate
 from app.database import get_db
 from app.models import Skill, StudentSkill, User
 from app.reco import hooks
 from app.schemas.users import UserOut, UserUpdate
 from app.settings import settings
+
 
 router = APIRouter(prefix="/api", tags=["profile"])
 
@@ -66,68 +68,53 @@ def get_profile(current_user: Annotated[User, Depends(get_current_user)]):
     return current_user
 
 
-@router.patch("/profile/edit", response_model=UserOut)
+def apply_student_profile_update(
+        db: Session,
+        profile: StudentProfile,
+        update: StudentProfileUpdate) -> None:
+    pass
+
+@router.patch("/profile/edit",
+              response_model=UserOut)
 def update_profile(
     request: Request,
     user: UserUpdate,
     db: Annotated[Session, Depends(get_db)],
     current_user: Annotated[User, Depends(get_current_user)],
 ):
-    update_data = user.model_dump(exclude_unset=True)
+    # Update the user part first
 
-    profile_stud_data = update_data.pop("student_update", None)
-    # pop va chercher student_update dans la liste et le pop en le return,
-    # et return none si il ne trouve rien
+    user_update = user.model_dump(exclude_unset=True, exclude={"student_update"})
 
-    if "email" in update_data and update_data["email"] is None:
+    if "email" in user_update and user_update["email"] is None:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Email cannot be set to NULL",
         )
-
-    if (
-        profile_stud_data is not None
-        and "campus" in profile_stud_data
-        and profile_stud_data["campus"] is None
-    ):
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Campus cannot be set to NULL",
-        )
-
-    if "email" in update_data and update_data["email"] != current_user.email:
+    if "email" in user_update and user_update["email"] != current_user.email:
         existing_email = db.execute(
-            select(User).where(User.email == update_data["email"])
+            select(User).where(User.email == user_update["email"])
         ).scalar_one_or_none()
         if existing_email:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT, detail="Email already used"
             )
-
-    for key, value in update_data.items():
+    for key, value in user_update.items():
         setattr(current_user, key, value)
 
-    if profile_stud_data is not None:
+    # Update the student part if needed
+    # user.student_update is the Pydantic object
+
+    if user.student_update is not None:
         if current_user.student_profile is None:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Staff accounts do not have\
  a student profile to update",
             )
-        skill_ids = profile_stud_data.pop("skill_ids", None)
-        if skill_ids is not None:
-            skills = db.scalars(select(Skill).where(Skill.id.in_(skill_ids))).all()
-            if len(skills) != len(set(skill_ids)):
-                raise HTTPException(
-                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                    detail="Unknown skill id",
-                )
-            current = {ss.skill_id: ss for ss in current_user.student_profile.skills}
-            current_user.student_profile.skills = [
-                current.get(skill.id) or StudentSkill(skill=skill) for skill in skills
-            ]
-        for key, value in profile_stud_data.items():
-            setattr(current_user.student_profile, key, value)
+        apply_student_profile_update(
+            db, current_user.student_profile, user.student_update
+        )
 
     if current_user.role == "student":
         hooks.on_user_update(current_user, request)

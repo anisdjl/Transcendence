@@ -48,13 +48,13 @@ class StudentProfileUpdate(BaseModel):
     bio: Annotated[str | None, Field(max_length=500)]
 
     # 42, a student shouldn't be able to modify ?
-    level: Annotated[Decimal | None, Field(max_digits=2, decimal_places=2)]
+    level: Annotated[Decimal | None, Field(max_digits=4, decimal_places=2)]
     cursus: bool | None = None
 
     # A completer
     cv_file: Annotated[str | None, Field()]
 
-    desired_roles: list[str] | None = list
+    desired_roles: list[str] | None = None
     min_salary: Annotated[int | None, Field(ge=0)]
     accepted_remote_levels: Literal[0, 1, 2] | None = None
     contract_types: list[StudentContractType] | None = None

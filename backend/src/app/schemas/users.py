@@ -7,6 +7,7 @@ from decimal import Decimal
 from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from app.schemas.student import StudentProfileUpdate
 
 # Skill
 
@@ -76,7 +77,7 @@ class StudentOut(BaseModel):
 
 class UserUpdate(BaseModel):
     email: EmailStr | None = None
-    student_update: StudentUpdate | None = None
+    student_update: StudentProfileUpdate | None = None
     # login ? 
     # password ? The user should be able to change its password
 
