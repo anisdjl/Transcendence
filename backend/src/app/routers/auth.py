@@ -114,7 +114,8 @@ def create_access_token(data: dict, expires_delta: timedelta | None = None):
     return encoded_jwt
 
 
-@router.post("/register/student", status_code=status.HTTP_201_CREATED)
+@router.post("/register/student",
+             status_code=status.HTTP_201_CREATED)
 @limiter.limit("10/minute")
 def register_student(
     user: Register_stud,
@@ -122,8 +123,13 @@ def register_student(
     response: Response,
     db: Annotated[Session, Depends(get_db)],
 ):
-    """Register the new user, check if the email, \
-login is not already used / check the psw if it contains maj min num"""
+    """
+        Register the new user as a student.
+
+        - Check if the email, login is not already used;
+        - Check the password format validity;
+        - Initialize the student profile;
+    """
 
     if validate_password(user.password) is False:
         raise HTTPException(
@@ -155,6 +161,11 @@ login is not already used / check the psw if it contains maj min num"""
             cursus=True,
             level=user.level,
             campus=user.campus,
+            phone=user.phone,
+            bio=user.bio,
+            created_at=datetime.now(),
+            updated_at=datetime.now(),
+            # Should we add any other init values ?
         ),
     )
 
@@ -216,6 +227,8 @@ def register_staff(
         email=user.email,
         password_hash=hashed_password,
         role="staff",
+        created_at=datetime.now(),
+        updated_at=datetime.now(),
     )
     db.add(new_user)
     db.commit()
