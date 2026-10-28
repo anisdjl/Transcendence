@@ -73,19 +73,19 @@ class StudentProfileOut(BaseModel):
     user_id: int
     first_name: str
     last_name: str
-    phone: PhoneNumber
-    bio: str
+    phone: PhoneNumber | None = None
+    bio: str | None = None
     level: Decimal
     cursus: bool
     campus: str
-    cv_file: str
-    desired_roles: list[str]
-    min_salary: int
-    contract_types: list[StudentContractType]
-    location_preferences: list[StudentLocationPreferences]
-    work_experiences: list[WorkExperience]
-    education: list[Education]
-    skills: list[StudentSkill]
+    cv_file: str | None = None
+    desired_roles: list[str] | None = None
+    min_salary: int | None = None
+    contract_types: list[StudentContractType] | None = None
+    location_preferences: list[StudentLocationPreferences] | None = None
+    work_experiences: list[WorkExperience] | None = None
+    education: list[Education] | None = None
+    skills: list[StudentSkill] | None = None
     created_at: datetime
     updated_at: datetime
     # interactions ? Laisser la logique au backend ?
