@@ -16,12 +16,12 @@ from pydantic import (
 
 from app.schemas.interaction import (
     StudentOfferInteractionOut,
-    StudentOfferInteractionUpdate,
 )
-from app.schemas.skill import JobSkill
-from app.schemas.student import StudentProfileOut, StudentProfileUpdate
+
+# from app.schemas.skill import JobSkill
 
 # Date Validators
+
 
 def check_date_g_now(date: datetime | None) -> datetime | None:
     if date is None:
@@ -33,6 +33,7 @@ def check_date_g_now(date: datetime | None) -> datetime | None:
         )
     return date
 
+
 def check_date_le_now(date: datetime | None) -> datetime | None:
     if date is None:
         return date
@@ -43,7 +44,9 @@ def check_date_le_now(date: datetime | None) -> datetime | None:
         )
     return date
 
+
 # Helper Classes
+
 
 class ContractType(BaseModel):
     id: int
@@ -62,10 +65,11 @@ class LocationOut(BaseModel):
     """
     A completer
     """
-    pass
+
 
 
 # Pydantic Model for JobOfferIn
+
 
 class JobOfferIn(BaseModel):
     """
@@ -95,7 +99,7 @@ class JobOfferIn(BaseModel):
     company: CompanySummary
     # import_data: C'est quoi ?
     # experience: ExperienceOut  # ?
-    location: LocationOut 
+    location: LocationOut
     skill_ids: list[int] = []
 
     # Validators:
@@ -119,23 +123,28 @@ class JobOfferIn(BaseModel):
             )
         return self
 
+
 # Pydantic Model for JobOfferUpdate
+
 
 class JobOfferUpdate(BaseModel):
     """
     Model used when a staff member review an offer and modifies it.
     """
-    model_config = ConfigDict(extra='forbid')
+
+    model_config = ConfigDict(extra="forbid")
 
     is_confirmed: bool
 
 
 # Pydantic Models for JobOfferOut:
 
+
 class JobOfferOut(BaseModel):
     """
     Common base JobOfferOut class for students and staff members.
     """
+
     model_config = ConfigDict(from_attributes=True)
 
     id: int
@@ -161,8 +170,8 @@ class JobOfferOut(BaseModel):
     company: CompanySummary
     # import_data: C'est quoi ?
     # experience: ExperienceOut  # ?
-    location: LocationOut 
-    skills: list[JobSkill]
+    location: LocationOut
+    # skills: list[JobSkill]
 
 
 class JobOfferOutStaff(JobOfferOut):
@@ -172,12 +181,12 @@ class JobOfferOutStaff(JobOfferOut):
     - has access to all interactions related to offers
     - has access to is_confirmed boolean
     """
+
     model_config = ConfigDict(from_attributes=True)
 
     submitted_by_user_id: int
     is_confirmed: bool
     interactions: list[StudentOfferInteractionOut] | None = None
-
 
 
 class JobOfferOutStudent(JobOfferOut):

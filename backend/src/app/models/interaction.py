@@ -19,6 +19,7 @@ if TYPE_CHECKING:
     from app.models.job import JobOffer
     from app.models.student import StudentProfile
 
+
 class StudentOfferInteraction(Base):
     __tablename__: str = "student_offer_interaction"
 
@@ -54,9 +55,9 @@ class StudentOfferInteraction(Base):
         back_populates="interactions"
     )
 
-    job_offer: Mapped["JobOffer"] = relationship(
-        back_populates="interactions"
-    )
+    job_offer: Mapped["JobOffer"] = relationship(back_populates="interactions")
+
+    job_offer: Mapped["JobOffer"] = relationship(back_populates="interactions")
 
     __table_args__ = (
         CheckConstraint("score >= 0", name="ck_student_offer_interaction_score"),
