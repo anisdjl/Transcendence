@@ -2,37 +2,262 @@
 Hooks contains functions triggered by HTTP requests on users and items.
 """
 
+from datetime import UTC, datetime, timedelta
+
+import numpy as np
 from fastapi import Request
+from sqlalchemy import exists, func, or_, select, text
+from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.orm import Session, aliased
 
-from app.models import JobOffer, User
+from app.models import JobOffer, StudentOfferInteraction, StudentProfile, User
+from app.schemas.event import EventType
+
+SIMILAR_OFFERS_WINDOW = timedelta(days=30)
+SIMILARITY_WEIGHT = 1.0
+
+INTERACTION_WEIGHTS = {
+    "clicked_at": 1.0,
+    "viewed_10s_at": 2.0,
+    "saved_at": 4.0,
+    "site_visited_at": 6.0,
+    "applied_at": 8.0,
+}
+
+EVENT_STATES = {
+    "click_job": "clicked_at",
+    "view_job": "viewed_10s_at",
+    "save_job": "saved_at",
+    "click_apply": "site_visited_at",
+    "confirm_apply": "applied_at",
+    "mask_job": "masked_at",
+}
+MIN_VIEW_SECONDS = 10
+# a = lim + lim / (1 + nb_interactions)
+PREF_WEIGHT_LIMIT = 0.5
 
 
-async def create_user_embedding(user: User, request: Request):
+def create_user_string_feature(user: User) -> str:
     """
-    Creates an embedding for one user.
+    Creates a string that concatenates useful infos about a user.
+
+    The returned string will be used as input for our embedding model.
+
+    It should be syntaxically close to an offer string.
+    """
+
+    profile = user.student_profile
+    if profile is None:
+        return ""
+
+    parts = []
+    skill_names = [student_skill.skill.name for student_skill in profile.skills]
+    if skill_names:
+        parts.append("Skills: " + ", ".join(skill_names) + ". ")
+    if profile.bio:
+        parts.append("Description: " + profile.bio)
+
+    return "".join(parts)
+
+
+def create_offer_string_feature(offer: JobOffer) -> str:
+    """
+    Creates a string that concatenates useful infos about an offer.
+
+    The returned string will be used as input for our embedding model.
+    """
+
+    str_offer = "Role: " + offer.title + ". "
+
+    skill_names = [job_skill.skill.name for job_skill in offer.skills]
+    if skill_names:
+        str_offer += "Skills: " + ", ".join(skill_names) + ". "
+
+    if offer.description is not None:
+        str_offer += "Description: "
+        str_offer += offer.description
+
+    return str_offer
+
+
+def _normalize(vector) -> np.ndarray | None:
+    vector = np.asarray(vector, dtype=np.float32)
+    norm = np.linalg.norm(vector)
+    if norm == 0:
+        return None
+    return vector / norm
+
+
+def compute_interaction_score(interaction: StudentOfferInteraction) -> float:
+    """
+    Sums the weights of the states reached by the interaction.
+
+    Always >= 0. masked_at has no weight: masked offers are excluded
+    from the recommendations instead.
+    """
+
+    return sum(
+        weight
+        for state, weight in INTERACTION_WEIGHTS.items()
+        if getattr(interaction, state) is not None
+    )
+
+
+def update_interaction_embedding(session: Session, student: StudentProfile):
+    """
+    Rebuilds the embedding of a student from its interactions.
+
+    inter_e = normalize(sum(score_i * offer_e_i)), over the offers with a
+    positive score that are not masked. nb_interactions is the number of
+    offers taken into account.
+    """
+
+    rows = session.execute(
+        select(StudentOfferInteraction.score, JobOffer.embedding)
+        .join(JobOffer, JobOffer.id == StudentOfferInteraction.job_offer_id)
+        .where(StudentOfferInteraction.student_id == student.id)
+        .where(StudentOfferInteraction.masked_at.is_(None))
+        .where(StudentOfferInteraction.score > 0)
+        .where(JobOffer.embedding.is_not(None))
+    ).all()
+
+    student.nb_interactions = len(rows)
+    if not rows:
+        student.inter_embedding = None
+        return
+
+    weighted_sum = sum(
+        score * np.asarray(embedding, dtype=np.float32) for score, embedding in rows
+    )
+    student.inter_embedding = _normalize(weighted_sum)
+
+
+def update_student_embedding(student: StudentProfile):
+    """
+    Combines the two embeddings of a student into its global embedding.
 
     u_e = a * pref_e + (1 - a) * inter_e
     a: interactions learning rate (a = lim + lim / (1 + nb_inter))
-    with 0 <= limit <= 1
+    with 0 <= lim <= 0.5 so that a <= 1
     pref_e: embedding of a user based on its preferences (cold start)
     inter_e: embedding of a user built on its interactions
+    When one of them is missing, the other one is used alone.
     """
-    model = request.state.ml_model
+
+    if student.pref_embedding is None:
+        pref = None
+    else:
+        pref = _normalize(student.pref_embedding)
+
+    if student.inter_embedding is None:
+        inter = None
+    else:
+        inter = _normalize(student.inter_embedding)
+
+    if pref is None or inter is None:
+        if pref is None:
+            student.embedding = inter
+        else:
+            student.embedding = pref
+        return
+
+    a = PREF_WEIGHT_LIMIT + PREF_WEIGHT_LIMIT / (1 + student.nb_interactions)
+    student.embedding = _normalize(a * pref + (1 - a) * inter)
 
 
-async def create_offer_embedding(jobOffer: JobOffer, request: Request):
-    model = request.state.ml_model
+def create_user_embedding(user: User, request: Request):
+    """
+    Creates the preferences embedding of a student, then updates its
+    global embedding.
+    """
+
+    profile = user.student_profile
+    if profile is None:
+        return
+
+    model = request.app.state.ml_model
+
+    profile.pref_embedding = model.encode(create_user_string_feature(user))
+    update_student_embedding(profile)
+
+
+def create_offer_embedding(jobOffer: JobOffer, request: Request):
+    model = request.app.state.ml_model
+
+    jobOffer.embedding = model.encode(create_offer_string_feature(jobOffer))
 
 
 # Hooks
 
 
+def on_new_event(
+    session: Session,
+    student: StudentProfile,
+    job_offer: JobOffer,
+    event_type: EventType,
+    dwell_time_seconds: int | None = None,
+) -> StudentOfferInteraction:
+    """
+    Moves the (student, offer) interaction to its new state.
+
+    - Creates the pair on its first event
+    - Sets the state reached by the event (keeps the first date), or clears
+      saved_at for unsave_job. A view_job shorter than MIN_VIEW_SECONDS
+      changes nothing.
+    - Recomputes the score, then the student's embeddings when the score
+      or the masked state changed
+    """
+
+    # Events of one student are applied one at a time, so that each
+    # embedding update sees the interactions written by the previous one.
+    session.execute(
+        select(StudentProfile.id)
+        .where(StudentProfile.id == student.id)
+        .with_for_update()
+    )
+    session.execute(
+        insert(StudentOfferInteraction)
+        .values(student_id=student.id, job_offer_id=job_offer.id)
+        .on_conflict_do_nothing(index_elements=["student_id", "job_offer_id"])
+    )
+    interaction = session.scalars(
+        select(StudentOfferInteraction)
+        .where(
+            StudentOfferInteraction.student_id == student.id,
+            StudentOfferInteraction.job_offer_id == job_offer.id,
+        )
+        .execution_options(populate_existing=True)
+    ).one()
+
+    old_score = interaction.score
+    was_masked = interaction.masked_at is not None
+
+    if event_type == "unsave_job":
+        interaction.saved_at = None
+    elif event_type != "view_job" or (dwell_time_seconds or 0) >= MIN_VIEW_SECONDS:
+        state = EVENT_STATES[event_type]
+        if getattr(interaction, state) is None:
+            setattr(interaction, state, datetime.now(UTC))
+
+    interaction.score = compute_interaction_score(interaction)
+
+    is_masked = interaction.masked_at is not None
+    if interaction.score != old_score or is_masked != was_masked:
+        session.flush()
+        update_interaction_embedding(session, student)
+        update_student_embedding(student)
+
+    return interaction
+
+
 def on_user_create(user: User, request: Request):
     print("Hook called: on_user_create")
+    create_user_embedding(user, request)
 
 
 def on_user_update(user: User, request: Request):
     print("Hook called: on_user_update")
+    create_user_embedding(user, request)
 
 
 def on_user_delete(user: User, request: Request):
@@ -41,11 +266,75 @@ def on_user_delete(user: User, request: Request):
 
 def on_jobOffer_create(jobOffer: JobOffer, request: Request):
     print("Hook called: on_jobOffer_create")
+    create_offer_embedding(jobOffer, request)
 
 
 def on_jobOffer_update(jobOffer: JobOffer, request: Request):
     print("Hook called: on_jobOffer_update")
+    create_offer_embedding(jobOffer, request)
 
 
 def on_jobOffer_delete(jobOffer: JobOffer, request: Request):
     print("Hook called: on_jobOffer_delete")
+
+
+def on_get_similar_jobOffers(
+    session: Session, jobOffer: JobOffer, student_id: int, k: int = 5
+) -> list[JobOffer]:
+    """
+    Returns the top k offers similar to jobOffer.
+
+    Search is performed in this order:
+    - Perform hnsw search, excluding the source offer, closed offers, drafts, offers
+      published more than a month ago, and offers the student masked
+      or applied for
+    - Keep k * 5 nearest candidates
+    - Re-rank them on a blend of similarity and recency, keep the k best
+    """
+
+    if jobOffer.embedding is None:
+        return []
+
+    session.execute(text("SET LOCAL hnsw.iterative_scan = strict_order;"))
+
+    distance_expr = JobOffer.embedding.cosine_distance(jobOffer.embedding)
+    similarity_expr = 1 - distance_expr
+
+    subquery_pool = (
+        select(JobOffer, similarity_expr.label("similarity"))
+        .where(JobOffer.embedding.is_not(None))
+        .where(JobOffer.id != jobOffer.id)
+        .where(JobOffer.active.is_(True))
+        .where(
+            JobOffer.published_at <= func.now(),
+            JobOffer.published_at > func.now() - SIMILAR_OFFERS_WINDOW,
+        )
+        .where(
+            ~exists().where(
+                StudentOfferInteraction.job_offer_id == JobOffer.id,
+                StudentOfferInteraction.student_id == student_id,
+                or_(
+                    StudentOfferInteraction.masked_at.is_not(None),
+                    StudentOfferInteraction.applied_at.is_not(None),
+                ),
+            )
+        )
+        .order_by(distance_expr.asc())
+        .limit(k * 5)
+        .subquery()
+    )
+
+    # Need to add a minimal similarity value: I dont want offers that are really different (if no similar are availables, dont show anything)
+    # If results feel
+    # "new but off-topic", raise SIMILARITY_WEIGHT.
+    age_seconds = func.extract("epoch", func.now() - subquery_pool.c.published_at)
+    recency = 1 - age_seconds / SIMILAR_OFFERS_WINDOW.total_seconds()
+    score = (
+        SIMILARITY_WEIGHT * subquery_pool.c.similarity
+        + (1 - SIMILARITY_WEIGHT) * recency
+    )
+
+    offers_alias = aliased(JobOffer, subquery_pool)
+    stmt = select(offers_alias).order_by(score.desc()).limit(k)
+
+    return list(session.scalars(stmt).all())

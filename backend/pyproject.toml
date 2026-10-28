@@ -27,6 +27,11 @@ dependencies = [
     "pgvector>=0.5.0",
     "sentence-transformers>=6.1.0",
     "torch>=2.14.1",
+    "pyotp>=2.10.0",
+    "qrcode>=8.2",
+    "pillow>=13.0.0",
+    "slowapi>=0.1.10",
+    "numpy>=2.5.4",
 ]
 
 [build-system]
@@ -35,9 +40,15 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+    "httpx>=0.28.1",
     "mypy>=2.4.0",
+    "pytest>=9.1.1",
     "ruff>=0.16.9",
 ]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
 
 [tool.uv.sources]
 torch = { index = "pytorch-cpu" }

@@ -1,5 +1,8 @@
+from typing import Annotated
+
+from fastapi import Depends
 from sqlalchemy import create_engine, text
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy.orm import Session, sessionmaker
 
 from app.settings import settings
 
@@ -14,6 +17,9 @@ with engine.connect() as conn:
     conn.commit()
 
 session_local = sessionmaker(bind=engine, autoflush=False, autocommit=False)
+
+# ? : Base = declarative_base()
+
 
 def get_db():
     db = session_local()

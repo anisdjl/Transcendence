@@ -14,11 +14,13 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.base import Base
+from app.models.enums import RemoteLevelEnum
 
 if TYPE_CHECKING:
     from app.models import JobOfferImport
     from app.models.company import Company
     from app.models.experience import Experience
+    from app.models.interaction import StudentOfferInteraction
     from app.models.location import Location
     from app.models.skill import JobSkill
 
@@ -31,7 +33,7 @@ class JobOffer(Base):
         BigInteger, ForeignKey("company.id"), index=True
     )
     submitted_by_user_id: Mapped[int | None] = mapped_column(
-        BigInteger, ForeignKey("user.id"), index=True
+        BigInteger, ForeignKey("user.id", ondelete="SET NULL"), index=True
     )
     location_id: Mapped[int | None] = mapped_column(
         BigInteger, ForeignKey("location.id"), index=True
@@ -40,19 +42,22 @@ class JobOffer(Base):
         BigInteger, ForeignKey("job_role.id"), index=True
     )
     contract_type_id: Mapped[int | None] = mapped_column(
-        BigInteger, ForeignKey("contract_type.id"), index=True)
+        BigInteger, ForeignKey("contract_type.id"), index=True
+    )
     experience_id: Mapped[int | None] = mapped_column(
         BigInteger, ForeignKey("experience.id"), index=True
     )
 
     title: Mapped[str] = mapped_column()
     description: Mapped[str | None] = mapped_column()
+    # Value of RemoteLevelEnum
     remote_level: Mapped[int | None] = mapped_column()
     application_url: Mapped[str | None] = mapped_column()
     start_date: Mapped[date | None] = mapped_column()
     salary_min: Mapped[int | None] = mapped_column()
     salary_max: Mapped[int | None] = mapped_column()
     active: Mapped[bool] = mapped_column(default=True, server_default=true())
+    is_confirmed: Mapped[bool] = mapped_column(default=False)
     published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
@@ -62,7 +67,7 @@ class JobOffer(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
-    
+
     # Item Embedding
     embedding: Mapped[list[float] | None] = mapped_column(Vector(384), nullable=True)
     # embedding_hash: Mapped[str | None] = mapped_column(String(64)) for opti, optional
@@ -76,8 +81,17 @@ class JobOffer(Base):
     )
     experience: Mapped["Experience | None"] = relationship(back_populates="job_offers")
     location: Mapped["Location | None"] = relationship(back_populates="job_offers")
-    skills: Mapped[list["JobSkill"]] = relationship(back_populates="job_offer")
-    
+    skills: Mapped[list["JobSkill"]] = relationship(
+        back_populates="job_offer", cascade="all, delete-orphan", passive_deletes=True
+    )
+
+    # Interactions
+    interactions: Mapped[list["StudentOfferInteraction"]] = relationship(
+        back_populates="job_offer",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+
     __table_args__ = (
         Index("ix_job_offer_active_expires_at", "active", "expires_at"),
         CheckConstraint(
@@ -86,7 +100,22 @@ class JobOffer(Base):
         CheckConstraint("salary_min >= 0", name="ck_salary_min"),
         CheckConstraint("salary_max >= 0", name="ck_salary_max"),
         CheckConstraint("salary_min <= salary_max", name="ck_salary_range"),
+        CheckConstraint(
+            "remote_level IN ("
+            + ", ".join(str(level.value) for level in RemoteLevelEnum)
+            + ")",
+            name="ck_job_offer_remote_level",
+        ),
     )
+
+
+Index(
+    "hnsw_cosine_idx",
+    JobOffer.embedding,
+    postgresql_using="hnsw",
+    postgresql_ops={"embedding": "vector_cosine_ops"},
+    postgresql_with={"m": 32, "ef_construction": 200},
+)
 
 
 class ContractType(Base):
