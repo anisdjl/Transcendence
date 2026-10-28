@@ -23,7 +23,6 @@ class User(Base):
     password_hash: Mapped[str | None] = mapped_column()
     a2f: Mapped[str | None] = mapped_column()
     is_a2f_enabled: Mapped[bool] = mapped_column(default=False)
-    status: Mapped[str] = mapped_column(default="offline")
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
