@@ -16,23 +16,13 @@ from pydantic_extra_types.phone_numbers import PhoneNumber
 from app.models import RemoteLevelEnum
 from app.schemas import LongText, ShortText
 from app.schemas.student_contract_type import ContractTypeOut, StudentContractTypeOut
+from app.schemas.student_education import EducationIn, EducationOut, EducationUpdate
 from app.schemas.student_location import LocationPreferenceIn, LocationPreferenceOut
-
-
-class StudentContractType(BaseModel):
-    pass
-
-class StudentLocationPreferences(BaseModel):
-    pass
-
-class WorkExperience(BaseModel):
-    pass
-
-class Education(BaseModel):
-    pass
-
-class StudentSkill(BaseModel):
-    pass
+from app.schemas.student_work_experience import (
+    WorkExperienceIn,
+    WorkExperienceOut,
+    WorkExperienceUpdate,
+)
 
 # A placer dans schemas/student.py
 

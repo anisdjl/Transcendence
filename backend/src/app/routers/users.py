@@ -21,7 +21,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models import Skill, StudentSkill, User
 from app.reco import hooks
-from app.schemas.student import StudentProfileOut, StudentProfileUpdate, StudentProfile
+from app.schemas.student import StudentProfile, StudentProfileOut, StudentProfileUpdate
 from app.schemas.users import UserOut, UserUpdate
 from app.settings import settings
 
