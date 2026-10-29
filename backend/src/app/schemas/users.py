@@ -57,7 +57,7 @@ class StudentOut(BaseModel):
     level: Decimal
     cursus: bool
     campus: str
-    cv_file: str | None = None
+    # cv_file: str | None = None dont use this, uses the uploadcv route
     desired_roles: list[str]
     min_salary: int | None = None
     accepted_remote_levels: list[int]

@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.13"
 resolution-markers = [
     "python_full_version >= '3.15' and sys_platform != 'darwin'",
@@ -88,6 +88,7 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "erdalchemy" },
     { name = "httpx" },
     { name = "mypy" },
     { name = "pytest" },
@@ -123,6 +124,7 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "erdalchemy", specifier = ">=0.6.0" },
     { name = "httpx", specifier = ">=0.28.1" },
     { name = "mypy", specifier = ">=2.4.0" },
     { name = "pytest", specifier = ">=9.1.1" },
@@ -401,6 +403,18 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/1b/cc/d41f21c662b244efedabac91705834c59dcf43b09e74dbc2b5ff32ea8b1c/eralchemy-1.7.0.tar.gz", hash = "sha256:926376fdab2e1ca8eec05698c457d17718ed1458fa574b67e815c43ae52b377a", size = 28591, upload-time = "2026-05-05T14:04:15.218Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/49/bd/6208c7735392ffb0179f8d9a4a07fb5ef893b4e1d9642605cbe7d0079a79/eralchemy-1.7.0-py3-none-any.whl", hash = "sha256:d53034cacb413c383ab214d242c7b111004095c2dcbdeb9d7d5e4c7c8a6c4000", size = 22095, upload-time = "2026-05-05T14:04:13.921Z" },
+]
+
+[[package]]
+name = "erdalchemy"
+version = "0.6.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "sqlalchemy" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/df/60/563e8ab08193418d9f382611dc8c4b531cecd8f061fd574fa5b4cf1f5de7/erdalchemy-0.6.0.tar.gz", hash = "sha256:019d266402b9bc423e18c1e519f9c6a47d80d13ee1bceb1832fe2409e3fd930c", size = 1050904, upload-time = "2026-08-28T18:35:49.582Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/00/1f/951f7d7c2843a497bafe8842a253f49bc45a6c66ae7d032337ce37232914/erdalchemy-0.6.0-py3-none-any.whl", hash = "sha256:c216973b5673babb9e3f3a2c57fc921330d5b62be87d1641fb7ed754f663f4ce", size = 36533, upload-time = "2026-08-28T18:35:48.354Z" },
 ]
 
 [[package]]
