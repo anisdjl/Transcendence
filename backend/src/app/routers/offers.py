@@ -19,7 +19,7 @@ from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.database import get_db
+from app.dependencies import get_current_user, get_db
 from app.models import (
     JobOffer,
     JobSkill,
@@ -29,7 +29,6 @@ from app.models import (
     User,
 )
 from app.reco import hooks
-from app.routers.users import get_current_user
 from app.schemas.offers import JobOfferIn, JobOfferOut
 
 router = APIRouter(

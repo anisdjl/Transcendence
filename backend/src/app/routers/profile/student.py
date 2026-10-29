@@ -1,64 +1,18 @@
 """
 Endpoints for student profile.
 """
-from typing import Annotated, Any
+from fastapi import APIRouter, HTTPException, Request, status
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
-from fastapi.security import OAuth2PasswordBearer
-from sqlalchemy import select
-from sqlalchemy.orm import Session
-
-from app.database import get_db
-from app.models import (
-    User,
-)
+from app.dependencies import CurrentUserDep, DbDep
 from app.reco import hooks
-from app.routers.users import _check_new_email, get_current_user
 from app.schemas.users import UserOut, UserUpdate
+from app.services.profile import _check_new_email, apply_student_profile_update
 
 router = APIRouter()
 
 
-NON_NULLABLE = {
-    "first_name",
-    "last_name",
-    "campus",
-}
-
-EMBEDDING_FIELDS = {"bio", "skill_ids"}
-
-
-def _reject_nulls(data: dict[str, Any]) -> None:
-    null_fields = sorted(f for f in NON_NULLABLE if f in data and data[f] is None)
-    if null_fields:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Cannot be set to null: {', '.join(null_fields)}",
-        )
-
-
-def _fetch_by_ids(db: Session, model: Any, ids: list[int], label: str) -> list:
-    """
-    Returns the rows of model matching ids.
-
-    422 if one of them does not exist.
-    """
-    unique_ids = list(dict.fromkeys(ids))
-    rows = db.scalars(select(model).where(model.id.in_(unique_ids))).all()
-    if len(rows) != len(unique_ids):
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail=f"Unknown {label} id",
-        )
-    return rows
-
-
-
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login")
-
-
 @router.get("", response_model=UserOut)
-def get_profile(current_user: Annotated[User, Depends(get_current_user)]):
+def get_profile(current_user: CurrentUserDep):
     return current_user
 
 
@@ -66,8 +20,8 @@ def get_profile(current_user: Annotated[User, Depends(get_current_user)]):
 def update_profile(
     request: Request,
     user: UserUpdate,
-    db: Annotated[Session, Depends(get_db)],
-    current_user: Annotated[User, Depends(get_current_user)],
+    db: DbDep,
+    current_user: CurrentUserDep,
 ):
     user_update = user.model_dump(exclude_unset=True, exclude={"student_update"})
 

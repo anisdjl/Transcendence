@@ -10,10 +10,9 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
-from app.database import get_db
+from app.dependencies import get_current_user, get_db
 from app.models import JobOffer, StudentOfferInteraction, User
 from app.reco import hooks
-from app.routers.users import get_current_user
 from app.schemas.event import EventIn, InteractionOut
 
 router = APIRouter(

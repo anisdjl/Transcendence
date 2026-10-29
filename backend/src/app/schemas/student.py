@@ -14,11 +14,11 @@ from pydantic import BaseModel, ConfigDict, Field
 from pydantic_extra_types.phone_numbers import PhoneNumber
 
 from app.models import RemoteLevelEnum
-from app.schemas import ShortText
-from app.schemas.skill import StudentSkillOut
+from app.schemas.common import ShortText
 from app.schemas.student_contract_type import StudentContractTypeOut
 from app.schemas.student_education import EducationOut
 from app.schemas.student_location import LocationPreferenceIn, LocationPreferenceOut
+from app.schemas.student_skill import StudentSkillOut
 from app.schemas.student_work_experience import (
     WorkExperienceOut,
 )
@@ -41,11 +41,13 @@ class StudentProfileUpdate(BaseModel):
     first_name: ShortText | None = None
     last_name: ShortText | None = None
 
-    # Can be cleared
+    # Can be cleared with null
     phone: PhoneNumber | None = None
     bio: Annotated[str | None, Field(max_length=500)] = None
     cv_file: str | None = None
     min_salary: Annotated[int | None, Field(ge=0)] = None
+
+    # Lists: never null, [] to empty them
     desired_roles: list[ShortText] | None = None
     accepted_remote_levels: list[RemoteLevelEnum] | None = None
     skill_ids: list[int] | None = None

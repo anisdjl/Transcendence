@@ -15,12 +15,11 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
+from app.dependencies import get_current_user, get_db
 from app.settings import settings
 
-from ..database import get_db
 from ..models import StudentProfile, User
 from ..ratelimiting import limiter
-from .users import get_current_user
 
 FORTY_TWO_URL_ME = "https://api.intra.42.fr/v2/me"
 FORTY_TWO_TOKEN_URL = "https://api.intra.42.fr/oauth/token"

@@ -9,9 +9,9 @@ from fastapi import Cookie, Depends, HTTPException, status
 from jwt.exceptions import PyJWTError
 from sqlalchemy.orm import Session
 
-from app.config import settings
 from app.database import get_db
 from app.models import StudentProfile, User
+from app.settings import settings
 
 
 def get_current_user(

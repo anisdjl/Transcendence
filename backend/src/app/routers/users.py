@@ -9,18 +9,9 @@ Routes dont j'ai besoin:
     renvoie la liste des offres recommendees pour cet user
 """
 
-from typing import Annotated
-
-from fastapi import APIRouter, Depends
-from fastapi.security import OAuth2PasswordBearer
-
-from app.dependencies import get_current_user
-from app.models import User
-from app.schemas.users import UserOut
+from fastapi import APIRouter
 
 router = APIRouter(prefix="/profile", tags=["profile"])
-
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login")
 
 # Delete endpoint ?
 # @router.delete()

@@ -5,13 +5,14 @@ Endpoints for work experiences.
 
 from fastapi import APIRouter, Response, status
 
+from app.dependencies import DbDep, StudentDep
 from app.models import WorkExperience
-from app.routers import DbDep, StudentDep, _apply_update, _get_owned
 from app.schemas.student_work_experience import (
     WorkExperienceIn,
     WorkExperienceOut,
     WorkExperienceUpdate,
 )
+from app.services.profile import _apply_update, _get_owned
 
 router = APIRouter()
 
@@ -37,15 +38,15 @@ def post_work_experience(work_experience_in: WorkExperienceIn, profile: StudentD
     return item
 
 
-@router.patch("/{id}",
+@router.patch("/{experience_id}",
               response_model=WorkExperienceOut)
 def patch_work_experience(
-    id: int,
+    experience_id: int,
     work_experience_update: WorkExperienceUpdate,
     profile: StudentDep,
     db: DbDep
 ) -> WorkExperienceOut:
-    item = _get_owned(db, WorkExperience, id, profile)
+    item = _get_owned(db, WorkExperience, experience_id, profile)
     _apply_update(item, work_experience_update)
 
     # > Update user profile embedding HERE
@@ -55,14 +56,14 @@ def patch_work_experience(
     return item
 
 
-@router.delete("/{id}",
+@router.delete("/{experience_id}",
                status_code=status.HTTP_204_NO_CONTENT)
 def delete_work_experience(
-    id: int,
+    experience_id: int,
     profile: StudentDep,
     db: DbDep
 ) -> Response:
-    item = _get_owned(db, WorkExperience, id, profile)
+    item = _get_owned(db, WorkExperience, experience_id, profile)
     db.delete(item)
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
