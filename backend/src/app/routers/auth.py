@@ -559,3 +559,15 @@ def enable_2af(
     db.commit()
 
     return {"message": "2fa enabled successfully"}
+
+
+@router.get("/logout")
+@limiter.limit("10/minute")
+def logout_user(response: Response):
+    response.delete_cookie(
+        key="access_token",
+        httponly=True,
+        samesite="lax",
+        secure=True,
+    )
+    return {"message": "Successfully logged out"}

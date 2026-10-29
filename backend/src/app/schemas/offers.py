@@ -67,7 +67,6 @@ class LocationOut(BaseModel):
     """
 
 
-
 # Pydantic Model for JobOfferIn
 
 
