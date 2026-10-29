@@ -138,6 +138,7 @@ services:
       - init_role_id
     volumes:
       - vault_agora:/shared
+      - ./secrets/smtp.env:/tmp/smtp.env:ro
       - ./secrets/vault_token.txt:/run/secrets/vault_token:ro
     networks:
       - Transcendance_network

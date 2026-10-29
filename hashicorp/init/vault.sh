@@ -27,8 +27,8 @@ if ! vault secrets list | grep -q "^database/"; then
       db_name=my-postgresql-database \
       creation_statements="CREATE ROLE \"{{name}}\" WITH LOGIN PASSWORD '{{password}}' VALID UNTIL '{{expiration}}' SUPERUSER; GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO \"{{name}}\"; GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO \"{{name}}\";" \
       revocation_statements="REASSIGN OWNED BY \"{{name}}\" TO \"${POSTGRES_USER}\"; DROP OWNED BY \"{{name}}\"; DROP ROLE \"{{name}}\";" \
-      default_ttl="1h" \
-      max_ttl="24h"
+      default_ttl="4h" \
+      max_ttl="380h"
 
   vault write -f database/rotate-root/my-postgresql-database
 else
@@ -57,6 +57,16 @@ vault write auth/approle/role/backend-role/role-id role_id="$(cat /run/secrets/i
 echo "[DEBUG] Creation du compte"
 
 # Gestion de la politique admin
+# path "*"
+vault policy write fastapi-policy - <<EOF
+path "database/creds/fastapi-role" {
+  capabilities = ["read"]
+}
+path "secret/data/transcendance/backend" {
+  capabilities = ["read"]
+}
+EOF
+
 vault policy write admin-policy - <<EOF
 path "*" {
   capabilities = ["create", "read", "update", "delete", "list", "sudo"]
@@ -70,5 +80,25 @@ vault auth enable userpass || true
 vault write auth/userpass/users/elf404 \
     password="$(cat /run/secrets/vault_admin)" \
     policies="admin-policy"
+
+vault secrets enable -path=secret kv-v2 || true
+
+if vault kv get secret/transcendance/backend > /dev/null 2>&1; then
+    echo "[DEBUG] smtp.env deja init"
+else
+    echo "[DEBUG] smtp.env initialisation"
+    if [ -f "/tmp/smtp.env" ]; then
+        source /tmp/smtp.env
+        vault kv put secret/transcendance/backend \
+            smtp_user="$SMTP_USER" \
+            smtp_password="$SMTP_PASSWORD" \
+            uid_api_42="$UID_API_42" \
+            secrets_key_42="$SECRETS_KEY_42"
+
+        echo "[DEBUG] Envoie reussis"
+    else
+        echo "[DEBUG] Le fichier smtp.env introuvable"
+    fi
+fi
 
 echo "[DEBUG] Vault pret"

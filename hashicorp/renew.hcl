@@ -13,11 +13,17 @@ auto_auth {
 }
 
 template {
-  contents = <<EOH
+  contents = <<EOF
 {{ with secret "database/creds/fastapi-role" }}
 export POSTGRES_USER="{{ .Data.username }}"
 export POSTGRES_PASSWORD="{{ .Data.password }}"
 {{ end }}
-EOH
+{{ with secret "secret/data/transcendance/backend" }}
+export SMTP_USER="{{ .Data.data.smtp_user }}"
+export SMTP_PASSWORD="{{ .Data.data.smtp_password }}"
+export UID_API_42="{{ .Data.data.uid_api_42 }}"
+export SECRETS_KEY_42="{{ .Data.data.secrets_key_42 }}"
+{{ end }}
+EOF
   destination = "/shared/db_creds.env"
 }
