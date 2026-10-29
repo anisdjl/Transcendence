@@ -52,7 +52,6 @@ clean:
 # Warning: delete the volumes
 fclean: clean
 	$(COMPOSE) down --volumes --remove-orphans
-	@rm pass.txt
 
 re: down all
 

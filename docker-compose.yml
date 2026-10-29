@@ -115,6 +115,8 @@ services:
     cap_add:
       - IPC_LOCK
     restart: unless-stopped
+    secrets:
+      - vault_cert
     volumes:
       - ./hashicorp/config:/vault/config:ro
       - vault_data:/vault/file
@@ -136,6 +138,7 @@ services:
       - postgres_password
       - vault_admin
       - init_role_id
+      - vault_cert
     volumes:
       - vault_agora:/shared
       - ./secrets/smtp.env:/tmp/smtp.env:ro
@@ -153,6 +156,7 @@ services:
       command: ["agent", "-config=/vault/config/renew.hcl"]
       secrets:
         - init_role_id
+        - vault_cert
       volumes:
         - ./hashicorp/renew.hcl:/vault/config/renew.hcl:ro
         - vault_agora:/shared
@@ -170,6 +174,10 @@ secrets:
     file: ./secrets/vault_token.txt
   vault_admin:
     file: ./secrets/vault_admin.txt
+  vault_cert:
+    file: ./secrets/vault.crt
+  vault_key:
+    file: ./secrets/vault.key
   init_role_id:
       file: ./secrets/init_role_id.txt
 

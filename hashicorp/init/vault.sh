@@ -2,7 +2,10 @@
 set -e
 
 echo " [DEBUG] Start"
-export VAULT_ADDR='http://vault:8200'
+
+export VAULT_ADDR='https://vault:8200'
+export VAULT_CACERT='/run/secrets/vault_cert'
+
 sleep 8
 echo "[DEBUG] Attente du déverrouillage manuel de Vault..."
 until curl -s $VAULT_ADDR/v1/sys/health | grep -q '"sealed":false'; do
