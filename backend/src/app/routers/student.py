@@ -65,39 +65,20 @@ def _fetch_by_ids(db: Session, model: Any, ids: list[int], label: str) -> list:
 
 
 def _replace_skills(db: Session, profile: StudentProfile, skill_ids: list[int]) -> None:
-    skills = _fetch_by_ids(db, Skill, skill_ids, "skill")
-    
-    current = {}
-    for s in skills:
-        current[s.skill_id] = s
-    
-    profile.skills = []
-    for s in skills:
-        known_skill = current.get(s.id)
-        if known_skill:
-            skill_to_add = known_skill
-        else:
-            skill_to_add = StudentSkill(skill=s)
-        profile.skills.append(skill_to_add)
+        skills = _fetch_by_ids(db, Skill, skill_ids, "skill")
+        current = {ss.skill_id: ss for ss in profile.skills}
+        profile.skills = [current.get(s.id) or StudentSkill(skill=s) for s in skills]
 
 
 def _replace_contract_types(
     db: Session, profile: StudentProfile, contract_type_ids: list[int]
 ) -> None:
     contract_types = _fetch_by_ids(db, ContractType, contract_type_ids, "contract type")
-    
-    current = {}
-    for ct in contract_types:
-        current[ct.contract_type_id] = ct
-
-    profile.contract_types = []
-    for ct in contract_types:
-        known_type = current.get(ct.id)
-        if known_type:
-            contract_to_add = known_type
-        else:
-            contract_to_add = StudentContractType(contract_type=ct)
-        profile.contract_types.append(contract_to_add)
+    current = {ct.contract_type_id: ct for ct in profile.contract_types}
+    profile.contract_types = [
+        current.get(ct.id) or StudentContractType(contract_type=ct)
+        for ct in contract_types
+    ]
 
 
 def apply_student_profile_update(

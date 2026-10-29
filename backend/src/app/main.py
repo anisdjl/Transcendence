@@ -13,9 +13,8 @@ from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
 from app.api.geo.geo import generate_locations
-
-from .ratelimiting import limiter
-from .routers import admin, auth, offers, password, users, student
+from app.ratelimiting import limiter
+from app.routers import admin, auth, offers, password, student, users, work_experiences, education
 
 _MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 

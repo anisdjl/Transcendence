@@ -28,20 +28,20 @@ def post_education(education_in: EducationIn, profile: StudentDep, db:DbDep
     # > Update user profile embedding HERE
 
     db.commit()
-    db.refresh()
+    db.refresh(item)
     return item
 
 
 @router.patch("/education/{id}",
               response_model=EducationOut)
 def patch_education(
-    education_id: int,
+    id: int,
     education_update: EducationUpdate,
     profile: StudentDep,
     db: DbDep
 ) -> EducationOut:
-    item = _get_owned(db, Education, education_id, profile)
-    _apply_update(item, EducationUpdate)
+    item = _get_owned(db, Education, id, profile)
+    _apply_update(item, education_update)
 
     # > Update user profile embedding HERE
 
@@ -53,11 +53,11 @@ def patch_education(
 @router.delete("/education/{id}",
                status_code=status.HTTP_204_NO_CONTENT)
 def delete_education(
-    education_id: int,
+    id: int,
     profile: StudentDep,
     db: DbDep
 ) -> Response:
-    item = _get_owned(db, Education, education_id, profile)
+    item = _get_owned(db, Education, id, profile)
     db.delete(item)
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)

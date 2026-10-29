@@ -33,19 +33,19 @@ def post_work_experience(work_experience_in: WorkExperienceIn, profile: StudentD
     # > Update user profile embedding HERE
 
     db.commit()
-    db.refresh()
+    db.refresh(item)
     return item
 
 
 @router.patch("/work-experiences/{id}",
               response_model=WorkExperienceOut)
 def patch_work_experience(
-    work_experience_id: int,
+    id: int,
     work_experience_update: WorkExperienceUpdate,
     profile: StudentDep,
     db: DbDep
 ) -> WorkExperienceOut:
-    item = _get_owned(db, WorkExperience, work_experience_id, profile)
+    item = _get_owned(db, WorkExperience, id, profile)
     _apply_update(item, work_experience_update)
 
     # > Update user profile embedding HERE
@@ -58,11 +58,11 @@ def patch_work_experience(
 @router.delete("/work-experiences/{id}",
                status_code=status.HTTP_204_NO_CONTENT)
 def delete_work_experience(
-    work_experience_id: int,
+    id: int,
     profile: StudentDep,
     db: DbDep
 ) -> Response:
-    item = _get_owned(db, WorkExperience, work_experience_id, profile)
+    item = _get_owned(db, WorkExperience, id, profile)
     db.delete(item)
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)

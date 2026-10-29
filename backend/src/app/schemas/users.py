@@ -10,19 +10,6 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 from app.schemas.student import StudentProfileOut, StudentProfileUpdate
 
-# Skill
-
-
-
-# Student Profile
-
-# StudentIn -> Un profil etudiant sera cree au moment du premier enregistrement/de la creation, de son user associe (s'il s agit d un eleve et non pas d un staff ou d un admin)
-
-
-# User
-
-# UserIn -> un user sera cree au moment de son premier enregistrement via register
-
 
 class UserUpdate(BaseModel):
     model_config = ConfigDict(extra='forbid')
