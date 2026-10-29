@@ -11,16 +11,12 @@ Routes dont j'ai besoin:
 
 from typing import Annotated
 
-import jwt
-from fastapi import APIRouter, Cookie, Depends, HTTPException, status
+from fastapi import APIRouter, Depends
 from fastapi.security import OAuth2PasswordBearer
-from jwt.exceptions import PyJWTError
-from sqlalchemy.orm import Session
 
-from app.database import get_db
+from app.dependencies import get_current_user
 from app.models import User
 from app.schemas.users import UserOut
-from app.settings import settings
 
 router = APIRouter(prefix="/profile", tags=["profile"])
 
