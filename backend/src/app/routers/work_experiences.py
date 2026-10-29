@@ -6,8 +6,7 @@ Endpoints for work experiences.
 from fastapi import APIRouter, Response, status
 
 from app.models import WorkExperience
-from app.routers import DbDep, StudentDep
-from app.routers.users import _apply_update, _get_owned
+from app.routers import DbDep, StudentDep, _apply_update, _get_owned
 from app.schemas.student_work_experience import (
     WorkExperienceIn,
     WorkExperienceOut,

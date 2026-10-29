@@ -8,20 +8,19 @@ Pydantic schemas for StudentProfile.
 
 from datetime import datetime
 from decimal import Decimal
-from typing import Annotated, Literal
+from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field
 from pydantic_extra_types.phone_numbers import PhoneNumber
 
 from app.models import RemoteLevelEnum
-from app.schemas import LongText, ShortText
-from app.schemas.student_contract_type import ContractTypeOut, StudentContractTypeOut
-from app.schemas.student_education import EducationIn, EducationOut, EducationUpdate
+from app.schemas import ShortText
+from app.schemas.skill import StudentSkillOut
+from app.schemas.student_contract_type import StudentContractTypeOut
+from app.schemas.student_education import EducationOut
 from app.schemas.student_location import LocationPreferenceIn, LocationPreferenceOut
 from app.schemas.student_work_experience import (
-    WorkExperienceIn,
     WorkExperienceOut,
-    WorkExperienceUpdate,
 )
 
 # A placer dans schemas/student.py

@@ -2,7 +2,7 @@
 Pydantic schemas for skill validations.
 """
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 
 from app.schemas.offers import JobOfferOut
 
@@ -18,3 +18,18 @@ class JobSkill(BaseModel):
     skill_id: int
     is_necessary: bool = False
     job_offer: "JobOfferOut"
+
+
+class SkillOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+    slug: str
+
+
+class StudentSkillOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    skill: SkillOut
+

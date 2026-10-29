@@ -1,9 +1,8 @@
 from datetime import date
-from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict
 
-from app.schemas import LongText, ShortText, _check_dates, _Period
+from app.schemas.common import LongText, ShortText, _Period
 
 
 class EducationIn(_Period):
