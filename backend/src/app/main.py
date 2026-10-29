@@ -6,7 +6,8 @@ Resources:
 
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from backend.src.app.routers.profile import education, student, work_experiences
+from fastapi import FastAPI, APIRouter
 from fastapi.middleware.cors import CORSMiddleware
 from sentence_transformers import SentenceTransformer
 from slowapi import _rate_limit_exceeded_handler
@@ -14,7 +15,7 @@ from slowapi.errors import RateLimitExceeded
 
 from app.api.geo.geo import generate_locations
 from app.ratelimiting import limiter
-from app.routers import admin, auth, offers, password, student, users, work_experiences, education
+from .routers import admin, auth, offers, password, profile
 
 _MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 
@@ -50,9 +51,13 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.include_router(auth.router, prefix="/api")
-app.include_router(users.router, prefix="/api")
-app.include_router(student.router, prefix="/api")
-app.include_router(password.router)
-app.include_router(offers.router, prefix="/api")
-app.include_router(admin.router)
+api_router = APIRouter(prefix="/api", tags=["api"])
+
+api_router.include_router(auth.router)
+api_router.include_router(password.router)
+api_router.include_router(admin.router)
+# api_router.include_router(users.router)
+api_router.include_router(profile.router)
+api_router.include_router(offers.router)
+
+app.include_router(api_router.router)

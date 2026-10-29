@@ -22,7 +22,5 @@ router = APIRouter(prefix="/profile", tags=["profile"])
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login")
 
-
-@router.get("/profile", response_model=UserOut)
-def get_profile(current_user: Annotated[User, Depends(get_current_user)]):
-    return current_user
+# Delete endpoint ?
+# @router.delete()

@@ -8,18 +8,18 @@ from app.models import Education
 from app.routers import DbDep, StudentDep, _apply_update, _get_owned
 from app.schemas.student_education import EducationIn, EducationOut, EducationUpdate
 
-router = APIRouter(prefix="/profile", tags=["profile"])
+router = APIRouter()
 
 # ----------------------------------------- #
 # Education endpoints
 # ----------------------------------------- #
 
-@router.get("/education", response_model=list[EducationOut])
+@router.get("", response_model=list[EducationOut])
 def get_education_list(profile: StudentDep) -> list[EducationOut]:
     return profile.education
 
 
-@router.post("/education", response_model=EducationOut, status_code=status.HTTP_201_CREATED)
+@router.post("", response_model=EducationOut, status_code=status.HTTP_201_CREATED)
 def post_education(education_in: EducationIn, profile: StudentDep, db:DbDep
 ) -> EducationOut:
     item = Education(**education_in.model_dump())
@@ -32,7 +32,7 @@ def post_education(education_in: EducationIn, profile: StudentDep, db:DbDep
     return item
 
 
-@router.patch("/education/{id}",
+@router.patch("/{id}",
               response_model=EducationOut)
 def patch_education(
     id: int,
@@ -50,7 +50,7 @@ def patch_education(
     return item
 
 
-@router.delete("/education/{id}",
+@router.delete("/{id}",
                status_code=status.HTTP_204_NO_CONTENT)
 def delete_education(
     id: int,

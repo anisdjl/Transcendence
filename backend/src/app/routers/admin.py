@@ -9,7 +9,7 @@ from ..database import get_db
 from ..models import JobOffer, User
 from ..settings import settings
 
-router = APIRouter(prefix="/api/admin", tags=["admin"])
+router = APIRouter(prefix="/admin", tags=["admin"])
 
 
 class AdminStatsOverviw(BaseModel):

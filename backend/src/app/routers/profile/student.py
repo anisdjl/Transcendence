@@ -4,6 +4,7 @@ Endpoints for student profile.
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -15,7 +16,7 @@ from app.reco import hooks
 from app.routers.users import _check_new_email, get_current_user
 from app.schemas.users import UserOut, UserUpdate
 
-router = APIRouter(prefix="/profile", tags=["profile"])
+router = APIRouter()
 
 
 NON_NULLABLE = {
@@ -51,6 +52,14 @@ def _fetch_by_ids(db: Session, model: Any, ids: list[int], label: str) -> list:
         )
     return rows
 
+
+
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login")
+
+
+@router.get("", response_model=UserOut)
+def get_profile(current_user: Annotated[User, Depends(get_current_user)]):
+    return current_user
 
 
 @router.patch("/edit", response_model=UserOut)

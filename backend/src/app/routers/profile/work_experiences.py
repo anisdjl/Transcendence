@@ -13,18 +13,18 @@ from app.schemas.student_work_experience import (
     WorkExperienceUpdate,
 )
 
-router = APIRouter(prefix="/profile", tags=["profile"])
+router = APIRouter()
 
 # ----------------------------------------- #
 # Work Experiences endpoints
 # ----------------------------------------- #
 
-@router.get("/work-experiences", response_model=list[WorkExperienceOut])
+@router.get("", response_model=list[WorkExperienceOut])
 def get_work_experiences_list(profile: StudentDep) -> list[WorkExperienceOut]:
     return profile.work_experiences
 
 
-@router.post("/work-experiences", response_model=WorkExperienceOut, status_code=status.HTTP_201_CREATED)
+@router.post("", response_model=WorkExperienceOut, status_code=status.HTTP_201_CREATED)
 def post_work_experience(work_experience_in: WorkExperienceIn, profile: StudentDep, db:DbDep
 ) -> WorkExperienceOut:
     item = WorkExperience(**work_experience_in.model_dump())
@@ -37,7 +37,7 @@ def post_work_experience(work_experience_in: WorkExperienceIn, profile: StudentD
     return item
 
 
-@router.patch("/work-experiences/{id}",
+@router.patch("/{id}",
               response_model=WorkExperienceOut)
 def patch_work_experience(
     id: int,
@@ -55,7 +55,7 @@ def patch_work_experience(
     return item
 
 
-@router.delete("/work-experiences/{id}",
+@router.delete("/{id}",
                status_code=status.HTTP_204_NO_CONTENT)
 def delete_work_experience(
     id: int,
