@@ -18,13 +18,12 @@ from jwt.exceptions import PyJWTError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.schemas.student import StudentProfileOut, StudentProfileUpdate
 from app.database import get_db
 from app.models import Skill, StudentSkill, User
 from app.reco import hooks
+from app.schemas.student import StudentProfileOut, StudentProfileUpdate, StudentProfile
 from app.schemas.users import UserOut, UserUpdate
 from app.settings import settings
-
 
 router = APIRouter(prefix="/api", tags=["profile"])
 
@@ -72,8 +71,28 @@ def apply_student_profile_update(
         db: Session,
         profile: StudentProfile,
         update: StudentProfileUpdate) -> None:
-    pass
+    """
+    - Refuse Null on not null columns
+    - relationships (skills, education...)
+    - setattr for simple fields
+    """
+    data = update.model_dump(exclude_unset=True,
+                             exclude={"contract_types",
+                                      "location_preferences",
+                                      "work_experiences",
+                                      "education",
+                                      "skills"})
 
+    NON_NULLABLE = {'first_name', 'last_name', 'level',
+                    'cursus', 'campus', 'desired_roles'}
+
+    for item in NON_NULLABLE:
+        if item in data and data[item] is None:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="{item} cannot be set to null"
+            )
+    
 @router.patch("/profile/edit",
               response_model=UserOut)
 def update_profile(

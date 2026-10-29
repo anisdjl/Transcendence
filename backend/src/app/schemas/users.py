@@ -14,7 +14,6 @@ from app.schemas.student import StudentProfileUpdate
 
 class SkillOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
-    # from_attributes=True permet d'accepter des objets (ex: provenant d'une db), pas seulement des dict ou du JSON
 
     id: int
     name: str
@@ -22,10 +21,6 @@ class SkillOut(BaseModel):
 
 
 class StudentSkillOut(BaseModel):
-    """
-    Read from a StudentSkill row: StudentProfile.skills[i]
-    """
-
     model_config = ConfigDict(from_attributes=True)
 
     skill: SkillOut
@@ -80,10 +75,10 @@ class StudentOut(BaseModel):
 
 
 class UserUpdate(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+
     email: EmailStr | None = None
     student_update: StudentProfileUpdate | None = None
-    # login ? 
-    # password ? The user should be able to change its password
 
 
 class UserOut(BaseModel):
