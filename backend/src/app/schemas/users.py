@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 # Skill
 
+
 class SkillOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     # from_attributes=True permet d'accepter des objets (ex: provenant d'une db), pas seulement des dict ou du JSON
@@ -23,6 +24,7 @@ class StudentSkillOut(BaseModel):
     """
     Read from a StudentSkill row: StudentProfile.skills[i]
     """
+
     model_config = ConfigDict(from_attributes=True)
 
     skill: SkillOut
@@ -31,6 +33,7 @@ class StudentSkillOut(BaseModel):
 # Student Profile
 
 # StudentIn -> Un profil etudiant sera cree au moment du premier enregistrement/de la creation, de son user associe (s'il s agit d un eleve et non pas d un staff ou d un admin)
+
 
 class StudentUpdate(BaseModel):
     first_name: str | None = None
@@ -74,11 +77,13 @@ class StudentOut(BaseModel):
 
 # UserIn -> un user sera cree au moment de son premier enregistrement via register
 
+
 class UserUpdate(BaseModel):
     email: EmailStr | None = None
     student_update: StudentUpdate | None = None
-    # login ? 
+    # login ?
     # password ? The user should be able to change its password
+
 
 class UserOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)

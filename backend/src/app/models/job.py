@@ -49,16 +49,16 @@ class JobOffer(Base):
     )
 
     title: Mapped[str] = mapped_column()
-    description: Mapped[str | None] = mapped_column()
+    description: Mapped[str] = mapped_column()
     # Value of RemoteLevelEnum
     remote_level: Mapped[int | None] = mapped_column()
-    application_url: Mapped[str | None] = mapped_column()
-    start_date: Mapped[date | None] = mapped_column()
+    application_url: Mapped[str] = mapped_column()
+    start_date: Mapped[date] = mapped_column()
     salary_min: Mapped[int | None] = mapped_column()
     salary_max: Mapped[int | None] = mapped_column()
     active: Mapped[bool] = mapped_column(default=True, server_default=true())
     is_confirmed: Mapped[bool] = mapped_column(default=False)
-    published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    published_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(
@@ -80,7 +80,7 @@ class JobOffer(Base):
         passive_deletes=True,
     )
     experience: Mapped["Experience | None"] = relationship(back_populates="job_offers")
-    location: Mapped["Location | None"] = relationship(back_populates="job_offers")
+    location: Mapped["Location"] = relationship(back_populates="job_offers")
     skills: Mapped[list["JobSkill"]] = relationship(
         back_populates="job_offer", cascade="all, delete-orphan", passive_deletes=True
     )
