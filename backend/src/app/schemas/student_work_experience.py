@@ -2,10 +2,10 @@ from datetime import date
 
 from pydantic import BaseModel, ConfigDict
 
-from app.schemas.common import LongText, ShortText, _Period
+from app.schemas.common import LongText, Period, ShortText
 
 
-class WorkExperienceIn(_Period):
+class WorkExperienceIn(Period):
     title: ShortText
     organization: ShortText | None = None
     description: LongText | None = None

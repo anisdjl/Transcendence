@@ -29,11 +29,6 @@ NON_NULLABLE = {
     "first_name",
     "last_name",
     "campus",
-    "desired_roles",
-    "accepted_remote_levels",
-    "skill_ids",
-    "contract_type_ids",
-    "location_preferences",
 }
 
 EMBEDDING_FIELDS = {"bio", "skill_ids"}

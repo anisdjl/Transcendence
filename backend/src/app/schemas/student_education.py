@@ -2,10 +2,10 @@ from datetime import date
 
 from pydantic import BaseModel, ConfigDict
 
-from app.schemas.common import LongText, ShortText, _Period
+from app.schemas.common import LongText, Period, ShortText
 
 
-class EducationIn(_Period):
+class EducationIn(Period):
     title: ShortText
     school: ShortText | None = None
     degree: ShortText | None = None

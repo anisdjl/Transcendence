@@ -3,10 +3,8 @@ Users pydantic contract.
 """
 
 from datetime import datetime
-from decimal import Decimal
-from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr
 
 from app.schemas.student import StudentProfileOut, StudentProfileUpdate
 

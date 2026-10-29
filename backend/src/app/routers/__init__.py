@@ -22,29 +22,10 @@ from app.schemas.student_work_experience import (
 
 NON_NULLABLE_XP = {"title"}
 
-EMBEDDING_FIELDS = {"bio", "skill_ids"}
-
 # ----------------------------------------- #
 # Services
 # ----------------------------------------- #
 
-def get_current_student_profile(
-        current_user: Annotated[User, Depends(get_current_user)]
-) -> StudentProfile:
-    """
-    Returns the profile of the logged student.
-    """
-
-    if current_user.student_profile is None:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Only students have experiences and education"
-        )
-    return current_user.student_profile
-
-
-StudentDep: TypeAlias = Annotated[StudentProfile, Depends(get_current_student_profile)]
-DbDep: TypeAlias = Annotated[Session, Depends(get_db)]
 
 def _get_owned(db: Session, model: Any, item_id: int, profile: StudentProfile) -> Any:
     """
@@ -90,8 +71,6 @@ def _apply_update(item: Any, update: BaseModel) -> Any:
         setattr(item, key, value)
 
 __all__ = (
-    "EMBEDDING_FIELDS",
-    "NON_NULLABLE",
     "NON_NULLABLE_XP",
     "DbDep",
     "StudentDep",

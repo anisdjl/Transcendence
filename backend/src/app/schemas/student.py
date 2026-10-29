@@ -23,9 +23,6 @@ from app.schemas.student_work_experience import (
     WorkExperienceOut,
 )
 
-# A placer dans schemas/student.py
-
-
 # -------------------------------------------------------------- #
 # Pydantic schemas: update
 # -------------------------------------------------------------- #
