@@ -22,7 +22,7 @@ from app.routers.users import get_current_user
 from app.schemas.student import StudentProfileUpdate
 from app.schemas.users import UserOut, UserUpdate
 
-router = APIRouter(prefix="/student-profile", tags=["student-profile"])
+router = APIRouter(prefix="/profile", tags=["profile"])
 
 
 NON_NULLABLE = {

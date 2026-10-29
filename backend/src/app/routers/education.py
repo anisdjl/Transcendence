@@ -8,7 +8,7 @@ from app.models import Education
 from app.routers import DbDep, StudentDep, _apply_update, _get_owned
 from app.schemas.student_education import EducationIn, EducationOut, EducationUpdate
 
-router = APIRouter(prefix="/student-profile", tags=["student-profile"])
+router = APIRouter(prefix="/profile", tags=["profile"])
 
 # ----------------------------------------- #
 # Education endpoints

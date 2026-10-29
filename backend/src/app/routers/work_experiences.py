@@ -14,7 +14,7 @@ from app.schemas.student_work_experience import (
     WorkExperienceUpdate,
 )
 
-router = APIRouter(prefix="/student-profile", tags=["student-profile"])
+router = APIRouter(prefix="/profile", tags=["profile"])
 
 # ----------------------------------------- #
 # Work Experiences endpoints
