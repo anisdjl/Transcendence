@@ -3,16 +3,21 @@ Endpoints for student profile.
 """
 from typing import Annotated, Any, TypeAlias
 
-from pydantic import BaseModel
 from fastapi import APIRouter, Depends, HTTPException, Response, status
+from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models import Education, StudentProfile, User, WorkExperience
 from app.routers.users import get_current_user
-from app.schemas.student_education import EducationIn, EducationOut, EducationUpdate
 from app.schemas import _check_dates
+from app.schemas.student_education import EducationIn, EducationOut, EducationUpdate
+from app.schemas.student_work_experience import (
+    WorkExperienceIn,
+    WorkExperienceOut,
+    WorkExperienceUpdate,
+)
 
 router = APIRouter(prefix="/student-profile", tags=["student-profile"])
 
@@ -27,20 +32,10 @@ NON_NULLABLE = {
     "location_preferences",
 }
 
+NON_NULLABLE_XP = {"title"}
+
 EMBEDDING_FIELDS = {"bio", "skill_ids"}
 
-StudentDep: TypeAlias = Annotated[StudentProfile, Depends(get_current_student_profile)]
-DbDep: TypeAlias = Annotated[Session, Depends(get_db)]
-
-# CORE
-# GET /{id}
-# PATCH /{id}
-
-# HELPERS
-# GET /work-experiences
-# POST /work-experiences
-# PATCH /work-experiences/{id}
-# DELETE /work-experiences/{id}
 
 
 # ----------------------------------------- #
@@ -60,6 +55,10 @@ def get_current_student_profile(
             detail="Only students have experiences and education"
         )
     return current_user.student_profile
+
+
+StudentDep: TypeAlias = Annotated[StudentProfile, Depends(get_current_student_profile)]
+DbDep: TypeAlias = Annotated[Session, Depends(get_db)]
 
 
 def _get_owned(db: Session, model: Any, item_id: int, profile: StudentProfile) -> Any:
@@ -84,7 +83,7 @@ def _get_owned(db: Session, model: Any, item_id: int, profile: StudentProfile) -
 def _apply_update(item: Any, update: BaseModel) -> Any:
     data = update.model_dump(exclude_unset=True)
 
-    null_fields = sorted(f for f in NON_NULLABLE if f in data and data[f] is None)
+    null_fields = sorted(f for f in NON_NULLABLE_XP if f in data and data[f] is None)
     if null_fields:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -104,6 +103,59 @@ def _apply_update(item: Any, update: BaseModel) -> Any:
 
     for key, value in data.items():
         setattr(item, key, value)
+
+
+# ----------------------------------------- #
+# Work Experiences endpoints
+# ----------------------------------------- #
+
+@router.get("/work-experiences", response_model=list[WorkExperienceOut])
+def get_work_experiences_list(profile: StudentDep) -> list[WorkExperienceOut]:
+    return profile.work_experiences
+
+
+@router.post("/work-experiences", response_model=WorkExperienceOut, status_code=status.HTTP_201_CREATED)
+def post_work_experience(work_experience_in: WorkExperienceIn, profile: StudentDep, db:DbDep
+) -> WorkExperienceOut:
+    item = WorkExperience(**work_experience_in.model_dump())
+    profile.work_experiences.append(item)
+
+    # > Update user profile embedding HERE
+
+    db.commit()
+    db.refresh()
+    return item
+
+
+@router.patch("/work-experiences/{id}",
+              response_model=WorkExperienceOut)
+def patch_work_experience(
+    work_experience_id: int,
+    work_experience_update: WorkExperienceUpdate,
+    profile: StudentDep,
+    db: DbDep
+) -> WorkExperienceOut:
+    item = _get_owned(db, WorkExperience, work_experience_id, profile)
+    _apply_update(item, work_experience_update)
+
+    # > Update user profile embedding HERE
+
+    db.commit()
+    db.refresh(item)
+    return item
+
+
+@router.delete("/work-experiences/{id}",
+               status_code=status.HTTP_204_NO_CONTENT)
+def delete_work_experience(
+    work_experience_id: int,
+    profile: StudentDep,
+    db: DbDep
+) -> Response:
+    item = _get_owned(db, WorkExperience, work_experience_id, profile)
+    db.delete(item)
+    db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 # ----------------------------------------- #
@@ -130,7 +182,7 @@ def post_education(education_in: EducationIn, profile: StudentDep, db:DbDep
 
 @router.patch("/education/{id}",
               response_model=EducationOut)
-def path_education(
+def patch_education(
     education_id: int,
     education_update: EducationUpdate,
     profile: StudentDep,
