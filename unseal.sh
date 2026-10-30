@@ -39,7 +39,6 @@ while IFS= read -u 3 -r key; do
     clean_key=$(echo "$key" | tr -d '\n\r ')
 
     if [ "$n" -le 3 ] && [ -n "$clean_key" ]; then
-        echo "Mot de passe " $n
         $VAULT operator unseal -address=https://127.0.0.1:8200 "$clean_key" > /dev/null
     fi
     n=$((n + 1))
