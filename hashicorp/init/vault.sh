@@ -4,16 +4,21 @@ set -e
 echo " [DEBUG] Start"
 
 export VAULT_ADDR='https://vault:8200'
-export VAULT_CACERT='/run/secrets/vault_cert'
+export VAULT_CACERT='/vault/certs/vault.crt'
 
 sleep 8
 echo "[DEBUG] Attente du déverrouillage manuel de Vault..."
-until curl -s $VAULT_ADDR/v1/sys/health | grep -q '"sealed":false'; do
+until curl -sk --cacert $VAULT_CACERT $VAULT_ADDR/v1/sys/health | grep -q '"sealed":false'; do
     sleep 3
 done
 
 DB_ROOT_PASSWORD=$(cat /run/secrets/postgres_password)
-export VAULT_TOKEN=$(cat /run/secrets/vault_token | tr -d '\n\r ')
+
+echo "[DEBUG] Attente d'unseal.sh..."
+until [ -s /vault/certs/vault_token.txt ]; do
+    sleep 1
+done
+export VAULT_TOKEN=$(cat /vault/certs/vault_token.txt | tr -d '\n\r ')
 
 # Check
 if ! vault secrets list | grep -q "^database/"; then
@@ -60,7 +65,6 @@ vault write auth/approle/role/backend-role/role-id role_id="$(cat /run/secrets/i
 echo "[DEBUG] Creation du compte"
 
 # Gestion de la politique admin
-# path "*"
 vault policy write fastapi-policy - <<EOF
 path "database/creds/fastapi-role" {
   capabilities = ["read"]

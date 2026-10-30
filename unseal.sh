@@ -1,14 +1,16 @@
 #!/bin/sh
 set -e
 
+export VAULT_SKIP_VERIFY=true
+
 until podman ps --format "{{.Names}}" | grep "vault" | grep -v "init" | grep -q "."; do
   sleep 1
 done
 
 VAULT_CONTAINER=$(podman ps --format "{{.Names}}" | grep "vault" | grep -v "init" | head -n 1)
-VAULT="podman exec $VAULT_CONTAINER vault"
+VAULT="podman exec -e VAULT_SKIP_VERIFY=true $VAULT_CONTAINER vault"
 
-until $VAULT status -address=http://127.0.0.1:8200 >/dev/null 2>&1 || [ $? -eq 2 ]; do
+until $VAULT status -address=https://127.0.0.1:8200 >/dev/null 2>&1 || [ $? -eq 2 ]; do
   sleep 1
 done
 
@@ -17,10 +19,10 @@ KEYS_FILE="pass.txt"
 TOKEN_SECRET_FILE="./secrets/vault_token.txt"
 
 # Init
-if curl -s http://127.0.0.1:8200/v1/sys/health | grep -q '"initialized":false'; then
+if curl -sk https://127.0.0.1:8200/v1/sys/health | grep -q '"initialized":false'; then
     echo " [DEBUG] Unseal"
     echo " [DEBUG] Init clé"
-    podman exec "$VAULT_CONTAINER" vault operator init -address=http://127.0.0.1:8200 > "$OUTPUT" || true
+    $VAULT operator init -address=https://127.0.0.1:8200 > "$OUTPUT" || true
     > "$KEYS_FILE"
 
     # Extraire les mdp :
@@ -38,7 +40,7 @@ while IFS= read -u 3 -r key; do
 
     if [ "$n" -le 3 ] && [ -n "$clean_key" ]; then
         echo "Mot de passe " $n
-        podman exec "$VAULT_CONTAINER" vault operator unseal -address=http://127.0.0.1:8200 "$clean_key" > /dev/null
+        $VAULT operator unseal -address=https://127.0.0.1:8200 "$clean_key" > /dev/null
     fi
     n=$((n + 1))
 done 3< "$KEYS_FILE"

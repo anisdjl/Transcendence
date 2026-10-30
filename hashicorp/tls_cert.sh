@@ -7,10 +7,10 @@ if [ ! -f "./secrets/vault.key" ] || [ ! -f "./secrets/vault.crt" ]; then
     openssl req -x509 -nodes -days 3650 -newkey rsa:2048 \
       -keyout ./secrets/vault.key -out ./secrets/vault.crt \
       -subj "/CN=vault" \
-      -addext "subjectAltName = DNS:vault,IP:127.0.0.1"
+      -addext "subjectAltName = DNS:vault,DNS:localhost,IP:127.0.0.1"
 
     chmod 644 ./secrets/vault.crt
-    chmod 600 ./secrets/vault.key
+    chmod 644 ./secrets/vault.key
 fi
 
 missing=0
@@ -26,4 +26,4 @@ if [ "$missing" -ne 0 ]; then
     exit 1
 fi
 
-printf 'Certificat vault present.\n'
+printf 'Certificat tls vault present.\n'
