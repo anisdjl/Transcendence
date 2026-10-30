@@ -6,13 +6,14 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 08:40:54 by arouland          #+#    #+#             */
-/*   Updated: 2026/10/20 18:31:28 by arouland         ###   ########.fr       */
+/*   Updated: 2026/10/27 15:57:27 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 import SidebarSettings from "./SidebarSettings";
 import ThemeIcon from "./ThemeIcon";
-import { NavLink } from "react-router";
+import { Link, NavLink } from "react-router";
+import { useAuth } from "../contexts/AuthContext";
 import { useTranslation } from "react-i18next";
 
 const navigationItems = [
@@ -57,7 +58,30 @@ const navigationItems = [
 export default function Sidebar()
 {
     const { t } = useTranslation();
+    const { user, logout } = useAuth();
+    
+    let name = "";
+    let role = t("login.guest");
 
+    if (user)
+    {
+        name = user.login;
+        role = user.role;
+
+        if (user.student_profile)
+            name = `${user.student_profile.first_name} ${user.student_profile.last_name}`
+
+        if (user.role === "student")
+            role = t("roles.student");
+        else if (user.role === "staff")
+            role = t("roles.staff");
+        else if (user.role === "admin")
+            role = t("roles.admin");
+    }
+
+    const authButtonClass = `flex min-h-10 w-full shrink-0 items-center justify-center rounded border border-outline bg-surface px-3 py-2 text-sm font-medium text-ink
+        hover:bg-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`;
+    
     return (
         <aside className="flex w-full shrink-0 flex-col gap-6 bg-sidebar p-4 
             md:sticky md:top-0 md:h-dvh md:w-56 md:self-start md:overflow-y-auto">
@@ -65,8 +89,8 @@ export default function Sidebar()
                 <ThemeIcon src="/icons/logo-42.svg" alt="42" width={46} height={32.2767} />
                 <span className="text-[21px] leading-[30px] font-semibold">Jobboard</span>
             </div>
-                <p className="flex h-7 shrink-0 items-center justify-center rounded-[4px] bg-surface px-2 text-[12px] leading-[17px] font-medium">
-                    {t("common.studentBadge")}
+                <p className="h-7 shrink-0 truncate rounded bg-surface px-2 text-center text-[12px] leading-7 font-medium">
+                    {role}
                 </p>
 
                 <nav aria-label={t("common.mainNavigation")}>
@@ -88,7 +112,32 @@ export default function Sidebar()
                         ))}
                     </ul>
                 </nav>
-                <SidebarSettings />
+
+                <div className="flex flex-col gap-6 md:mt-auto">
+                    <SidebarSettings />
+                    <div className="flex flex-col gap-3">
+                        {user && (
+                            <Link to="/profile" className="rounded p-2 hover:bg-subtle">
+                                <p className="truncate text-sm font-medium text-ink">
+                                    {name}
+                                </p>
+                                <p className="truncate text-xs text-muted">
+                                    {user.login}
+                                </p>
+                            </Link>
+                        )}
+
+                        {user ? (
+                            <button type="button" onClick={logout} className={authButtonClass}>
+                                {t("login.logout")}
+                            </button>
+                            ) : (
+                            <Link to="/login" className={authButtonClass}>
+                                {t("login.submit")}
+                            </Link>
+                        )}
+                    </div>
+                </div>
         </aside>
     )
 }
