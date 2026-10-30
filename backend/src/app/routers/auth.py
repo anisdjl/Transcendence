@@ -561,9 +561,9 @@ def enable_2af(
     return {"message": "2fa enabled successfully"}
 
 
-@router.get("/logout")
+@router.post("/logout")
 @limiter.limit("10/minute")
-def logout_user(response: Response):
+def logout_user(request: Request, response: Response):
     response.delete_cookie(
         key="access_token",
         httponly=True,
