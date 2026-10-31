@@ -2,6 +2,6 @@
 Schemas init.
 """
 
-from app.schemas.offers import JobOfferCreate, JobOfferResponse
+from app.schemas.offers import JobOfferOut, JobOfferIn
 
-__all__ = ("JobOfferCreate", "JobOfferResponse")
+__all__ = ("JobOfferOut", "JobOfferIn")

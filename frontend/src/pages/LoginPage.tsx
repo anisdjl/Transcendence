@@ -6,13 +6,13 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/16 12:24:29 by arouland          #+#    #+#             */
-/*   Updated: 2026/10/27 11:34:17 by arouland         ###   ########.fr       */
+/*   Updated: 2026/10/31 17:42:25 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 import { Link, Navigate, useLocation } from "react-router";
 import { useTranslation } from "react-i18next";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import type { FormEvent } from "react";
 import { useAuth } from "../contexts/AuthContext";
 
@@ -26,57 +26,54 @@ export default function LoginPage()
     const { t } = useTranslation();
     const { user, login } = useAuth();
     const location = useLocation();
+    const [needsCode, setNeedsCode] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [errorKey, setErrorKey] = useState<LoginErrorKey | null>(null);
-    const requestRef = useRef<AbortController | null>(null);
-
-    useEffect(() => {
-        return () => requestRef.current?.abort();
-    }, []);
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>)
     {
         event.preventDefault();
-
-        if (requestRef.current) return;
+        
+        if (isSubmitting) return;
 
         const formData = new FormData(event.currentTarget);
         const identifier = String(formData.get("username") ?? "").trim();
         const password = String(formData.get("password") ?? "");
+        const code = String(formData.get("code") ?? "").trim();
 
-        if (!identifier || !password) return;
-
-        const controller = new AbortController();
-        requestRef.current = controller;
+        if (needsCode)
+        {
+            if (!code) return;
+            else {
+                if (!identifier || !password) return;
+            }
+        }
 
         setIsSubmitting(true);
         setErrorKey(null);
 
         try {
-            await login(identifier, password, controller.signal);
+            const requiresCode = await login(identifier, password, needsCode ? code : undefined);
+            setNeedsCode(requiresCode);
         }
-        catch (error) {
-            if (controller.signal.aborted) return;
-
+        catch (error)
+        {
             if (error instanceof Error && error.message === "invalidCredentials")
-            {
                 setErrorKey("login.invalidCredentials");
+            else if (error instanceof Error && error.message === "invalidCredentials")
+                setErrorKey("login.invalidCode");
+            else if (error instanceof Error && error.message === "codeExpired")
+            {
+                setErrorKey("login.codeExpired");
+                setNeedsCode(false);
             }
             else if (error instanceof TypeError)
-            {
-                setErrorKey("login.networkError");
-            }
+                setErrorKey("login.networkError")
             else
-            {
-                setErrorKey("login.serverError");
-            }
+                setErrorKey("login.serverError")
         }
         finally {
-            if (requestRef.current === controller)
-                requestRef.current = null;
-
-            if (!controller.signal.aborted)
-                setIsSubmitting(false);
+            setIsSubmitting(false);
         }
     }
 

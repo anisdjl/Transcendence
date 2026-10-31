@@ -6,11 +6,11 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/23 22:25:01 by arouland          #+#    #+#             */
-/*   Updated: 2026/10/27 12:53:31 by arouland         ###   ########.fr       */
+/*   Updated: 2026/10/28 19:17:26 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 
 type AuthUser = {
@@ -21,38 +21,102 @@ type AuthUser = {
     student_profile?: {
         first_name: string;
         last_name: string;
+        campus: string;
+        phone: string | null;
     } | null;
-};
-
-type Session = {
-    token: string;
-    user: AuthUser;
 };
 
 type AuthContextValue = {
     user: AuthUser | null;
-    token: string | null;
-    login: (identifier: string, password: string, signal: AbortSignal) => Promise<void>;
-    logout: () => void;
+    loading: boolean;
+    sessionError: boolean;
+    login: (identifier: string, password: string, code?: string) => Promise<boolean>;
+    // logout: () => void;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-export function AuthProvider({children }: { children: ReactNode })
+async function getProfile(): Promise<AuthUser | null>
 {
-    const [session, setSession] = useState<Session | null>(null);
+    const response = await fetch("/api/profile", {
+        credentials: "same-origin",
+    });
 
-    async function login(identifier: string, password: string, signal: AbortSignal)
+    if (response.status === 401)
+        return null;
+
+    if (!response.ok)
+        throw new Error("profileFailed");
+
+    const user = await response.json();
+    if (!user || typeof user.id !== "number" || typeof user.login !== "string" || typeof user.email !== "string" || typeof user.role !== "string")
+        throw new Error("invalidResponse");
+
+    return user;
+}
+
+export function AuthProvider({ children }: { children: ReactNode })
+{
+    const [user, setUser] = useState<AuthUser | null>(null);
+    const [loading, setLoading] = useState(true);
+    const [sessionError, setSessionError] = useState(false);
+
+    useEffect(() => {
+        let active = true;
+
+        async function restoreSession() {
+            try {
+                const profile = await getProfile();
+
+                if (active)
+                    setUser(profile);
+            }
+            catch {
+                if (active)
+                    setSessionError(true);
+            }
+            finally {
+                if (active)
+                    setLoading(false);
+            }
+        }
+
+        restoreSession();
+
+        return () => {active = false};
+    }, []);
+
+    async function login(identifier: string, password: string, twoFaCode?:string): Promise<boolean>
     {
-        const response = await fetch("/api/auth/login", {
-            method: "POST",
-            body: new URLSearchParams({
-                username: identifier.trim(),
-                password,
-            }),
-            signal,
-        });
+        let response;
 
+        if (twoFaCode !== undefined)
+        {
+            response = await fetch("/api/auth/login/verify-2fa-code", {
+                method: "POST",
+                credentials: "same-origin",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({ code: twoFaCode.trim() }),
+            });
+        }
+        else
+        {
+            response = await fetch("/api/auth/login", {
+                method: "POST",
+                credentials: "same-origin",
+                body: new URLSearchParams({
+                    username: identifier.trim(),
+                    password,
+                }),
+            });
+        }
+
+        if ( twoFaCode !== undefined && response.status === 400)
+            throw new Error("invalidCode");
+        if ( twoFaCode !== undefined && (response.status === 401 || response.status === 403))
+            throw new Error("codeExpired");
         if (response.status === 401)
             throw new Error("invalidCredentials");
         if (!response.ok)
@@ -60,44 +124,27 @@ export function AuthProvider({children }: { children: ReactNode })
 
         const data = await response.json();
 
-        if (typeof data?.access_token !== "string" || !data.access_token)
+        if (data.require_2fa === true)
+            return true;
+
+        if (data.require_2fa !== false)
             throw new Error("invalidResponse");
 
-        const profileResponse = await fetch("/api/profile", {
-            headers: {
-                Authorization: `Bearer ${data.access_token}`,
-            },
-            signal
-        });
-
-        if (!profileResponse.ok)
+        const profile = await getProfile();
+        if (!profile)
             throw new Error("profileFailed");
 
-        const user: AuthUser = await profileResponse.json();
+        setUser(profile);
+        setSessionError(false);
 
-        if (!user || typeof user.id !== "number" || typeof user.login !== "string" 
-                || typeof user.email !== "string" || typeof user.role !== "string")
-            throw new Error("invalidResponse");
-
-        signal.throwIfAborted();
-        
-        setSession({token: data.access_token, user,});
-    }
-
-    function logout() {
-        setSession(null);
+        return false;
     }
 
     return (
-        <AuthContext.Provider value={{
-            user: session?.user ?? null,
-            token: session?.token ?? null,
-            login,
-            logout,
-        }}>
+        <AuthContext.Provider value={{ user, loading, sessionError, login }}>
             {children}
         </AuthContext.Provider>
-    )
+    );
 }
 
 export function useAuth()
