@@ -22,7 +22,7 @@ from ..models import StudentProfile, User
 from ..ratelimiting import limiter
 from .users import get_current_user
 
-FROTY_TWO_URL_ME = "https://api.intra.42.fr/v2/me"
+FORTY_TWO_URL_ME = "https://api.intra.42.fr/v2/me"
 FORTY_TWO_TOKEN_URL = "https://api.intra.42.fr/oauth/token"
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -404,7 +404,7 @@ async def login_with_42(
         token_42 = token_res.json().get("access_token")
 
         user_res = await client.get(
-            FROTY_TWO_URL_ME,
+            FORTY_TWO_URL_ME,
             headers={"Authorization": f"Bearer {token_42}"},
         )
 
@@ -458,6 +458,22 @@ async def login_with_42(
             db.add(user)
             db.commit()
             db.refresh(user)
+
+        if user.is_a2f_enabled:
+            tmp_token = create_access_token(
+                data={"sub": str(user.id), "scope": "2fa_pending"},
+                expires_delta=timedelta(minutes=5),
+            )
+
+        response.set_cookie(
+            key="temp_auth_token",
+            value=tmp_token,
+            httponly=True,  # empeche le vol du cookie le navigateur ne le donneras jamais
+            secure=True,  # il ne renvoie jamais le cookie si la connexion n'est pas chiffre https
+            samesite="lax",  # empeche le cookie de voyager si la requete vient d'un autre site
+            max_age=300,
+        )
+        return {"require_2fa": True}
 
         jwt_token = create_access_token(data={"sub": str(user.id)})
 
