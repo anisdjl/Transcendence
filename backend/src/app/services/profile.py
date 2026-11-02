@@ -33,7 +33,7 @@ NON_NULLABLE = {
 
 NON_NULLABLE_XP = {"title"}
 
-EMBEDDING_FIELDS = {"bio", "skill_ids"}
+EMBEDDING_FIELDS = {"desired_roles", "skill_ids"}
 
 # ----------------------------------------- #
 # Services

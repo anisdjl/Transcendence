@@ -323,6 +323,33 @@ def test_create_user_embedding_ignores_staff(ml_model):
     assert ml_model.calls == []
 
 
+def test_create_user_embedding_does_not_encode_empty_profile(ml_model):
+    user = make_user()
+
+    hooks.create_user_embedding(user, fake_request(ml_model))
+
+    assert ml_model.calls == []
+    assert user.student_profile.pref_embedding is None
+    assert user.student_profile.embedding is None
+
+
+def test_create_user_embedding_clears_preferences_of_emptied_profile(ml_model):
+    inter = ml_model.encode("interactions")
+    user = make_user(
+        pref_embedding=ml_model.encode("ancien profil"),
+        inter_embedding=inter,
+        nb_interactions=1,
+    )
+    ml_model.calls.clear()
+
+    hooks.create_user_embedding(user, fake_request(ml_model))
+
+    profile = user.student_profile
+    assert ml_model.calls == []
+    assert profile.pref_embedding is None
+    assert np.allclose(profile.embedding, inter)
+
+
 def test_create_user_embedding_updates_both_embeddings(ml_model):
     user = make_user(desired_roles=["Backend"], nb_interactions=0)
 

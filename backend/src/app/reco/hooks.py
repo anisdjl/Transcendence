@@ -43,25 +43,30 @@ def create_user_string_feature(user: User) -> str:
     if profile is None:
         return ""
 
-    if profile.desired_roles is not None:
-        str_profile = "Role: " + ", ".join(profile.desired_roles) + ". "
+    sections = []
+
+    if profile.desired_roles:
+        sections.append("Role: " + ", ".join(profile.desired_roles) + ".")
 
     skill_names = [student_skill.skill.name for student_skill in profile.skills]
     if skill_names:
-        str_profile.append("Skills: " + ", ".join(skill_names) + ". ")
+        sections.append("Skills: " + ", ".join(skill_names) + ".")
 
-    if profile.work_experiences is not None or profile.education is not None:
-        str_profile += "Description: "
-        if profile.work_experiences is not None:
-            for xp in profile.work_experiences:
-                str_profile.append(f"{xp.title}.{' ' + xp.description if xp.description else ''}")
-        if profile.education is not None:
-            for edu in profile.education:
-                str_profile.append(f"{xp.title}.{' ' + xp.degree if xp.degree else ''}{', ' + xp.field_of_study if xp.field_of_study else ''}{', ' + xp.description if xp.description else ''}")
+    descriptions = []
+    for xp in profile.work_experiences:
+        details = f" {xp.description}" if xp.description else ""
+        descriptions.append(f"{xp.title}.{details}")
+    for edu in profile.education:
+        details = ", ".join(
+            field
+            for field in (edu.degree, edu.field_of_study, edu.description)
+            if field
+        )
+        descriptions.append(f"{edu.title}. {details}" if details else f"{edu.title}.")
+    if descriptions:
+        sections.append("Description: " + " ".join(descriptions))
 
-    if profile.desired_roles is None and profile.skills is None and profile.work_experiences is None and profile.education is None:
-        return ""
-    return str_profile
+    return " ".join(sections)
 
 
 def create_offer_string_feature(offer: JobOffer) -> str:
@@ -173,6 +178,8 @@ def create_user_embedding(user: User, request: Request):
     """
     Creates the preferences embedding of a student, then updates its
     global embedding.
+
+    A profile with nothing to encode has no preferences embedding.
     """
 
     profile = user.student_profile
@@ -181,7 +188,11 @@ def create_user_embedding(user: User, request: Request):
 
     model = request.app.state.ml_model
 
-    profile.pref_embedding = model.encode(create_user_string_feature(user))
+    str_profile = create_user_string_feature(user)
+    if str_profile:
+        profile.pref_embedding = model.encode(str_profile)
+    else:
+        profile.pref_embedding = None
     update_student_embedding(profile)
 
 
