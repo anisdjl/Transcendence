@@ -38,7 +38,7 @@ class StudentOfferInteractionUpdate(BaseModel):
     saved_at: InteractionDate = None
     site_visited_at: InteractionDate = None
     applied_at: InteractionDate = None
-    maksed_at: InteractionDate = None
+    masked_at: InteractionDate = None
 
 
 class StudentOfferInteractionOut(BaseModel):

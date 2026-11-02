@@ -1,8 +1,5 @@
 """
 Routes definitions for interactions.
-
-Interactions are not stored: each one updates the interaction between the current
-student and an offer, and through it the student's profile.
 """
 
 from typing import Annotated
@@ -33,7 +30,7 @@ def patch_interaction(
     Creates an interaction if there is none for this offer/user pair,
     updates it otherwise.
 
-    Absent fields are left unchanged. Sending None for a state that already has a date is a conflict.
+    Absent fields are left unchanged. Sending None for a state that already has a date is a conflict, or clears saved_at and masked_at.
     """
 
     student = current_user.student_profile
