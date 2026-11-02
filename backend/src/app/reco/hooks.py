@@ -2,10 +2,10 @@
 Hooks contains functions triggered by HTTP requests on users and items.
 """
 
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta
 
 import numpy as np
-from fastapi import Request, HTTPException, status
+from fastapi import HTTPException, Request, status
 from sqlalchemy import exists, func, or_, select, text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session, aliased
@@ -13,7 +13,10 @@ from sqlalchemy.orm import Session, aliased
 from app.models import JobOffer, StudentOfferInteraction, StudentProfile, User
 
 SIMILAR_OFFERS_WINDOW = timedelta(days=30)
+
 SIMILARITY_WEIGHT = 1.0
+
+REVERSIBLE_STATES = {"saved_at", "masked_at"}
 
 INTERACTION_WEIGHTS = {
     "clicked_at": 1.0,
@@ -202,8 +205,9 @@ def on_new_interaction(
 
     - Creates the pair if it does not exist yet
     - Writes each date of changes. A state absent from changes is untouched
-    - Raises a 409 when None targets a state that already has a date
     - Recomputes the score, then the student's embeddings when the score or the masked state changed
+    - saved_at and masked_at can be cleared with None and keep their first date
+    - Raises a 409 when None targets any other state that already has a date
     """
 
     # Interacions of one student are applied one at a time, so that each
@@ -233,17 +237,19 @@ def on_new_interaction(
     was_masked = interaction.masked_at is not None
 
     for state, new_date in changes.items():
-        if new_date is None and getattr(interaction, state) is not None:
+        current_date = getattr(interaction, state)
+
+        if state in REVERSIBLE_STATES:
+            if new_date is None or current_date is None:
+                setattr(interaction, state, new_date)
+            continue
+
+        if new_date is None and current_date is not None:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
                 detail=f"{state} is already set and can not be cleared"
             )
-        if state == "saved_at" and interaction.saved_at is not None:
-            interaction.saved_at = None
-        elif state == "masked_at" and interaction.masked_at is not None:
-            interaction.masked_at = None
-        else:
-            setattr(interaction, state, new_date)
+        setattr(interaction, state, new_date)
 
     interaction.score = compute_interaction_score(interaction)
 

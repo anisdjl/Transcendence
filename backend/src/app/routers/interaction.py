@@ -1,7 +1,7 @@
 """
-Routes definitions for events.
+Routes definitions for interactions.
 
-Events are not stored: each one updates the interaction between the current
+Interactions are not stored: each one updates the interaction between the current
 student and an offer, and through it the student's profile.
 """
 
@@ -12,7 +12,6 @@ from sqlalchemy.orm import Session
 
 from app.dependencies import get_current_user, get_db
 from app.models import JobOffer, StudentOfferInteraction, User
-from app.models.interaction import StudentOfferInteractions
 from app.reco import hooks
 from app.schemas.interaction import (
     StudentOfferInteractionOut,
