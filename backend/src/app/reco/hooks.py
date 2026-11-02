@@ -50,14 +50,25 @@ def create_user_string_feature(user: User) -> str:
     if profile is None:
         return ""
 
-    parts = []
+    if profile.desired_roles is not None:
+        str_profile = "Role: " + ", ".join(profile.desired_roles) + ". "
+
     skill_names = [student_skill.skill.name for student_skill in profile.skills]
     if skill_names:
-        parts.append("Skills: " + ", ".join(skill_names) + ". ")
-    if profile.bio:
-        parts.append("Description: " + profile.bio)
+        str_profile.append("Skills: " + ", ".join(skill_names) + ". ")
 
-    return "".join(parts)
+    if profile.work_experiences is not None or profile.education is not None:
+        str_profile += "Description: "
+        if profile.work_experiences is not None:
+            for xp in profile.work_experiences:
+                str_profile.append(f"{xp.title}.{' ' + xp.description if xp.description else ''}")
+        if profile.education is not None:
+            for edu in profile.education:
+                str_profile.append(f"{xp.title}.{' ' + xp.degree if xp.degree else ''}{', ' + xp.field_of_study if xp.field_of_study else ''}{', ' + xp.description if xp.description else ''}")
+
+    if profile.desired_roles is None and profile.skills is None and profile.work_experiences is None and profile.education is None:
+        return ""
+    return str_profile
 
 
 def create_offer_string_feature(offer: JobOffer) -> str:
