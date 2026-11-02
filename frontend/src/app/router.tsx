@@ -20,6 +20,7 @@ import OfferDetailsPage from "../pages/OfferDetailsPage";
 import LoginPage from "../pages/LoginPage";
 import RequireAuth from "../components/RequireAuth";
 import ProfilePage from "../pages/ProfilePage";
+import PendingPage from "../pages/admin/PendingPage"
 
 type PagePlaceholderProps = {
     titleKey: PageTitleKey;
@@ -102,7 +103,12 @@ export const router = createBrowserRouter([
                 path: "*",
                 element: <PagePlaceholder titleKey="pages.notFound" />,
                 handle: pageHandle("pages.notFound"),
-            },
+          },
+          {
+              path: "admin/pending-offers",
+              element: <PendingPage />,
+              handle: pageHandle("pages.pendingOffers"),
+          },
         ]
     }
 ]);

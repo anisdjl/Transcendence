@@ -42,6 +42,24 @@ const navigationItems = [
         icon: "/icons/user.svg",
     },
     {
+        id: "pending-offers",
+        to: "/admin/pending-offers",
+        labelKey: "pages.pendingOffers",
+        icon: "/icons/pending-offers.svg",
+    },
+    {
+        id: "students",
+        to: "/admin/students",
+        labelKey: "pages.students",
+        icon: "/icons/students-search.svg",
+    },
+    {
+        id: "analytics",
+        to: "/admin/analytics",
+        labelKey: "pages.analytics",
+        icon: "/icons/analytics.svg",
+    },
+    {
         id: "resources",
         to: "/resources",
         labelKey: "pages.resources",

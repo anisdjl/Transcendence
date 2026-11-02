@@ -93,7 +93,7 @@ class UserOut(BaseModel):
     email: EmailStr
     role: str
     # password_hash, a2f, is_a2f_enabled ?
-    status: str
+    # status: str
     student_profile: StudentOut | None = None
     created_at: datetime
     updated_at: datetime
