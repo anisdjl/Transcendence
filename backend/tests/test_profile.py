@@ -33,18 +33,6 @@ RESOURCES = [
 ]
 
 
-@pytest.fixture
-def student_client(client, auth_cookies):
-    client.cookies.set("access_token", auth_cookies["access_token"])
-    return client
-
-
-@pytest.fixture
-def staff_client(client, staff_cookies):
-    client.cookies.set("access_token", staff_cookies["access_token"])
-    return client
-
-
 @pytest.fixture(params=RESOURCES)
 def resource(request):
     return request.param

@@ -324,5 +324,27 @@ def other_student_cookies(other_student):
 
 
 @pytest.fixture
+def student_client(client, auth_cookies):
+    client.cookies.set("access_token", auth_cookies["access_token"])
+    return client
+
+
+@pytest.fixture
+def staff_client(client, staff_cookies):
+    client.cookies.set("access_token", staff_cookies["access_token"])
+    return client
+
+
+@pytest.fixture
+def db_engine():
+    """
+    Pour les tests de concurrence, qui ont besoin de vraies transactions.
+
+    Contrairement à db_session, rien n'est annulé : le test nettoie ses données.
+    """
+    return engine
+
+
+@pytest.fixture
 def auth_headers(auth_cookies):
     return {"Cookie": f"access_token={auth_cookies['access_token']}"}
