@@ -477,15 +477,15 @@ async def login_with_42(
                 expires_delta=timedelta(minutes=5),
             )
 
-        response.set_cookie(
-            key="temp_auth_token",
-            value=tmp_token,
-            httponly=True,  # empeche le vol du cookie le navigateur ne le donneras jamais
-            secure=True,  # il ne renvoie jamais le cookie si la connexion n'est pas chiffre https
-            samesite="lax",  # empeche le cookie de voyager si la requete vient d'un autre site
-            max_age=300,
-        )
-        return {"require_2fa": True}
+            response.set_cookie(
+                key="temp_auth_token",
+                value=tmp_token,
+                httponly=True,  # empeche le vol du cookie le navigateur ne le donneras jamais
+                secure=True,  # il ne renvoie jamais le cookie si la connexion n'est pas chiffre https
+                samesite="lax",  # empeche le cookie de voyager si la requete vient d'un autre site
+                max_age=300,
+            )
+            return {"require_2fa": True}
 
         jwt_token = create_access_token(data={"sub": str(user.id)})
 

@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+
 from dotenv import load_dotenv
 
 env_path = Path(__file__).resolve().parents[2] / ".env"
@@ -21,9 +22,9 @@ os.environ.setdefault("SECRETS_KEY_42", "mock_secret_42")
 
 import sys
 from unittest.mock import MagicMock
+
 import sqlalchemy
 
-# Intercepte la connexion PostgreSQL au chargement du module app.database
 _orig_create_engine = sqlalchemy.create_engine
 
 def _fake_create_engine(url, *args, **kwargs):
@@ -36,58 +37,67 @@ def _fake_create_engine(url, *args, **kwargs):
 
 sqlalchemy.create_engine = _fake_create_engine
 
-# Mock de generate_locations pour éviter les requêtes API/DB à l'import de app.main
 geo_mock = MagicMock()
 sys.modules["app.api.geo.geo"] = geo_mock
 
-from fastapi.testclient import TestClient
 import pyotp
 import pytest
-from sqlalchemy import BigInteger, create_engine
-from sqlalchemy.ext.compiler import compiles
-from sqlalchemy.orm import sessionmaker
-from sqlalchemy.pool import StaticPool
-
-# Permet l'autoincrémentation de l'ID BigInteger sur SQLite
-@compiles(BigInteger, "sqlite")
-def compile_big_int_sqlite(type_, compiler, **kw):
-    return "INTEGER"
-
 from app.database import get_db
-from app.models import Base, StudentProfile, User
 from app.main import app
+from app.models import Base, StudentProfile, User
 from app.routers.auth import create_access_token, password_hash
+from fastapi.testclient import TestClient
+from sqlalchemy import text
+from sqlalchemy.exc import OperationalError
+from sqlalchemy.orm import Session
 
+sqlalchemy.create_engine = _orig_create_engine
 
-# Base SQLite en mémoire
-engine = create_engine(
-    "sqlite:///:memory:",
-    connect_args={"check_same_thread": False},
-    poolclass=StaticPool,
+TEST_DATABASE_URL = os.environ.get(
+    "TEST_DATABASE_URL",
+    "postgresql+psycopg://test:test@127.0.0.1:55432/transcendance_test",
 )
-TestingSessionLocal = sessionmaker(
-    autocommit=False, autoflush=False, bind=engine
-)
+engine = sqlalchemy.create_engine(TEST_DATABASE_URL)
 
 
-@pytest.fixture(autouse=True)
+@pytest.fixture(scope="session", autouse=True)
 def setup_database():
-    Base.metadata.create_all(
-        bind=engine, tables=[User.__table__, StudentProfile.__table__]
-    )
+    try:
+        with engine.begin() as conn:
+            conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
+    except OperationalError:
+        pytest.exit(
+            "Base de test injoignable : lancez `make test-db`.", returncode=1
+        )
+
+    Base.metadata.drop_all(bind=engine)
+    Base.metadata.create_all(bind=engine)
     yield
-    Base.metadata.drop_all(
-        bind=engine, tables=[StudentProfile.__table__, User.__table__]
-    )
+    Base.metadata.drop_all(bind=engine)
+    engine.dispose()
 
 
 @pytest.fixture
 def db_session():
-    db = TestingSessionLocal()
+    """
+    Chaque test tourne dans une transaction annulée à la fin.
+
+    create_savepoint : les commit() des routes deviennent des savepoints et
+    n'atteignent jamais la base.
+    """
+    connection = engine.connect()
+    transaction = connection.begin()
+    db = Session(
+        bind=connection,
+        autoflush=False,
+        join_transaction_mode="create_savepoint",
+    )
     try:
         yield db
     finally:
         db.close()
+        transaction.rollback()
+        connection.close()
 
 
 @pytest.fixture
