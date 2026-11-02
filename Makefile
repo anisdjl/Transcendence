@@ -53,6 +53,9 @@ test-db-down:
 test: test-db
 	cd backend && uv run pytest -v
 
+test-cov: test-db
+	cd backend && uv run pytest --cov --cov-report=term-missing
+
 test-auth: test-db
 	cd backend && uv run pytest -v tests/test_auth.py tests/test_2fa.py
 

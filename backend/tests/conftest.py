@@ -1,4 +1,6 @@
+import hashlib
 import os
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -40,11 +42,23 @@ sqlalchemy.create_engine = _fake_create_engine
 geo_mock = MagicMock()
 sys.modules["app.api.geo.geo"] = geo_mock
 
+import numpy as np
 import pyotp
 import pytest
 from app.database import get_db
 from app.main import app
-from app.models import Base, StudentProfile, User
+from app.models import (
+    Base,
+    Company,
+    ContractType,
+    Department,
+    JobOffer,
+    Location,
+    Region,
+    Skill,
+    StudentProfile,
+    User,
+)
 from app.routers.auth import create_access_token, password_hash
 from fastapi.testclient import TestClient
 from sqlalchemy import text
@@ -98,6 +112,27 @@ def db_session():
         db.close()
         transaction.rollback()
         connection.close()
+
+
+class FakeEmbeddingModel:
+    dimension = 384
+
+    def __init__(self):
+        self.calls: list[str] = []
+
+    def encode(self, sentence: str) -> np.ndarray:
+        self.calls.append(sentence)
+        seed = int.from_bytes(hashlib.sha256(sentence.encode()).digest()[:8], "big")
+        vector = np.random.default_rng(seed).normal(size=self.dimension)
+        return (vector / np.linalg.norm(vector)).astype(np.float32)
+
+
+@pytest.fixture(autouse=True)
+def ml_model():
+    model = FakeEmbeddingModel()
+    app.state.ml_model = model
+    yield model
+    del app.state.ml_model
 
 
 @pytest.fixture
@@ -160,9 +195,132 @@ def test_user_2fa(db_session):
 
 
 @pytest.fixture
-def auth_cookies(test_user):
-    token = create_access_token(data={"sub": str(test_user.id), "role": test_user.role})
+def staff_user(db_session):
+    user = User(
+        login="teststaff",
+        email="staff@example.com",
+        role="staff",
+        password_hash=password_hash.hash("MotDePasseStaff123!"),
+        is_a2f_enabled=False,
+    )
+    db_session.add(user)
+    db_session.commit()
+    db_session.refresh(user)
+    return user
+
+
+@pytest.fixture
+def other_student(db_session):
+    user = User(
+        login="otherstudent",
+        email="other@example.com",
+        role="student",
+        password_hash=password_hash.hash("MotDePasseAutre123!"),
+        is_a2f_enabled=False,
+        student_profile=StudentProfile(
+            first_name="Other",
+            last_name="Student",
+            cursus=True,
+            level=2.1,
+            campus="Lyon",
+        ),
+    )
+    db_session.add(user)
+    db_session.commit()
+    db_session.refresh(user)
+    return user
+
+
+@pytest.fixture
+def company(db_session):
+    item = Company(
+        name="Test Company",
+        siren="123456789",
+        url_website="https://example.com",
+    )
+    db_session.add(item)
+    db_session.commit()
+    db_session.refresh(item)
+    return item
+
+
+@pytest.fixture
+def location(db_session):
+    item = Location(
+        code_insee="75056",
+        code_postal="75001",
+        name="Paris",
+        department=Department(
+            code="75",
+            name="Paris",
+            region=Region(code="11", name="Ile-de-France"),
+        ),
+    )
+    db_session.add(item)
+    db_session.commit()
+    db_session.refresh(item)
+    return item
+
+
+@pytest.fixture
+def skill(db_session):
+    item = Skill(name="Python", slug="python")
+    db_session.add(item)
+    db_session.commit()
+    db_session.refresh(item)
+    return item
+
+
+@pytest.fixture
+def contract_type(db_session):
+    item = ContractType(name="Stage")
+    db_session.add(item)
+    db_session.commit()
+    db_session.refresh(item)
+    return item
+
+
+@pytest.fixture
+def make_offer(db_session, company, location):
+    def _make_offer(**overrides) -> JobOffer:
+        values = {
+            "company_id": company.id,
+            "location_id": location.id,
+            "title": "Developpeur Python",
+            "description": "Developpement d'une API FastAPI.",
+            "application_url": "https://example.com/apply",
+            "start_date": date.today() + timedelta(days=30),
+            "published_at": datetime.now(UTC) - timedelta(days=1),
+            "is_confirmed": True,
+            **overrides,
+        }
+        offer = JobOffer(**values)
+        db_session.add(offer)
+        db_session.commit()
+        db_session.refresh(offer)
+        return offer
+
+    return _make_offer
+
+
+def _cookies_for(user: User) -> dict[str, str]:
+    token = create_access_token(data={"sub": str(user.id), "role": user.role})
     return {"access_token": token}
+
+
+@pytest.fixture
+def auth_cookies(test_user):
+    return _cookies_for(test_user)
+
+
+@pytest.fixture
+def staff_cookies(staff_user):
+    return _cookies_for(staff_user)
+
+
+@pytest.fixture
+def other_student_cookies(other_student):
+    return _cookies_for(other_student)
 
 
 @pytest.fixture

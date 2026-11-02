@@ -15,5 +15,6 @@ venv/
 .ruff_cache/
 .mypy_cache/
 .pytest_cache/
+.coverage
 .uv-cache/
 erd/

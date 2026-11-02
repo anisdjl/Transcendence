@@ -45,12 +45,28 @@ dev = [
     "httpx>=0.28.1",
     "mypy>=2.4.0",
     "pytest>=9.1.1",
+    "pytest-cov>=7.1.0",
     "ruff>=0.16.9",
 ]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests"]
+
+[tool.coverage.run]
+branch = true
+source = [
+    "app.routers.profile",
+    "app.routers.interaction",
+    "app.routers.offers",
+    "app.services.profile",
+    "app.schemas",
+    "app.reco.hooks",
+]
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 85
 
 [tool.uv.sources]
 torch = { index = "pytorch-cpu" }
