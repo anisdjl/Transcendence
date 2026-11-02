@@ -33,6 +33,8 @@ def patch_interaction(
     """
     Creates an interaction if there is none for this offer/user pair,
     updates it otherwise.
+
+    Absent fields are left unchanged. Sending None for a state that already has a date is a conflict.
     """
 
     student = current_user.student_profile
@@ -42,18 +44,21 @@ def patch_interaction(
             detail="Only students can interact with offers",
         )
 
-    db_interaction = db.get(
-        StudentOfferInteraction,
-        {"student_id": student.id, "job_offer_id": interaction.job_offer_id})
-    if db_interaction is None:
-        # creer une une interaction
-        new_interaction = StudentOfferInteraction(**interaction.model_dump())
-        student.nb_interactions += 1
-    else:
-        # update une interaction
+    job_offer = db.get(JobOffer, interaction.job_offer_id)
+    if job_offer is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Not found"
+        )
 
+    db_interaction = hooks.on_new_interaction(
+        db,
+        student,
+        job_offer,
+        interaction.model_dump(exclude_unset=True, exclude={"job_offer_id"})
+    )
 
     db.commit()
-    db.refresh(interaction)
+    db.refresh(db_interaction)
 
-    return interaction
+    return db_interaction

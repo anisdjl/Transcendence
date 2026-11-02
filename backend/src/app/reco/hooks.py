@@ -5,13 +5,12 @@ Hooks contains functions triggered by HTTP requests on users and items.
 from datetime import UTC, datetime, timedelta
 
 import numpy as np
-from fastapi import Request
+from fastapi import Request, HTTPException, status
 from sqlalchemy import exists, func, or_, select, text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session, aliased
 
 from app.models import JobOffer, StudentOfferInteraction, StudentProfile, User
-from app.schemas.interaction import InteractionType
 
 SIMILAR_OFFERS_WINDOW = timedelta(days=30)
 SIMILARITY_WEIGHT = 1.0
@@ -24,15 +23,6 @@ INTERACTION_WEIGHTS = {
     "applied_at": 8.0,
 }
 
-INTERACTION_STATES = {
-    "click_job": "clicked_at",
-    "view_job": "viewed_10s_at",
-    "save_job": "saved_at",
-    "click_apply": "site_visited_at",
-    "confirm_apply": "applied_at",
-    "mask_job": "masked_at",
-}
-MIN_VIEW_SECONDS = 10
 # a = lim + lim / (1 + nb_interactions)
 PREF_WEIGHT_LIMIT = 0.5
 
@@ -205,27 +195,26 @@ def on_new_interaction(
     session: Session,
     student: StudentProfile,
     job_offer: JobOffer,
-    interaction: StudentOfferInteraction,
-    dwell_time_seconds: int | None = None,
+    changes: dict[str, datetime | None]
 ) -> StudentOfferInteraction:
     """
-    Moves the (student, offer) interaction to its new state.
+    Applies the dates sent by the frontend to the (student, offer) interactions.
 
-    - Creates the pair on its first event
-    - Sets the state reached by the event (keeps the first date), or clears
-      saved_at for unsave_job. A view_job shorter than MIN_VIEW_SECONDS
-      changes nothing.
-    - Recomputes the score, then the student's embeddings when the score
-      or the masked state changed
+    - Creates the pair if it does not exist yet
+    - Writes each date of changes. A state absent from changes is untouched
+    - Raises a 409 when None targets a state that already has a date
+    - Recomputes the score, then the student's embeddings when the score or the masked state changed
     """
 
-    # Events of one student are applied one at a time, so that each
+    # Interacions of one student are applied one at a time, so that each
     # embedding update sees the interactions written by the previous one.
+    # Select the right student
     session.execute(
         select(StudentProfile.id)
         .where(StudentProfile.id == student.id)
         .with_for_update()
     )
+    # Insert the interaction or do nothing
     session.execute(
         insert(StudentOfferInteraction)
         .values(student_id=student.id, job_offer_id=job_offer.id)
@@ -243,12 +232,18 @@ def on_new_interaction(
     old_score = interaction.score
     was_masked = interaction.masked_at is not None
 
-    if event_type == "unsave_job":
-        interaction.saved_at = None
-    elif event_type != "view_job" or (dwell_time_seconds or 0) >= MIN_VIEW_SECONDS:
-        state = EVENT_STATES[event_type]
-        if getattr(interaction, state) is None:
-            setattr(interaction, state, datetime.now(UTC))
+    for state, new_date in changes.items():
+        if new_date is None and getattr(interaction, state) is not None:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=f"{state} is already set and can not be cleared"
+            )
+        if state == "saved_at" and interaction.saved_at is not None:
+            interaction.saved_at = None
+        elif state == "masked_at" and interaction.masked_at is not None:
+            interaction.masked_at = None
+        else:
+            setattr(interaction, state, new_date)
 
     interaction.score = compute_interaction_score(interaction)
 

@@ -5,7 +5,7 @@ Pydantic schemas for student-offer interactions' validation.
 from datetime import datetime
 from typing import Annotated, Literal
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field
+from pydantic import AfterValidator, BaseModel, ConfigDict, AwareDatetime
 
 # from app.schemas.offers import check_date_le_now
 from app.schemas.student import StudentProfileOut
@@ -32,6 +32,8 @@ def check_date_le_now(date: datetime | None) -> datetime | None:
         )
     return date
 
+InteractionDate = Annotated[AwareDatetime | None, AfterValidator(check_date_le_now)]
+
 
 class StudentOfferInteractionUpdate(BaseModel):
     """
@@ -43,14 +45,12 @@ class StudentOfferInteractionUpdate(BaseModel):
     """
 
     job_offer_id: int
-    clicked_at: Annotated[datetime | None, Field(AfterValidator(check_date_le_now))]
-    viewed_10s_at: Annotated[datetime | None, Field(AfterValidator(check_date_le_now))]
-    saved_at: Annotated[datetime | None, Field(AfterValidator(check_date_le_now))]
-    site_visited_at: Annotated[
-        datetime | None, Field(AfterValidator(check_date_le_now))
-    ]
-    applied_at: Annotated[datetime | None, Field(AfterValidator(check_date_le_now))]
-    maksed_at: Annotated[datetime | None, Field(AfterValidator(check_date_le_now))]
+    clicked_at: InteractionDate = None
+    viewed_10s_at: InteractionDate = None
+    saved_at: InteractionDate = None
+    site_visited_at: InteractionDate = None
+    applied_at: InteractionDate = None
+    maksed_at: InteractionDate = None
 
 
 class StudentOfferInteractionOut(BaseModel):
