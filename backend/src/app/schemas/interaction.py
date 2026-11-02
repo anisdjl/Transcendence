@@ -3,7 +3,7 @@ Pydantic schemas for student-offer interactions' validation.
 """
 
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
@@ -12,6 +12,15 @@ from app.schemas.student import StudentProfileOut
 
 # A deplacer dans schemas/interaction.py
 
+InteractionType = Literal[
+    "click_job",
+    "view_job",
+    "save_job",
+    "unsave_job",
+    "click_apply",
+    "confirm_apply",
+    "mask_job",
+]
 
 def check_date_le_now(date: datetime | None) -> datetime | None:
     if date is None:

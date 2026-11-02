@@ -11,7 +11,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session, aliased
 
 from app.models import JobOffer, StudentOfferInteraction, StudentProfile, User
-from app.schemas.event import EventType
+from app.schemas.interaction import InteractionType
 
 SIMILAR_OFFERS_WINDOW = timedelta(days=30)
 SIMILARITY_WEIGHT = 1.0
@@ -24,7 +24,7 @@ INTERACTION_WEIGHTS = {
     "applied_at": 8.0,
 }
 
-EVENT_STATES = {
+INTERACTION_STATES = {
     "click_job": "clicked_at",
     "view_job": "viewed_10s_at",
     "save_job": "saved_at",
@@ -201,11 +201,11 @@ def create_offer_embedding(jobOffer: JobOffer, request: Request):
 # Hooks
 
 
-def on_new_event(
+def on_new_interaction(
     session: Session,
     student: StudentProfile,
     job_offer: JobOffer,
-    event_type: EventType,
+    interaction: StudentOfferInteraction,
     dwell_time_seconds: int | None = None,
 ) -> StudentOfferInteraction:
     """

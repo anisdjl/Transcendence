@@ -57,8 +57,6 @@ class StudentOfferInteraction(Base):
 
     job_offer: Mapped["JobOffer"] = relationship(back_populates="interactions")
 
-    job_offer: Mapped["JobOffer"] = relationship(back_populates="interactions")
-
     __table_args__ = (
         CheckConstraint("score >= 0", name="ck_student_offer_interaction_score"),
     )
