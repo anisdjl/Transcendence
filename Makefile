@@ -8,6 +8,8 @@ RUN_BACKEND := $(COMPOSE) run --rm backend
 # To run without the db (tests and lint)
 RUN_BACKEND_NODEPS := $(COMPOSE) run --rm --no-deps backend
 
+TEST_DB := transcendance_test_db
+
 all: up
 
 up: secrets
@@ -36,10 +38,25 @@ format:
 	$(RUN_BACKEND_NODEPS) ruff format .
 	$(RUN_BACKEND_NODEPS) ruff check --fix .
 
-test:
+# Disposable postgres for the tests: in memory, deleted when stopped
+test-db:
+	@podman container exists $(TEST_DB) || podman run -d --rm --name $(TEST_DB) \
+		--tmpfs /var/lib/postgresql/data:rw,mode=0777 \
+		-e POSTGRES_USER=test -e POSTGRES_PASSWORD=test -e POSTGRES_DB=transcendance_test \
+		-p 127.0.0.1:55432:5432 docker.io/pgvector/pgvector:pg17 \
+		postgres -c timezone=Europe/Paris
+	@until podman exec $(TEST_DB) pg_isready -q -h 127.0.0.1 -U test -d transcendance_test; do sleep 1; done
+
+test-db-down:
+	-podman stop $(TEST_DB)
+
+test: test-db
 	cd backend && uv run pytest -v
 
-test-auth:
+test-cov: test-db
+	cd backend && uv run pytest --cov --cov-report=term-missing
+
+test-auth: test-db
 	cd backend && uv run pytest -v tests/test_auth.py tests/test_2fa.py
 
 # Delete Python caches
@@ -55,4 +72,4 @@ re: down all
 # Warning: delete the volumes
 reset: fclean all
 
-.PHONY: all up secrets down build logs lint format clean fclean re reset test test-auth test-cov up down build logs
+.PHONY: all up secrets down build logs lint format clean fclean re reset test test-db test-db-down test-auth test-cov up down build logs

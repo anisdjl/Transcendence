@@ -15,12 +15,11 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
+from app.dependencies import get_current_user, get_db
 from app.settings import settings
 
-from ..database import get_db
 from ..models import StudentProfile, User
 from ..ratelimiting import limiter
-from .users import get_current_user
 
 FORTY_TWO_URL_ME = "https://api.intra.42.fr/v2/me"
 FORTY_TWO_TOKEN_URL = "https://api.intra.42.fr/oauth/token"
@@ -114,7 +113,8 @@ def create_access_token(data: dict, expires_delta: timedelta | None = None):
     return encoded_jwt
 
 
-@router.post("/register/student", status_code=status.HTTP_201_CREATED)
+@router.post("/register/student",
+             status_code=status.HTTP_201_CREATED)
 @limiter.limit("10/minute")
 def register_student(
     user: Register_stud,
@@ -122,8 +122,13 @@ def register_student(
     response: Response,
     db: Annotated[Session, Depends(get_db)],
 ):
-    """Register the new user, check if the email, \
-login is not already used / check the psw if it contains maj min num"""
+    """
+        Register the new user as a student.
+
+        - Check if the email, login is not already used;
+        - Check the password format validity;
+        - Initialize the student profile;
+    """
 
     if validate_password(user.password) is False:
         raise HTTPException(
@@ -155,6 +160,11 @@ login is not already used / check the psw if it contains maj min num"""
             cursus=True,
             level=user.level,
             campus=user.campus,
+            phone=user.phone,
+            bio=user.bio,
+            created_at=datetime.now(),
+            updated_at=datetime.now(),
+            # Should we add any other init values ?
         ),
     )
 
@@ -216,6 +226,8 @@ def register_staff(
         email=user.email,
         password_hash=hashed_password,
         role="staff",
+        created_at=datetime.now(),
+        updated_at=datetime.now(),
     )
     db.add(new_user)
     db.commit()
@@ -465,15 +477,15 @@ async def login_with_42(
                 expires_delta=timedelta(minutes=5),
             )
 
-        response.set_cookie(
-            key="temp_auth_token",
-            value=tmp_token,
-            httponly=True,  # empeche le vol du cookie le navigateur ne le donneras jamais
-            secure=True,  # il ne renvoie jamais le cookie si la connexion n'est pas chiffre https
-            samesite="lax",  # empeche le cookie de voyager si la requete vient d'un autre site
-            max_age=300,
-        )
-        return {"require_2fa": True}
+            response.set_cookie(
+                key="temp_auth_token",
+                value=tmp_token,
+                httponly=True,  # empeche le vol du cookie le navigateur ne le donneras jamais
+                secure=True,  # il ne renvoie jamais le cookie si la connexion n'est pas chiffre https
+                samesite="lax",  # empeche le cookie de voyager si la requete vient d'un autre site
+                max_age=300,
+            )
+            return {"require_2fa": True}
 
         jwt_token = create_access_token(data={"sub": str(user.id)})
 
