@@ -6,7 +6,7 @@ from fastapi import APIRouter
 
 from app.routers.profile import education, student, work_experiences
 
-router = APIRouter(prefix="/profile", tags=["profile"])
-router.include_router(student.router)
-router.include_router(work_experiences.router, prefix="/work-experiences")
-router.include_router(education.router, prefix="/education")
+router = APIRouter(tags=["profile"])
+router.include_router(student.router, prefix="/profile")
+router.include_router(work_experiences.router, prefix="/profile/work-experiences")
+router.include_router(education.router, prefix="/profile/education")

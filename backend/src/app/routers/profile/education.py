@@ -2,10 +2,11 @@
 Endpoints for education.
 """
 
-from fastapi import APIRouter, Response, status
+from fastapi import APIRouter, Request, Response, status
 
-from app.dependencies import DbDep, StudentDep
+from app.dependencies import CurrentUserDep, DbDep, StudentDep
 from app.models import Education
+from app.reco import hooks
 from app.schemas.student_education import EducationIn, EducationOut, EducationUpdate
 from app.services.profile import _apply_update, _get_owned
 
@@ -21,12 +22,18 @@ def get_education_list(profile: StudentDep) -> list[EducationOut]:
 
 
 @router.post("", response_model=EducationOut, status_code=status.HTTP_201_CREATED)
-def post_education(education_in: EducationIn, profile: StudentDep, db:DbDep
+def post_education(
+    education_in: EducationIn,
+    profile: StudentDep,
+    db:DbDep,
+    current_user: CurrentUserDep,
+    request: Request
 ) -> EducationOut:
     item = Education(**education_in.model_dump())
     profile.education.append(item)
 
     # > Update user profile embedding HERE
+    hooks.on_user_update(current_user, request)
 
     db.commit()
     db.refresh(item)
@@ -39,12 +46,15 @@ def patch_education(
     education_id: int,
     education_update: EducationUpdate,
     profile: StudentDep,
-    db: DbDep
+    db: DbDep,
+    current_user: CurrentUserDep,
+    request: Request
 ) -> EducationOut:
     item = _get_owned(db, Education, education_id, profile)
     _apply_update(item, education_update)
 
     # > Update user profile embedding HERE
+    hooks.on_user_update(current_user, request)
 
     db.commit()
     db.refresh(item)
