@@ -176,7 +176,7 @@ class JobOfferOut(BaseModel):
     company: CompanySummary
     # import_data: C'est quoi ?
     # experience: ExperienceOut  # ?
-    location: LocationOut
+    location: LocationOut | None = None
     # skills: list[JobSkill]
 
 

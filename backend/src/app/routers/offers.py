@@ -95,13 +95,12 @@ def get_saved_offers(
         )
         .join(StudentProfile, StudentProfile.id == StudentOfferInteraction.student_id)
         .where(
-            StudentProfile.user_id == current_user.student_profile.id,
+            StudentProfile.user_id == current_user.id,
             JobOffer.is_confirmed.is_(True),
             StudentOfferInteraction.saved_at.is_not(None),
             StudentOfferInteraction.masked_at.is_(None),
         )
-        .order_by(StudentOfferInteraction.saved_at)
-        .desc()
+        .order_by(StudentOfferInteraction.saved_at.desc())
     )
 
     print(stmt)
@@ -134,13 +133,12 @@ def get_applied_offers(
         )
         .join(StudentProfile, StudentProfile.id == StudentOfferInteraction.student_id)
         .where(
-            StudentProfile.user_id == current_user.student_profile.id,
+            StudentProfile.user_id == current_user.id,
             JobOffer.is_confirmed.is_(True),
             StudentOfferInteraction.applied_at.is_not(None),
             StudentOfferInteraction.masked_at.is_(None),
         )
-        .order_by(StudentOfferInteraction.applied_at)
-        .desc()
+        .order_by(StudentOfferInteraction.applied_at.desc())
     )
 
     print(stmt)
@@ -212,7 +210,7 @@ def create_job_offer(
     Returns the job offer with its ID.
     """
 
-    db_offer = JobOffer(**offer.model_dump(exclude={"skill_ids"}))
+    db_offer = JobOffer(**offer.model_dump(exclude={"skill_ids", "company", "location"}))
 
     if offer.skill_ids:
         skills = db.scalars(select(Skill).where(Skill.id.in_(offer.skill_ids))).all()
