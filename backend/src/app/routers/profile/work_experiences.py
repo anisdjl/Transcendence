@@ -71,9 +71,12 @@ def patch_work_experience(
 def delete_work_experience(
     experience_id: int,
     profile: StudentDep,
-    db: DbDep
+    db: DbDep,
+    current_user: CurrentUserDep,
+    request: Request
 ) -> Response:
     item = _get_owned(db, WorkExperience, experience_id, profile)
+    hooks.on_user_update(current_user, request)
     db.delete(item)
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
