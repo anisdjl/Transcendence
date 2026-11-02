@@ -76,7 +76,7 @@ def delete_work_experience(
     request: Request
 ) -> Response:
     item = _get_owned(db, WorkExperience, experience_id, profile)
+    profile.work_experiences.remove(item)
     hooks.on_user_update(current_user, request)
-    db.delete(item)
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
