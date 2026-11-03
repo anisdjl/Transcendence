@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 08:40:54 by arouland          #+#    #+#             */
-/*   Updated: 2026/10/27 15:57:27 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/02 21:12:45 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -58,7 +58,7 @@ const navigationItems = [
 export default function Sidebar()
 {
     const { t } = useTranslation();
-    const { user, logout } = useAuth();
+    const { user } = useAuth();
     
     let name = "";
     let role = t("login.guest");
@@ -127,11 +127,7 @@ export default function Sidebar()
                             </Link>
                         )}
 
-                        {user ? (
-                            <button type="button" onClick={logout} className={authButtonClass}>
-                                {t("login.logout")}
-                            </button>
-                            ) : (
+                        {!user && (
                             <Link to="/login" className={authButtonClass}>
                                 {t("login.submit")}
                             </Link>

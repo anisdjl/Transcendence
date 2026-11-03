@@ -6,11 +6,11 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/23 22:25:01 by arouland          #+#    #+#             */
-/*   Updated: 2026/10/28 19:17:26 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/02 21:11:11 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 
 type AuthUser = {
@@ -31,7 +31,7 @@ type AuthContextValue = {
     loading: boolean;
     sessionError: boolean;
     login: (identifier: string, password: string, code?: string) => Promise<boolean>;
-    // logout: () => void;
+    loginWith42: (code: string) => Promise<boolean>;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -140,8 +140,36 @@ export function AuthProvider({ children }: { children: ReactNode })
         return false;
     }
 
+    const loginWith42 = useCallback(async (code: string): Promise<boolean> => {
+        const response = await fetch("/api/auth/42/login", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ code }),
+        });
+
+        if (!response.ok)
+            throw new Error("oauthFailed");
+
+        const data = await response.json();
+
+        if (data.require_2fa === true)
+            return true;
+
+        const profile = await getProfile();
+        if (!profile)
+            throw new Error("profileFailed");
+
+        setUser(profile);
+        setSessionError(false);
+
+        return false;
+    }, [])
+
     return (
-        <AuthContext.Provider value={{ user, loading, sessionError, login }}>
+        <AuthContext.Provider value={{ user, loading, sessionError, login, loginWith42 }}>
             {children}
         </AuthContext.Provider>
     );
