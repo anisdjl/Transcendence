@@ -35,7 +35,7 @@ def get_current_admin_staff_user(
     credentials_execption = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Could not validate credentials",
-        headers={"WWW-authentificate": "Bearer"},
+        headers={"WWW-authenticate": "Bearer"},
     )
 
     if not access_token:
@@ -56,8 +56,8 @@ def get_current_admin_staff_user(
 
     user = db.get(User, int(user_id))
 
-    if not user or user.role != "staff" and user.role != "admin":
-        raise credentials_execption
+    if not user or user.role not in ("staff", "admin"):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="This access is restrained to staff members")
 
     return user
 
