@@ -71,11 +71,6 @@ export default function OffersPage()
         setPage(1);
     }
 
-    function handleAccept(id: number)
-    {
-    
-    }
-
     return (
         <>        
             <header className="flex min-h-12 flex-wrap items-center justify-between gap-4">

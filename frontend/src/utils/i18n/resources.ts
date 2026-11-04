@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/09 18:40:10 by arouland          #+#    #+#             */
-/*   Updated: 2026/10/27 16:43:06 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/02 21:22:59 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -98,6 +98,19 @@ export const resources = {
         serverError: "La connexion n’a pas pu aboutir. Réessayez.",
         guest: "Visiteur",
         logout: "Se déconnecter",
+        with42: "Se connecter avec 42",
+        or: "ou",
+        checkingSession: "Vérification de la session…",
+        sessionFailed: "Impossible de vérifier ta session.",
+        retry: "Réessayer",
+        codeLabel: "Code de vérification",
+        codeHint: "Saisis le code à 6 chiffres de ton application d’authentification.",
+        verifyCode: "Vérifier le code",
+        restart: "Recommencer la connexion",
+        invalidCode: "Le code est invalide. Saisis un code à 6 chiffres valide.",
+        codeExpired: "La vérification a expiré. Recommence la connexion.",
+        oauthUnavailable: "La connexion 42 n’est pas encore configurée.",
+        oauthFailed: "La connexion avec 42 n’a pas abouti. Recommence la connexion.",
       },
       roles: {
         student: "Étudiant",
@@ -201,6 +214,19 @@ export const resources = {
         serverError: "Sign-in could not be completed. Please try again.",
         guest: "Guest",
         logout: "Log out",
+        with42: "Log in with 42",
+        or: "or",
+        checkingSession: "Checking your session…",
+        sessionFailed: "Unable to check your session.",
+        retry: "Try again",
+        codeLabel: "Verification code",
+        codeHint: "Enter the 6-digit code from your authenticator app.",
+        verifyCode: "Verify code",
+        restart: "Restart sign-in",
+        invalidCode: "The code is invalid. Enter a valid 6-digit code.",
+        codeExpired: "Verification expired. Please sign in again.",
+        oauthUnavailable: "42 sign-in is not configured yet.",
+        oauthFailed: "42 sign-in failed. Please restart sign-in.",
       },
       roles: {
         student: "Student",
@@ -304,6 +330,19 @@ export const resources = {
         serverError: "No se pudo completar el inicio de sesión. Inténtalo de nuevo.",
         guest: "Visitante",
         logout: "Cerrar sesión",
+        with42: "Iniciar sesión con 42",
+        or: "o",
+        checkingSession: "Comprobando tu sesión…",
+        sessionFailed: "No se pudo comprobar tu sesión.",
+        retry: "Reintentar",
+        codeLabel: "Código de verificación",
+        codeHint: "Introduce el código de 6 dígitos de tu aplicación de autenticación.",
+        verifyCode: "Verificar el código",
+        restart: "Reiniciar el inicio de sesión",
+        invalidCode: "El código no es válido. Introduce un código válido de 6 dígitos.",
+        codeExpired: "La verificación ha caducado. Vuelve a iniciar sesión.",
+        oauthUnavailable: "El inicio de sesión con 42 aún no está configurado.",
+        oauthFailed: "No se pudo iniciar sesión con 42. Vuelve a intentarlo.",
       },
       roles: {
         student: "Estudiante",
