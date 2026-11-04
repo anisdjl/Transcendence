@@ -55,24 +55,48 @@ export default function PendingPage()
         console.log("Recherche validée : ", criterias);
         // ICI FUTURE REQUETE DES OFFRES -> ON FETCHERA LA ROUTE
     }
-
-    function handleSaveSearch(criterias: OfferSearch)
-    {
-        console.log("recherche à sauvegarder:", criterias);
-        // A BRANCHER PAR LA SUITE
-    }
-
-    function handleToggleSaved(id: number) 
-    {
-        setOffers((current) => current.map((offer) => offer.id === id ? {...offer, is_saved: !offer.is_saved} : offer,),);
-    }
-
     function handlePageSizeChange(value: number)
     {
         setPageSize(value);
         setPage(1);
+		}
+    function handleSaveSearch(criterias: OfferSearch)
+    {
+        console.log("recherche à sauvegarder:", criterias);
     }
 
+    async function reviewOffer(id: number, action: "accept" | "reject")
+    {
+        const response = await fetch(`/api/admin/offers/${id}/${action}`, {
+            method: "PATCH",
+            credentials: "include",
+        });
+
+        if (!response.ok)
+        {
+            throw new Error(`Impossible de ${action === "accept" ? "accepter" : "rejeter"} l'offre (${response.status})`);
+        }
+
+        setOffers((current) => current.filter((offer) => offer.id !== id));
+        setTotalOffers((current) => Math.max(0, current - 1));
+        setPageCount(Math.max(1, Math.ceil(Math.max(0, totalOffers - 1) / pageSize)));
+    }
+
+    function handleAccept(id: number)
+    {
+        reviewOffer(id, "accept").catch((error) =>
+        {
+            console.error("Offer acceptance failed", error);
+        });
+    }
+
+    function handleReject(id: number)
+    {
+        reviewOffer(id, "reject").catch((error) =>
+        {
+            console.error("Offer rejection failed", error);
+        });
+    }
     return (
         <>        
             <header className="flex min-h-12 flex-wrap items-center justify-between gap-4">
@@ -106,7 +130,11 @@ export default function PendingPage()
                     <ul aria-label={t("pages.offers")} className="flex min-w-0 flex-col gap-3">
                         {visibleOffers.map((offer) => (
                             <li key={offer.id} className="min-w-0">
-                                <JobCardPending offer={offer} onToggleSaved={handleToggleSaved} />
+                                <JobCardPending
+                                    offer={offer}
+                                    onAccept={handleAccept}
+                                    onReject={handleReject}
+                                />
                             </li>
                         ))}
                     </ul>
