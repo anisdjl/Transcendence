@@ -1,9 +1,8 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import SearchBar from "../../components/SearchBar"
 import type {OfferSearch} from "../../components/SearchBar"
 import JobCardPending from "../../components/JobCardPending";
-import { mockJobOffers } from "../../utils/mockJobOffers";
 import { contractOptions, locationOptions, skillOptions, experienceOptions } from "../../utils/TEMPofferFilterOptions";
 import type { JobOfferAdmin } from "../../types/jobOffer";
 import { getPendingOffers } from "../../api/PendingOffers";
@@ -16,7 +15,7 @@ const focusStyle = "focus-visible:outline-2 focus-visible:outline-offset-2 focus
 export default function PendingPage()
 {
     const { t } = useTranslation();
-    const [offers, setOffers] = useState<JobOfferAdmin[]>([]);
+  const [offers, setOffers] = useState<JobOfferAdmin[]>([]);
     const [search, setSearch] = useState<OfferSearch>({
         query: "",
         contractTypeIds: [],
@@ -30,6 +29,18 @@ export default function PendingPage()
 
     const [totalOffers, setTotalOffers] = useState(0);
     const [pageCount, setPageCount] = useState(1);
+  useEffect(() =>
+  {
+    getPendingOffers().then((data) =>
+    {
+        setOffers(data.items);
+        setTotalOffers(data.total);
+        setPageCount(data.total_pages);
+    }).catch((error) =>
+    {
+                console.error("Offers not recuperable", error);
+    });
+    }, []);
     const currentPage = Math.min(Math.max(1, page), pageCount);
     const startIndex = (currentPage - 1) * pageSize;
     const visibleOffers = offers.slice(startIndex, startIndex + pageSize);
