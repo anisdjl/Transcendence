@@ -11,6 +11,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session, aliased
 
 from app.models import JobOffer, StudentOfferInteraction, StudentProfile, User
+from app.services.offers import job_offer_out_options
 
 SIMILAR_OFFERS_WINDOW = timedelta(days=30)
 
@@ -358,6 +359,11 @@ def on_get_similar_jobOffers(
     )
 
     offers_alias = aliased(JobOffer, subquery_pool)
-    stmt = select(offers_alias).order_by(score.desc()).limit(k)
+    stmt = (
+        select(offers_alias)
+        .options(*job_offer_out_options(offers_alias))
+        .order_by(score.desc())
+        .limit(k)
+    )
 
     return list(session.scalars(stmt).all())

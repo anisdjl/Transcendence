@@ -17,6 +17,8 @@ from pydantic import (
 from app.schemas.interaction import (
     StudentOfferInteractionOut,
 )
+from app.schemas.student_contract_type import ContractTypeOut
+from app.schemas.student_skill import SkillOut
 
 # from app.schemas.skill import JobSkill
 
@@ -47,32 +49,48 @@ def check_date_le_now(date: datetime | None) -> datetime | None:
 
 # Helper Classes
 
-class ContractTypeOut(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    id: int
-    name: str
-
-
-class ContractType(BaseModel):
-    id: int
-    name: str = Field(min_length=1, max_length=120)
-
-
-class CompanySummary(BaseModel):
+class CompanyOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
     name: str
     url_website: str | None = None
+    url_logo: str | None = None
 
 
 class LocationOut(BaseModel):
-    """
-    A completer
-    """
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+    code_postal: str | None = None
+    department_code: str
+    latitude: float | None = None
+    longitude: float | None = None
 
 
+class JobRoleOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    code: str
+    name: str
+
+
+class EXperienceOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+    min_years: int | None = None
+    max_years: int | None = None
+
+
+class JobSkillOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    skill: SkillOut
+    is_necessary: bool
 
 # Pydantic Model for JobOfferIn
 
@@ -145,7 +163,6 @@ class JobOfferUpdate(BaseModel):
 
 # Pydantic Models for JobOfferOut:
 
-
 class JobOfferOut(BaseModel):
     """
     Common base JobOfferOut class for students and staff members.
@@ -154,12 +171,6 @@ class JobOfferOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
-    company_id: int
-    location_id: int | None = None
-    job_role_id: int | None = None  # c'est quoi?
-    contract_type_id: int | None = None  # lie a student contract type ?
-    experience_id: int | None = None  # peut etre pas utile?
-
     title: str
     description: str
     remote_level: Literal[0, 1, 2] | None = None  # 0, 1 ou 2
@@ -173,11 +184,13 @@ class JobOfferOut(BaseModel):
     closed_at: datetime | None = None
     created_at: datetime
     updated_at: datetime
-    company: CompanySummary
-    # import_data: C'est quoi ?
-    # experience: ExperienceOut  # ?
+    company: CompanyOut
     location: LocationOut | None = None
-    # skills: list[JobSkill]
+    contract_type: ContractTypeOut | None = None
+    job_role: JobRoleOut | None = None
+    experience: EXperienceOut | None = None
+    skills: list[JobSkillOut] = []
+    # import_data: C'est quoi ?
 
 
 class JobOfferOutStaff(JobOfferOut):

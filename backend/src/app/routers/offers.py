@@ -30,6 +30,7 @@ from app.models import (
 )
 from app.reco import hooks
 from app.schemas.offers import JobOfferIn, JobOfferOut
+from app.services.offers import job_offer_out_options
 
 router = APIRouter(
     prefix="/offers", tags=["offers"], responses={404: {"description": "Not found"}}
@@ -89,7 +90,7 @@ def get_saved_offers(
         )
 
     stmt = (
-        select(JobOffer)
+        select(JobOffer).options(*job_offer_out_options())
         .join(
             StudentOfferInteraction, JobOffer.id == StudentOfferInteraction.job_offer_id
         )
@@ -127,7 +128,7 @@ def get_applied_offers(
         )
 
     stmt = (
-        select(JobOffer)
+        select(JobOffer).options(*job_offer_out_options())
         .join(
             StudentOfferInteraction, JobOffer.id == StudentOfferInteraction.job_offer_id
         )
@@ -187,7 +188,7 @@ def get_job_offer_by_id(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Only students can get an offer",
         )
-    job_offer = db.get(JobOffer, offer_id)
+    job_offer = db.get(JobOffer, offer_id, options=job_offer_out_options())
     if job_offer is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Offer not found"
@@ -225,9 +226,11 @@ def create_job_offer(
 
     db.add(db_offer)
     db.commit()
-    db.refresh(db_offer)
-
-    return db_offer
+    return db.scalars(
+        select(JobOffer)
+        .where(JobOffer.id == db_offer.id)
+        .options(*job_offer_out_options())
+    ).one()
 
 
 # -------------------------------------------------------------- #
