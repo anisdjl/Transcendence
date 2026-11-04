@@ -32,7 +32,7 @@ from app.reco import hooks
 from app.schemas.offers import JobOfferIn, JobOfferOut
 
 router = APIRouter(
-    prefix="/offers", tags=["offers"], responses={404: {"description": "Not found"}}
+    prefix="/api/offers", tags=["offers"], responses={404: {"description": "Not found"}}
 )
 
 
