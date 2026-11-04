@@ -2,7 +2,7 @@
 pydantic contracts for HTTP requests check.
 """
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Annotated, Literal
 
 from pydantic import (
@@ -47,6 +47,12 @@ def check_date_le_now(date: datetime | None) -> datetime | None:
 
 # Helper Classes
 
+class ContractTypeOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+
 
 class ContractType(BaseModel):
     id: int
@@ -65,7 +71,6 @@ class LocationOut(BaseModel):
     """
     A completer
     """
-
 
 
 # Pydantic Model for JobOfferIn
@@ -158,7 +163,7 @@ class JobOfferOut(BaseModel):
     description: str
     remote_level: Literal[0, 1, 2] | None = None  # 0, 1 ou 2
     application_url: HttpUrl
-    start_date: datetime
+    start_date: date
     salary_min: int | None = None
     salary_max: int | None = None
     active: bool
@@ -170,7 +175,7 @@ class JobOfferOut(BaseModel):
     company: CompanySummary
     # import_data: C'est quoi ?
     # experience: ExperienceOut  # ?
-    location: LocationOut
+    location: LocationOut | None = None
     # skills: list[JobSkill]
 
 
@@ -184,7 +189,7 @@ class JobOfferOutStaff(JobOfferOut):
 
     model_config = ConfigDict(from_attributes=True)
 
-    submitted_by_user_id: int
+    submitted_by_user_id: int | None = None
     is_confirmed: bool
     interactions: list[StudentOfferInteractionOut] | None = None
 

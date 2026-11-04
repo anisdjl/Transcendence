@@ -7,7 +7,7 @@ from app.settings import settings
 from uuid import uuid4
 
 from ..database import get_db
-from .users import get_current_user
+from app.dependencies import get_current_user
 from ..models import StudentProfile, User
 from pathlib import Path
 

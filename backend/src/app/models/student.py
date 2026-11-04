@@ -78,11 +78,13 @@ class StudentProfile(Base):
         back_populates="student_profile",
         cascade="all, delete-orphan",
         passive_deletes=True,
+        order_by="(WorkExperience.end_date.desc().nulls_first(),WorkExperience.start_date.desc())",
     )
     education: Mapped[list["Education"]] = relationship(
         back_populates="student_profile",
         cascade="all, delete-orphan",
         passive_deletes=True,
+        order_by="(Education.end_date.desc().nulls_first(),Education.start_date.desc())",
     )
     skills: Mapped[list["StudentSkill"]] = relationship(
         back_populates="student_profile",

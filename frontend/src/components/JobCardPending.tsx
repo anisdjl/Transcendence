@@ -13,6 +13,7 @@ const tagClassName = `
     text-xs leading-[17px] font-medium text-muted
     [overflow-wrap:anywhere]`;
 
+
 export default function JobCardPending({offer, onToggleSaved} : JobCardProps)
 {
     const { t, i18n } = useTranslation();

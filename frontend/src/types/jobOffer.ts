@@ -10,7 +10,8 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-export interface JobOffer {
+export interface JobOffer
+{
     id: number;
     external_id: string | null;
     title: string;
@@ -72,4 +73,10 @@ export interface JobOffer {
 
     is_saved: boolean;
     
+}
+
+export interface JobOfferAdmin extends JobOffer
+{
+  // submitted_by_user_id: number | null;  si recherche d'etudiant
+  is_confirmed: boolean;
 }

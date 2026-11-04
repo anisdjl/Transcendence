@@ -5,6 +5,8 @@ import type {OfferSearch} from "../../components/SearchBar"
 import JobCardPending from "../../components/JobCardPending";
 import { mockJobOffers } from "../../utils/mockJobOffers";
 import { contractOptions, locationOptions, skillOptions, experienceOptions } from "../../utils/TEMPofferFilterOptions";
+import type { JobOfferAdmin } from "../../types/jobOffer";
+import { getPendingOffers } from "../../api/PendingOffers";
 
 
 const PAGE_SIZES = [5, 10, 20, 50];
@@ -14,7 +16,7 @@ const focusStyle = "focus-visible:outline-2 focus-visible:outline-offset-2 focus
 export default function PendingPage()
 {
     const { t } = useTranslation();
-    const [offers, setOffers] = useState(mockJobOffers);
+    const [offers, setOffers] = useState<JobOfferAdmin[]>([]);
     const [search, setSearch] = useState<OfferSearch>({
         query: "",
         contractTypeIds: [],
@@ -26,8 +28,8 @@ export default function PendingPage()
     const [page, setPage] = useState(1);
     const [pageSize, setPageSize] = useState(10);
 
-    const totalOffers = offers.length;
-    const pageCount = Math.max(1, Math.ceil(totalOffers / pageSize));
+    const [totalOffers, setTotalOffers] = useState(0);
+    const [pageCount, setPageCount] = useState(1);
     const currentPage = Math.min(Math.max(1, page), pageCount);
     const startIndex = (currentPage - 1) * pageSize;
     const visibleOffers = offers.slice(startIndex, startIndex + pageSize);

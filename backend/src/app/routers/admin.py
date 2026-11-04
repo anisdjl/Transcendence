@@ -4,12 +4,13 @@ from jwt.exceptions import PyJWTError
 from pydantic import BaseModel
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
+from datetime import date, datetime, timezone
 
 from ..database import get_db
 from ..models import JobOffer, User
 from ..settings import settings
 
-router = APIRouter(prefix="/api/admin", tags=["admin"])
+router = APIRouter(prefix="/admin", tags=["admin"])
 
 
 class AdminStatsOverviw(BaseModel):
@@ -62,7 +63,7 @@ def get_current_admin_staff_user(
     return user
 
 
-@router.post("/dashboard", response_model=AdminDashboardResponse)
+@router.post("/dashboard/analytics", response_model=AdminDashboardResponse)
 def update_admin(
     user: User = Depends(get_current_admin_staff_user), db: Session = Depends(get_db)
 ):
@@ -70,17 +71,35 @@ def update_admin(
     pending_offers_count = db.scalar(
         select(func.count(JobOffer.id)).where(JobOffer.is_confirmed == False)
     )
-    pending_offers = db.scalars(
-        select(JobOffer)
-        .where(JobOffer.is_confirmed == False)
-        .order_by(JobOffer.created_at.desc())
-        .limit(10)  # je ne suis pas sur de la limite
-    ).all()
     total_offers_count = db.scalar(select(func.count(JobOffer.id)))
     return {
         "stats": {
             "total_users": total_users,
             "pending_job_offers": pending_offers_count,
+			"total_offers_count": total_offers_count,
         },
-        "pending_offers": pending_offers,
     }
+
+
+def get_pending_offer(db: Session, offer_id: int) -> JobOffer:
+    offer = db.execute(select(JobOffer).where(JobOffer.id == offer_id).with_for_update()).scalar_one_or_none() #with pour eviter la concurrence
+    if offer is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail="Offer not found",)
+    if offer.is_confirmed or not offer.active:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT,detail="Offer already reviewed or closed",)
+    return offer
+
+
+@router.patch("/offers/{offer_id}/accept")
+def accept_offer(offer_id: int, user: User = Depends(get_current_admin_staff_user),db: Session = Depends(get_db)):
+    offer = get_pending_offer(db, offer_id)
+    offer.is_confirmed = True
+    db.commit()
+
+
+@router.patch("/offers/{offer_id}/reject")
+def reject_offer(offer_id: int, user: User = Depends(get_current_admin_staff_user), db: Session = Depends(get_db)):
+    offer = get_pending_offer(db, offer_id)
+    offer.active = False
+    offer.closed_at = datetime.now(timezone.utc) #on garde en archive pour l'instant les offres, on supprime si pas d'utilisation
+    db.commit()
