@@ -10,7 +10,7 @@ from app.schemas.student import StudentProfileOut, StudentProfileUpdate
 
 
 class UserUpdate(BaseModel):
-    model_config = ConfigDict(extra='forbid')
+    model_config = ConfigDict(extra="forbid")
 
     email: EmailStr | None = None
     student_update: StudentProfileUpdate | None = None

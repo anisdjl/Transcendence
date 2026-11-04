@@ -210,7 +210,9 @@ def create_job_offer(
     Returns the job offer with its ID.
     """
 
-    db_offer = JobOffer(**offer.model_dump(exclude={"skill_ids", "company", "location"}))
+    db_offer = JobOffer(
+        **offer.model_dump(exclude={"skill_ids", "company", "location"})
+    )
 
     if offer.skill_ids:
         skills = db.scalars(select(Skill).where(Skill.id.in_(offer.skill_ids))).all()

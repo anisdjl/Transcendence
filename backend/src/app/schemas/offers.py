@@ -47,6 +47,7 @@ def check_date_le_now(date: datetime | None) -> datetime | None:
 
 # Helper Classes
 
+
 class ContractTypeOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

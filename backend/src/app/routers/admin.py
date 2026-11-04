@@ -57,7 +57,10 @@ def get_current_admin_staff_user(
     user = db.get(User, int(user_id))
 
     if not user or user.role not in ("staff", "admin"):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="This access is restrained to staff members")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="This access is restrained to staff members",
+        )
 
     return user
 
@@ -75,6 +78,6 @@ def update_admin(
         "stats": {
             "total_users": total_users,
             "pending_job_offers": pending_offers_count,
-			"total_offers_count": total_offers_count,
+            "total_offers_count": total_offers_count,
         },
     }

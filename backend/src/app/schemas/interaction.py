@@ -20,6 +20,7 @@ def check_date_le_now(date: datetime | None) -> datetime | None:
         )
     return date
 
+
 InteractionDate = Annotated[AwareDatetime | None, AfterValidator(check_date_le_now)]
 
 
