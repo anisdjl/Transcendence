@@ -275,32 +275,26 @@ def on_new_interaction(
 
 
 def on_user_create(user: User, request: Request):
-    print("Hook called: on_user_create")
     create_user_embedding(user, request)
 
 
 def on_user_update(user: User, request: Request):
-    print("Hook called: on_user_update")
     create_user_embedding(user, request)
 
 
 def on_user_delete(user: User, request: Request):
-    print("Hook called: on_user_delete")
-
+    pass
 
 def on_jobOffer_create(jobOffer: JobOffer, request: Request):
-    print("Hook called: on_jobOffer_create")
     create_offer_embedding(jobOffer, request)
 
 
 def on_jobOffer_update(jobOffer: JobOffer, request: Request):
-    print("Hook called: on_jobOffer_update")
     create_offer_embedding(jobOffer, request)
 
 
 def on_jobOffer_delete(jobOffer: JobOffer, request: Request):
-    print("Hook called: on_jobOffer_delete")
-
+    pass
 
 def on_get_similar_jobOffers(
     session: Session, jobOffer: JobOffer, student_id: int, k: int = 5

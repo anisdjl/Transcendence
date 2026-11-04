@@ -7,6 +7,7 @@ from typing import Annotated, Literal
 
 from pydantic import (
     AfterValidator,
+    AwareDatetime,
     BaseModel,
     ConfigDict,
     Field,
@@ -28,10 +29,9 @@ from app.schemas.student_skill import SkillOut
 def check_date_g_now(date: datetime | None) -> datetime | None:
     if date is None:
         return date
-    if date < datetime.now(date.tzinfo):
+    if date <= datetime.now(date.tzinfo):
         raise ValueError(
-            "The date time must be less\
- or equal to current date time."
+            "The date time must be after the current date time."
         )
     return date
 
@@ -97,8 +97,12 @@ class JobSkillOut(BaseModel):
 
 class JobOfferIn(BaseModel):
     """
-    Model received when a user wants to submit a new offer (staff and student).
+    Data that a user (student or staff) sends to submit a new offer.
+
+    The server sets: submitted_by_user_id, is_confirmed, active,
+    published_at, closed_at, created_at, updated_at.
     """
+    model_config = ConfigDict(extra='forbid', str_strip_withespace=True)
 
     # A mettre ici ?
     company_id: int
@@ -109,22 +113,16 @@ class JobOfferIn(BaseModel):
 
     title: Annotated[str, Field(min_length=1, max_length=120)]
     description: Annotated[str, Field(min_length=1, max_length=2000)]
-    remote_level: Annotated[Literal[0, 1, 2] | None, Field(default=None)]
+    remote_level:  Literal[0, 1, 2] | None = None
     application_url: HttpUrl
     start_date: Annotated[datetime, AfterValidator(check_date_g_now)]
-    salary_min: Annotated[int | None, Field(default=None, ge=0)]
-    salary_max: Annotated[int | None, Field(default=None, ge=0)]
-    active: Annotated[bool, Field(default=True)]
-    published_at: Annotated[datetime, AfterValidator(check_date_le_now)]
-    expires_at: datetime | None = None
-    closed_at: datetime | None = None
-    created_at: Annotated[datetime, AfterValidator(check_date_le_now)]
-    updated_at: Annotated[datetime, AfterValidator(check_date_le_now)]
-    company: CompanySummary
+    salary_min: Annotated[int | None, Field(ge=0)] = None
+    salary_max: Annotated[int | None, Field(ge=0)] = None
+    expires_at: Annotated[AwareDatetime | None, AfterValidator(check_date_g_now)] = None
+    skill_ids: list[int] = []
     # import_data: C'est quoi ?
     # experience: ExperienceOut  # ?
     location: LocationOut
-    skill_ids: list[int] = []
 
     # Validators:
     # check: start_date > now ?
@@ -135,16 +133,13 @@ class JobOfferIn(BaseModel):
     # check salary_min <= salary_max
 
     @model_validator(mode="after")
-    def check_fields(self) -> "JobOfferIn":
+    def check_salary_range(self) -> "JobOfferIn":
         if (
             self.salary_min is not None
             and self.salary_max is not None
             and self.salary_max < self.salary_min
         ):
-            raise ValueError(
-                "Salary Max should be greater or\
- equal to Salary Min"
-            )
+            raise ValueError("salary_max must be greater than or equal to salary_min")
         return self
 
 
@@ -174,7 +169,7 @@ class JobOfferOut(BaseModel):
     title: str
     description: str
     remote_level: Literal[0, 1, 2] | None = None  # 0, 1 ou 2
-    application_url: HttpUrl
+    application_url: str
     start_date: datetime
     salary_min: int | None = None
     salary_max: int | None = None
