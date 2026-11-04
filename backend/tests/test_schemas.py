@@ -305,27 +305,53 @@ def test_interaction_rejects_future_date(state):
 
 
 def offer_payload(**overrides) -> dict:
-    past = now() - timedelta(hours=1)
     return {
-        "company_id": 1,
+        "company": {"id": 1, "name": "Test Company"},
         "title": "Developpeur",
         "description": "Une offre",
         "application_url": "https://example.com/apply",
         "start_date": now() + timedelta(days=30),
-        "published_at": past,
-        "created_at": past,
-        "updated_at": past,
-        "company": {"id": 1, "name": "Test Company"},
-        "location": {},
         **overrides,
     }
 
 
 def test_offer_accepts_valid_payload():
     offer = JobOfferIn(**offer_payload())
-    assert offer.active is True
-    assert offer.skill_ids == []
+    assert offer.company.id == 1
+    assert offer.location is None
+    assert offer.skills == []
     assert offer.remote_level is None
+
+
+def test_offer_references_keep_only_the_id():
+    offer = JobOfferIn(
+        **offer_payload(
+            location={"id": 2, "name": "Paris", "department_code": "75"},
+            skills=[{"skill": {"id": 3, "name": "Python", "slug": "python"}}],
+        )
+    )
+    assert offer.location.model_dump() == {"id": 2}
+    assert offer.skills[0].skill.model_dump() == {"id": 3}
+    assert offer.skills[0].is_necessary is False
+
+
+@pytest.mark.parametrize(
+    "field",
+    [
+        "company_id",
+        "skill_ids",
+        "active",
+        "is_confirmed",
+        "submitted_by_user_id",
+        "published_at",
+        "closed_at",
+        "created_at",
+        "updated_at",
+    ],
+)
+def test_offer_rejects_server_and_legacy_fields(field):
+    with pytest.raises(ValidationError):
+        JobOfferIn(**offer_payload(**{field: None}))
 
 
 @pytest.mark.parametrize("field", ["salary_min", "salary_max"])
@@ -338,19 +364,13 @@ def test_offer_accepts_equal_salaries():
 
 
 def test_offer_rejects_salary_max_below_min():
-    with pytest.raises(ValidationError, match="Salary Max"):
+    with pytest.raises(ValidationError, match="salary_max"):
         JobOfferIn(**offer_payload(salary_min=40000, salary_max=30000))
 
 
 @pytest.mark.parametrize("remote_level", [0, 1, 2])
 def test_offer_accepts_known_remote_level(remote_level):
     assert JobOfferIn(**offer_payload(remote_level=remote_level))
-
-
-@pytest.mark.parametrize("field", ["published_at", "created_at", "updated_at"])
-def test_offer_rejects_future_date(field):
-    with pytest.raises(ValidationError):
-        JobOfferIn(**offer_payload(**{field: now() + timedelta(days=1)}))
 
 
 def test_offer_title_and_description_accept_max_length():
@@ -369,6 +389,8 @@ def test_offer_title_and_description_accept_max_length():
         {"description": "x" * 2001},
         {"salary_min": -1},
         {"salary_max": -1},
+        {"expires_at": now() - timedelta(days=1)},
+        {"company": {"name": "Sans id"}},
     ],
     ids=[
         "past_start_date",
@@ -380,6 +402,8 @@ def test_offer_title_and_description_accept_max_length():
         "too_long_description",
         "negative_salary_min",
         "negative_salary_max",
+        "past_expires_at",
+        "reference_without_id",
     ],
 )
 def test_offer_rejects_invalid_payload(overrides):
@@ -389,7 +413,7 @@ def test_offer_rejects_invalid_payload(overrides):
 
 @pytest.mark.parametrize(
     "field",
-    ["company_id", "title", "description", "application_url", "start_date"],
+    ["company", "title", "description", "application_url", "start_date"],
 )
 def test_offer_rejects_missing_required_field(field):
     payload = offer_payload()

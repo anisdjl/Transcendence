@@ -21,8 +21,6 @@ from app.schemas.interaction import (
 from app.schemas.student_contract_type import ContractTypeOut
 from app.schemas.student_skill import SkillOut
 
-# from app.schemas.skill import JobSkill
-
 # Date Validators
 
 
@@ -30,24 +28,12 @@ def check_date_g_now(date: datetime | None) -> datetime | None:
     if date is None:
         return date
     if date <= datetime.now(date.tzinfo):
-        raise ValueError(
-            "The date time must be after the current date time."
-        )
-    return date
-
-
-def check_date_le_now(date: datetime | None) -> datetime | None:
-    if date is None:
-        return date
-    if date > datetime.now(date.tzinfo):
-        raise ValueError(
-            "The date time must be less\
- or equal to current date time."
-        )
+        raise ValueError("The date time must be after the current date time.")
     return date
 
 
 # Helper Classes
+
 
 class CompanyOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -77,7 +63,7 @@ class JobRoleOut(BaseModel):
     name: str
 
 
-class EXperienceOut(BaseModel):
+class ExperienceOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
@@ -92,45 +78,58 @@ class JobSkillOut(BaseModel):
     skill: SkillOut
     is_necessary: bool
 
-# Pydantic Model for JobOfferIn
+
+# Pydantic Models for JobOfferIn
+
+
+class RefIn(BaseModel):
+    """
+    Reference to a row that already exists. The server reads only `id`.
+
+    Other fields (name, url_logo...) are ignored, so the frontend can send
+    the object it received from GET.
+    """
+
+    model_config = ConfigDict(extra="ignore")
+
+    id: int
+
+
+class JobSkillIn(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    skill: RefIn
+    is_necessary: bool = False
 
 
 class JobOfferIn(BaseModel):
     """
     Data that a user (student or staff) sends to submit a new offer.
 
+    Relationships use the same shape as JobOfferOut: the server reads only
+    their `id` and loads the rows from the database.
+
     The server sets: submitted_by_user_id, is_confirmed, active,
     published_at, closed_at, created_at, updated_at.
     """
-    model_config = ConfigDict(extra='forbid', str_strip_withespace=True)
 
-    # A mettre ici ?
-    company_id: int
-    location_id: int | None = None
-    job_role_id: int | None = None  # c'est quoi?
-    contract_type_id: int | None = None  # lie a student contract type ?
-    experience_id: int | None = None  # peut etre pas utile?
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    company: RefIn
+    location: RefIn | None = None
+    job_role: RefIn | None = None
+    contract_type: RefIn | None = None
+    experience: RefIn | None = None
+    skills: list[JobSkillIn] = []
 
     title: Annotated[str, Field(min_length=1, max_length=120)]
     description: Annotated[str, Field(min_length=1, max_length=2000)]
-    remote_level:  Literal[0, 1, 2] | None = None
+    remote_level: Literal[0, 1, 2] | None = None
     application_url: HttpUrl
     start_date: Annotated[datetime, AfterValidator(check_date_g_now)]
     salary_min: Annotated[int | None, Field(ge=0)] = None
     salary_max: Annotated[int | None, Field(ge=0)] = None
     expires_at: Annotated[AwareDatetime | None, AfterValidator(check_date_g_now)] = None
-    skill_ids: list[int] = []
-    # import_data: C'est quoi ?
-    # experience: ExperienceOut  # ?
-    location: LocationOut
-
-    # Validators:
-    # check: start_date > now ?
-    # check: published_at <= now
-    # check: updated_at >= created_at
-    # check updated_at <= now
-    # expires_at ? closed_at ?
-    # check salary_min <= salary_max
 
     @model_validator(mode="after")
     def check_salary_range(self) -> "JobOfferIn":
@@ -158,6 +157,7 @@ class JobOfferUpdate(BaseModel):
 
 # Pydantic Models for JobOfferOut:
 
+
 class JobOfferOut(BaseModel):
     """
     Common base JobOfferOut class for students and staff members.
@@ -183,7 +183,7 @@ class JobOfferOut(BaseModel):
     location: LocationOut | None = None
     contract_type: ContractTypeOut | None = None
     job_role: JobRoleOut | None = None
-    experience: EXperienceOut | None = None
+    experience: ExperienceOut | None = None
     skills: list[JobSkillOut] = []
     # import_data: C'est quoi ?
 

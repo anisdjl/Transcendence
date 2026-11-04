@@ -97,7 +97,8 @@ def get_saved_offers(
         )
 
     stmt = (
-        select(JobOffer).options(*job_offer_out_options())
+        select(JobOffer)
+        .options(*job_offer_out_options())
         .join(
             StudentOfferInteraction, JobOffer.id == StudentOfferInteraction.job_offer_id
         )
@@ -133,7 +134,8 @@ def get_applied_offers(
         )
 
     stmt = (
-        select(JobOffer).options(*job_offer_out_options())
+        select(JobOffer)
+        .options(*job_offer_out_options())
         .join(
             StudentOfferInteraction, JobOffer.id == StudentOfferInteraction.job_offer_id
         )
@@ -203,50 +205,70 @@ def get_job_offer_by_id(
 # Creation of a job offer (any user)                             #
 # -------------------------------------------------------------- #
 
+# Relationship name on JobOffer, model, label for the error message.
 _OFFER_REFERENCES = (
-    ("company_id", Company, "company"),
-    ("location_id", Location, "location"),
-    ("job_role_id", JobRole, "job role"),
-    ("contract_type_id", ContractType, "contract type"),
-    ("experience_id", Experience, "experience"),
+    ("company", Company, "company"),
+    ("location", Location, "location"),
+    ("job_role", JobRole, "job role"),
+    ("contract_type", ContractType, "contract type"),
+    ("experience", Experience, "experience"),
 )
+_REFERENCE_FIELDS = {field for field, _, _ in _OFFER_REFERENCES}
 
-def _check_offers_references(db: Session, offer: JobOfferIn) -> None:
+
+def _load_offer_references(db: Session, offer: JobOfferIn) -> dict:
+    """
+    Returns {relationship_name: row} for each reference in the offer.
+
+    422 if a referenced row does not exist.
+    """
+
+    rows = {}
     for field, model, label in _OFFER_REFERENCES:
-        ref_id = getattr(offer, field)
-        if ref_id is not None and db.get(model, ref_id) is None:
+        ref = getattr(offer, field)
+        if ref is None:
+            continue
+        row = db.get(model, ref.id)
+        if row is None:
             raise HTTPException(
                 status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                detail=f"Unkown {label} id"
+                detail=f"Unknown {label} id",
             )
+        rows[field] = row
+    return rows
+
 
 @router.post("/", response_model=JobOfferOut, status_code=status.HTTP_201_CREATED)
 def create_job_offer(
     offer: JobOfferIn,
     db: Annotated[Session, Depends(get_db)],
     current_user: CurrentUserDep,
-    request: Request
-) -> JobOfferOut:
+    request: Request,
+) -> JobOffer:
     """
     Creates a job offer submitted by the current user (student or staff).
 
     The offer is not confirmed: a staff member must review it.
     """
 
-    _check_offers_references(db, offer)
-
     db_offer = JobOffer(
-        **offer.model_dump(exclude={"skill_ids", "company", "location"}),
+        **offer.model_dump(exclude=_REFERENCE_FIELDS | {"skills", "application_url"}),
+        **_load_offer_references(db, offer),
         application_url=str(offer.application_url),
         submitted_by_user_id=current_user.id,
         is_confirmed=False,
         active=True,
-        published_at=datetime.now(UTC)
-        )
+        published_at=datetime.now(UTC),
+    )
 
-    if offer.skill_ids:
-        skills = fetch_by_ids(db, Skill, offer.skill_ids, "skill")
-        db_offer.skills = [JobSkill(skill=skill) for skill in skills]
+    # skill id -> is_necessary (a duplicated skill keeps its last value)
+    necessary_by_skill_id = {s.skill.id: s.is_necessary for s in offer.skills}
+    if necessary_by_skill_id:
+        skills = fetch_by_ids(db, Skill, list(necessary_by_skill_id), "skill")
+        db_offer.skills = [
+            JobSkill(skill=skill, is_necessary=necessary_by_skill_id[skill.id])
+            for skill in skills
+        ]
 
     hooks.on_jobOffer_create(db_offer, request)
 

@@ -1,5 +1,10 @@
-from app.models import JobOffer, JobSkill
+"""
+Shared helpers for job offers.
+"""
+
 from sqlalchemy.orm import joinedload, selectinload
+
+from app.models import JobOffer, JobSkill
 
 
 def job_offer_out_options(entity=JobOffer):
