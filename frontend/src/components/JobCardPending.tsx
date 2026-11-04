@@ -5,8 +5,8 @@ import { Link } from "react-router";
 
 type JobCardProps = {
     offer: JobOffer;
-    Accept: (id: JobOffer["id"]) => void;
-    Reject: (id: JobOffer["id"]) => void;
+    onAccept: (id: JobOffer["id"]) => void;
+    onReject: (id: JobOffer["id"]) => void;
 }
 
 const tagClassName = `
@@ -15,7 +15,7 @@ const tagClassName = `
     [overflow-wrap:anywhere]`;
 
 
-export default function JobCardPending({offer, Accept, Reject} : JobCardProps)
+export default function JobCardPending({offer, onAccept, onReject} : JobCardProps)
 {
     const { t, i18n } = useTranslation();
     const titleId = useId();
@@ -96,7 +96,7 @@ export default function JobCardPending({offer, Accept, Reject} : JobCardProps)
 
                     <button
                         type="button"
-                        onClick={() => Accept(offer.id)}
+                        onClick={() => onAccept(offer.id)}
                         className="min-h-10 w-full cursor-pointer rounded border border-green-300 bg-green-200 px-3 py-2 text-sm leading-5 font-medium text-green-900
                                 hover:bg-green-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700 sm:w-[180px]"
                     >
@@ -105,7 +105,7 @@ export default function JobCardPending({offer, Accept, Reject} : JobCardProps)
                     
                     <button
                         type="button"
-                        onClick={() => Reject(offer.id)}
+                        onClick={() => onReject(offer.id)}
                         className="min-h-10 w-full cursor-pointer rounded border border-red-300
                             bg-red-200 px-3 py-2 text-sm leading-5 font-medium text-red-900
                             hover:bg-red-300

@@ -20,7 +20,6 @@ import OfferDetailsPage from "../pages/OfferDetailsPage";
 import LoginPage from "../pages/LoginPage";
 import RequireAuth from "../components/RequireAuth";
 import ProfilePage from "../pages/ProfilePage";
-import PendingPage from "../pages/admin/PendingPage"
 import AuthCallbackPage from "../pages/AuthCallbackPage";
 
 

@@ -72,13 +72,10 @@ export interface JobOffer {
 
     is_saved: boolean;
     
-<<<<<<< HEAD
 }
 
 export interface JobOfferAdmin extends JobOffer
 {
   // submitted_by_user_id: number | null;  si recherche d'etudiant
   is_confirmed: boolean;
-=======
->>>>>>> origin/feature/mergeFrontBack
 }

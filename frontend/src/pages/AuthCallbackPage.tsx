@@ -10,7 +10,11 @@
 /*                                                                            */
 /* ************************************************************************** */
 
+import { useTranslation } from "react-i18next";
+
 export default function AuthCallbackPage()
 {
-    
+    const { t } = useTranslation();
+
+    return <p role="status">{t("common.underConstruction")}</p>;
 }
