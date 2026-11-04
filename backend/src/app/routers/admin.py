@@ -8,7 +8,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 from datetime import date, datetime, timezone
 
-from tests.conftest import contract_type
+from app.models import ContractType
 
 from ..database import get_db
 from ..models import JobOffer, User

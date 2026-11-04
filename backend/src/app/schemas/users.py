@@ -23,7 +23,7 @@ class UserOut(BaseModel):
     login: str
     email: EmailStr
     role: str
-    # status: str
+    status: str
     student_profile: StudentProfileOut | None = None
     created_at: datetime
     updated_at: datetime

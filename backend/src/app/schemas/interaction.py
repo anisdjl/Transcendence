@@ -7,18 +7,10 @@ from typing import Annotated
 
 from pydantic import AfterValidator, AwareDatetime, BaseModel, ConfigDict
 
+from app.schemas.common import check_date_le_now
 from app.schemas.student import StudentProfileOut
 
-
-def check_date_le_now(date: datetime | None) -> datetime | None:
-    if date is None:
-        return date
-    if date > datetime.now(date.tzinfo) + timedelta(minutes=1):
-        raise ValueError(
-            "The date time must be less\
- or equal to current date time."
-        )
-    return date
+InteractionDate = Annotated[AwareDatetime | None, AfterValidator(check_date_le_now)]
 
 InteractionDate = Annotated[AwareDatetime | None, AfterValidator(check_date_le_now)]
 

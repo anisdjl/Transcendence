@@ -39,14 +39,8 @@ export interface JobOffer {
         id: number;
         code: string;
         name: string;
-    } | null;
-
-    sector: {
-        id: number;
-        code: string;
-        name: string;
-    } | null;
-
+		} | null;
+	
     location: {
         id: number;
         name: string;

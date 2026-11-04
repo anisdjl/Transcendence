@@ -307,19 +307,13 @@ def test_similar_ignores_interactions_of_other_students(
 @pytest.fixture
 def offer_payload(company, location):
     def _offer_payload(**overrides) -> dict:
-        past = (now() - timedelta(hours=1)).isoformat()
         return {
-            "company_id": company.id,
-            "location_id": location.id,
+            "company": {"id": company.id, "name": company.name},
+            "location": {"id": location.id},
             "title": "Developpeur",
             "description": "Une API.",
             "application_url": "https://example.com/apply",
             "start_date": (now() + timedelta(days=30)).isoformat(),
-            "published_at": past,
-            "created_at": past,
-            "updated_at": past,
-            "company": {"id": company.id, "name": company.name},
-            "location": {},
             **overrides,
         }
 
@@ -376,8 +370,14 @@ def test_post_offer_computes_the_embedding(
 def test_post_offer_with_skills(
     student_client, offer_payload, skill, ml_model, db_session
 ):
+<<<<<<< HEAD
     response = student_client.post(
         f"{OFFERS_URL}/", json=offer_payload(skill_ids=[skill.id, skill.id])
+=======
+    skill_ref = {"skill": {"id": skill.id}}
+    response = student_client.post(
+        f"{OFFERS_URL}/", json=offer_payload(skills=[skill_ref, skill_ref])
+>>>>>>> origin/main
     )
 
     assert response.status_code == 201
@@ -386,9 +386,44 @@ def test_post_offer_with_skills(
     assert "Skills: Python." in ml_model.calls[0]
 
 
+<<<<<<< HEAD
 def test_post_offer_rejects_unknown_skill(student_client, offer_payload, db_session):
     response = student_client.post(
         f"{OFFERS_URL}/", json=offer_payload(skill_ids=[999999])
+=======
+def test_post_offer_stores_is_necessary(
+    student_client, offer_payload, skill, db_session
+):
+    response = student_client.post(
+        f"{OFFERS_URL}/",
+        json=offer_payload(skills=[{"skill": {"id": skill.id}, "is_necessary": True}]),
+    )
+
+    assert response.status_code == 201
+    assert response.json()["skills"][0]["is_necessary"] is True
+    offer = db_session.get(JobOffer, response.json()["id"])
+    assert offer.skills[0].is_necessary is True
+
+
+def test_post_offer_ignores_reference_fields(
+    student_client, offer_payload, company, db_session
+):
+    original_name = company.name
+    response = student_client.post(
+        f"{OFFERS_URL}/",
+        json=offer_payload(company={"id": company.id, "name": "Autre"}),
+    )
+
+    assert response.status_code == 201
+    assert response.json()["company"]["name"] == original_name
+    db_session.refresh(company)
+    assert company.name == original_name
+
+
+def test_post_offer_rejects_unknown_skill(student_client, offer_payload, db_session):
+    response = student_client.post(
+        f"{OFFERS_URL}/", json=offer_payload(skills=[{"skill": {"id": 999999}}])
+>>>>>>> origin/main
     )
 
     assert response.status_code == 422
@@ -397,6 +432,7 @@ def test_post_offer_rejects_unknown_skill(student_client, offer_payload, db_sess
 
 def test_post_offer_rejects_unknown_company(student_client, offer_payload):
     response = student_client.post(
+<<<<<<< HEAD
         f"{OFFERS_URL}/", json=offer_payload(company_id=999999)
     )
 
@@ -404,6 +440,25 @@ def test_post_offer_rejects_unknown_company(student_client, offer_payload):
 
 
 def test_post_offer_rejects_closed_active_offer(student_client, offer_payload):
+=======
+        f"{OFFERS_URL}/", json=offer_payload(company={"id": 999999})
+    )
+
+    assert response.status_code == 422
+    assert response.json()["detail"] == "Unknown company id"
+
+
+def test_post_offer_rejects_unknown_location(student_client, offer_payload):
+    response = student_client.post(
+        f"{OFFERS_URL}/", json=offer_payload(location={"id": 999999})
+    )
+
+    assert response.status_code == 422
+    assert response.json()["detail"] == "Unknown location id"
+
+
+def test_post_offer_rejects_server_fields(student_client, offer_payload):
+>>>>>>> origin/main
     response = student_client.post(
         f"{OFFERS_URL}/",
         json=offer_payload(closed_at=now().isoformat(), active=True),
