@@ -2,19 +2,21 @@
 Hooks contains functions triggered by HTTP requests on users and items.
 """
 
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta
 
 import numpy as np
-from fastapi import Request
+from fastapi import HTTPException, Request, status
 from sqlalchemy import exists, func, or_, select, text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session, aliased
 
 from app.models import JobOffer, StudentOfferInteraction, StudentProfile, User
-from app.schemas.event import EventType
 
 SIMILAR_OFFERS_WINDOW = timedelta(days=30)
+
 SIMILARITY_WEIGHT = 1.0
+
+REVERSIBLE_STATES = {"saved_at", "masked_at"}
 
 INTERACTION_WEIGHTS = {
     "clicked_at": 1.0,
@@ -24,15 +26,6 @@ INTERACTION_WEIGHTS = {
     "applied_at": 8.0,
 }
 
-EVENT_STATES = {
-    "click_job": "clicked_at",
-    "view_job": "viewed_10s_at",
-    "save_job": "saved_at",
-    "click_apply": "site_visited_at",
-    "confirm_apply": "applied_at",
-    "mask_job": "masked_at",
-}
-MIN_VIEW_SECONDS = 10
 # a = lim + lim / (1 + nb_interactions)
 PREF_WEIGHT_LIMIT = 0.5
 
@@ -50,14 +43,30 @@ def create_user_string_feature(user: User) -> str:
     if profile is None:
         return ""
 
-    parts = []
+    sections = []
+
+    if profile.desired_roles:
+        sections.append("Role: " + ", ".join(profile.desired_roles) + ".")
+
     skill_names = [student_skill.skill.name for student_skill in profile.skills]
     if skill_names:
-        parts.append("Skills: " + ", ".join(skill_names) + ". ")
-    if profile.bio:
-        parts.append("Description: " + profile.bio)
+        sections.append("Skills: " + ", ".join(skill_names) + ".")
 
-    return "".join(parts)
+    descriptions = []
+    for xp in profile.work_experiences:
+        details = f" {xp.description}" if xp.description else ""
+        descriptions.append(f"{xp.title}.{details}")
+    for edu in profile.education:
+        details = ", ".join(
+            field
+            for field in (edu.degree, edu.field_of_study, edu.description)
+            if field
+        )
+        descriptions.append(f"{edu.title}. {details}" if details else f"{edu.title}.")
+    if descriptions:
+        sections.append("Description: " + " ".join(descriptions))
+
+    return " ".join(sections)
 
 
 def create_offer_string_feature(offer: JobOffer) -> str:
@@ -169,6 +178,8 @@ def create_user_embedding(user: User, request: Request):
     """
     Creates the preferences embedding of a student, then updates its
     global embedding.
+
+    A profile with nothing to encode has no preferences embedding.
     """
 
     profile = user.student_profile
@@ -177,7 +188,11 @@ def create_user_embedding(user: User, request: Request):
 
     model = request.app.state.ml_model
 
-    profile.pref_embedding = model.encode(create_user_string_feature(user))
+    str_profile = create_user_string_feature(user)
+    if str_profile:
+        profile.pref_embedding = model.encode(str_profile)
+    else:
+        profile.pref_embedding = None
     update_student_embedding(profile)
 
 
@@ -190,31 +205,31 @@ def create_offer_embedding(jobOffer: JobOffer, request: Request):
 # Hooks
 
 
-def on_new_event(
+def on_new_interaction(
     session: Session,
     student: StudentProfile,
     job_offer: JobOffer,
-    event_type: EventType,
-    dwell_time_seconds: int | None = None,
+    changes: dict[str, datetime | None]
 ) -> StudentOfferInteraction:
     """
-    Moves the (student, offer) interaction to its new state.
+    Applies the dates sent by the frontend to the (student, offer) interactions.
 
-    - Creates the pair on its first event
-    - Sets the state reached by the event (keeps the first date), or clears
-      saved_at for unsave_job. A view_job shorter than MIN_VIEW_SECONDS
-      changes nothing.
-    - Recomputes the score, then the student's embeddings when the score
-      or the masked state changed
+    - Creates the pair if it does not exist yet
+    - Writes each date of changes. A state absent from changes is untouched
+    - Recomputes the score, then the student's embeddings when the score or the masked state changed
+    - saved_at and masked_at can be cleared with None and keep their first date
+    - Raises a 409 when None targets any other state that already has a date
     """
 
-    # Events of one student are applied one at a time, so that each
+    # Interacions of one student are applied one at a time, so that each
     # embedding update sees the interactions written by the previous one.
+    # Select the right student
     session.execute(
         select(StudentProfile.id)
         .where(StudentProfile.id == student.id)
         .with_for_update()
     )
+    # Insert the interaction or do nothing
     session.execute(
         insert(StudentOfferInteraction)
         .values(student_id=student.id, job_offer_id=job_offer.id)
@@ -232,12 +247,20 @@ def on_new_event(
     old_score = interaction.score
     was_masked = interaction.masked_at is not None
 
-    if event_type == "unsave_job":
-        interaction.saved_at = None
-    elif event_type != "view_job" or (dwell_time_seconds or 0) >= MIN_VIEW_SECONDS:
-        state = EVENT_STATES[event_type]
-        if getattr(interaction, state) is None:
-            setattr(interaction, state, datetime.now(UTC))
+    for state, new_date in changes.items():
+        current_date = getattr(interaction, state)
+
+        if state in REVERSIBLE_STATES:
+            if new_date is None or current_date is None:
+                setattr(interaction, state, new_date)
+            continue
+
+        if new_date is None and current_date is not None:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=f"{state} is already set and can not be cleared"
+            )
+        setattr(interaction, state, new_date)
 
     interaction.score = compute_interaction_score(interaction)
 

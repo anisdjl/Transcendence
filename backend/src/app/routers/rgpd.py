@@ -1,7 +1,7 @@
 from pydantic import BaseModel
 from fastapi import APIRouter, Depends, HTTPException, Request, status, Response, BackgroundTasks, Cookie
 from app.database import get_db
-from .users import get_current_user
+from ..dependencies import get_current_user
 from ..models import User
 from sqlalchemy.orm import Session
 import json

@@ -2,26 +2,25 @@
 Pydantic schemas for student-offer interactions' validation.
 """
 
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Annotated
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field
+from pydantic import AfterValidator, AwareDatetime, BaseModel, ConfigDict
 
-# from app.schemas.offers import check_date_le_now
 from app.schemas.student import StudentProfileOut
-
-# A deplacer dans schemas/interaction.py
 
 
 def check_date_le_now(date: datetime | None) -> datetime | None:
     if date is None:
         return date
-    if date > datetime.now(date.tzinfo):
+    if date > datetime.now(date.tzinfo) + timedelta(minutes=1):
         raise ValueError(
             "The date time must be less\
  or equal to current date time."
         )
     return date
+
+InteractionDate = Annotated[AwareDatetime | None, AfterValidator(check_date_le_now)]
 
 
 class StudentOfferInteractionUpdate(BaseModel):
@@ -34,14 +33,12 @@ class StudentOfferInteractionUpdate(BaseModel):
     """
 
     job_offer_id: int
-    clicked_at: Annotated[datetime | None, Field(AfterValidator(check_date_le_now))]
-    viewed_10s_at: Annotated[datetime | None, Field(AfterValidator(check_date_le_now))]
-    saved_at: Annotated[datetime | None, Field(AfterValidator(check_date_le_now))]
-    site_visited_at: Annotated[
-        datetime | None, Field(AfterValidator(check_date_le_now))
-    ]
-    applied_at: Annotated[datetime | None, Field(AfterValidator(check_date_le_now))]
-    maksed_at: Annotated[datetime | None, Field(AfterValidator(check_date_le_now))]
+    clicked_at: InteractionDate = None
+    viewed_10s_at: InteractionDate = None
+    saved_at: InteractionDate = None
+    site_visited_at: InteractionDate = None
+    applied_at: InteractionDate = None
+    masked_at: InteractionDate = None
 
 
 class StudentOfferInteractionOut(BaseModel):

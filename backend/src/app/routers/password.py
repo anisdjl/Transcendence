@@ -8,11 +8,11 @@ from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from ..database import get_db
+from app.dependencies import get_current_user, get_db
+
 from ..models import User
 from ..services.email import send_email_password_reset
 from .auth import password_hash, settings, validate_password
-from .users import get_current_user
 
 router = APIRouter(prefix="/api", tags=["pasword"])
 
