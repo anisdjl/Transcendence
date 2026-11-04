@@ -50,6 +50,7 @@ services:
       - ./backend/alembic.ini:/app/alembic.ini
       - cv_files_volume:/app/downloads/cv
       - vault_agora:/shared
+      - ./secrets:/vault/certs:ro
     depends_on:
       postgresql:
         condition: service_healthy

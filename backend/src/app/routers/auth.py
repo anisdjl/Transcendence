@@ -3,6 +3,7 @@ import string
 from datetime import UTC, datetime, timedelta
 from io import BytesIO
 from typing import Annotated
+from app.services.vault_client import get_vault_secrets_async
 
 import httpx
 import jwt
@@ -383,13 +384,14 @@ async def login_with_42(
     response: Response,
     db: Annotated[Session, Depends(get_db)],
 ):
+    vault_secrets = await get_vault_secrets_async()
     async with httpx.AsyncClient() as client:
         token_res = await client.post(
             FORTY_TWO_TOKEN_URL,
             data={
                 "grant_type": "authorization_code",
-                "client_id": settings.uid_api_42,
-                "client_secret": settings.secrets_key_42,
+                "client_id": vault_secrets.uid_api_42,
+                "client_secret": vault_secrets.secrets_key_42,
                 "code": payload.code,
                 "redirect_uri": "https://localhost:2443/auth/callback",
             },
