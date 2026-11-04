@@ -2,10 +2,9 @@
 set -e
 
 echo "[DEBUG] En attente de l'agent..."
-until [ -f /shared/db_creds.env ]; do
+until [ -f /shared/vault_token ]; do
     sleep 1
 done
 echo "[DEBUG] Sortie boucle"
 
-source /shared/db_creds.env
 exec "$@"

@@ -9,8 +9,6 @@ class Settings(BaseSettings):
     smtp_port: int = 587
     email_from: str
     frontend_url: str
-    postgres_user: str = "transcendance"
-    postgres_password: str
     postgres_db: str
     postgres_port: str
 

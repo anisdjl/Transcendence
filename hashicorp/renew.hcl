@@ -18,13 +18,3 @@ auto_auth {
     }
   }
 }
-
-template {
-  contents = <<EOF
-{{ with secret "database/creds/fastapi-role" }}
-export POSTGRES_USER="{{ .Data.username }}"
-export POSTGRES_PASSWORD="{{ .Data.password }}"
-{{ end }}
-EOF
-  destination = "/shared/db_creds.env"
-}
