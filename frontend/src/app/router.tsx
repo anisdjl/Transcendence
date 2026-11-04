@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   router.tsx                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
+/*   By: ymoumene <ymoumene@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/09 12:01:19 by arouland          #+#    #+#             */
-/*   Updated: 2026/10/27 16:14:55 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/04 15:03:38 by ymoumene         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,6 +21,9 @@ import LoginPage from "../pages/LoginPage";
 import RequireAuth from "../components/RequireAuth";
 import ProfilePage from "../pages/ProfilePage";
 import AuthCallbackPage from "../pages/AuthCallbackPage";
+import PendingPage from "../pages/admin/PendingPage";
+import DataPage from "../pages/admin/DataPage";
+
 
 
 type PagePlaceholderProps = {
@@ -105,6 +108,21 @@ export const router = createBrowserRouter([
                     },
                 ],
             },
+			{
+				path: "admin/pending-offers",
+				element: <PendingPage />,
+				handle: pageHandle("pages.pendingOffers"),
+			},
+			{
+				path: "admin/students",
+				element: <PagePlaceholder titleKey="pages.students" />,
+				handle: pageHandle("pages.students"),
+			},
+			{
+				path: "admin/analytics",
+				element: <DataPage />,
+				handle: pageHandle("pages.analytics"),
+			},
             {
                 path: "*",
                 element: <PagePlaceholder titleKey="pages.notFound" />,

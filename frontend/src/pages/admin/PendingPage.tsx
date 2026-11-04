@@ -71,12 +71,8 @@ export default function PendingPage()
             method: "PATCH",
             credentials: "include",
         });
-
         if (!response.ok)
-        {
-            throw new Error(`Impossible de ${action === "accept" ? "accepter" : "rejeter"} l'offre (${response.status})`);
-        }
-
+            throw new Error(`Impossible to ${action === "accept" ? "accept" : "reject"} the offer (${response.status})`);
         setOffers((current) => current.filter((offer) => offer.id !== id));
         setTotalOffers((current) => Math.max(0, current - 1));
         setPageCount(Math.max(1, Math.ceil(Math.max(0, totalOffers - 1) / pageSize)));
@@ -89,7 +85,6 @@ export default function PendingPage()
             console.error("Offer acceptance failed", error);
         });
     }
-
     function handleReject(id: number)
     {
         reviewOffer(id, "reject").catch((error) =>
@@ -132,8 +127,8 @@ export default function PendingPage()
                             <li key={offer.id} className="min-w-0">
                                 <JobCardPending
                                     offer={offer}
-                                    onAccept={handleAccept}
-                                    onReject={handleReject}
+                                    Accept={handleAccept}
+                                    Reject={handleReject}
                                 />
                             </li>
                         ))}

@@ -1,3 +1,5 @@
+from app.models.job import ContractType
+
 import jwt
 from fastapi import APIRouter, Cookie, Depends, HTTPException, status
 from jwt.exceptions import PyJWTError
@@ -5,6 +7,8 @@ from pydantic import BaseModel
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 from datetime import date, datetime, timezone
+
+from tests.conftest import contract_type
 
 from ..database import get_db
 from ..models import JobOffer, User
@@ -81,6 +85,15 @@ def update_admin(
     }
 
 
+@router.get("/dashboard/analytics/offer-per-contract")
+def get_offer_per_contract_type(user: User = Depends(get_current_admin_staff_user),db: Session = Depends(get_db)):
+	contract = db.execute(select(ContractType.name.label("contract_type"),func.count(JobOffer.id).label("total"))
+    .join(ContractType, JobOffer.contract_type_id == ContractType.id)
+    .group_by(ContractType.name)
+	).all()
+	return contract
+
+
 def get_pending_offer(db: Session, offer_id: int) -> JobOffer:
     offer = db.execute(select(JobOffer).where(JobOffer.id == offer_id).with_for_update()).scalar_one_or_none() #with pour eviter la concurrence
     if offer is None:
@@ -88,7 +101,6 @@ def get_pending_offer(db: Session, offer_id: int) -> JobOffer:
     if offer.is_confirmed or not offer.active:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT,detail="Offer already reviewed or closed",)
     return offer
-
 
 @router.patch("/offers/{offer_id}/accept")
 def accept_offer(offer_id: int, user: User = Depends(get_current_admin_staff_user),db: Session = Depends(get_db)):
