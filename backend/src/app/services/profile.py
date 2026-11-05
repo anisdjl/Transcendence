@@ -50,7 +50,7 @@ def _reject_nulls(data: dict[str, Any], non_nullable: set[str]) -> None:
         )
 
 
-def _fetch_by_ids(db: Session, model: Any, ids: list[int], label: str) -> list:
+def fetch_by_ids(db: Session, model: Any, ids: list[int], label: str) -> list:
     """
     Returns the rows of model matching ids.
 
@@ -100,7 +100,7 @@ def _apply_update(item: Any, update: BaseModel) -> None:
 
 
 def _replace_skills(db: Session, profile: StudentProfile, skill_ids: list[int]) -> None:
-    skills = _fetch_by_ids(db, Skill, skill_ids, "skill")
+    skills = fetch_by_ids(db, Skill, skill_ids, "skill")
     current = {ss.skill_id: ss for ss in profile.skills}
     profile.skills = [current.get(s.id) or StudentSkill(skill=s) for s in skills]
 
@@ -108,7 +108,7 @@ def _replace_skills(db: Session, profile: StudentProfile, skill_ids: list[int]) 
 def _replace_contract_types(
     db: Session, profile: StudentProfile, contract_type_ids: list[int]
 ) -> None:
-    contract_types = _fetch_by_ids(db, ContractType, contract_type_ids, "contract type")
+    contract_types = fetch_by_ids(db, ContractType, contract_type_ids, "contract type")
     current = {ct.contract_type_id: ct for ct in profile.contract_types}
     profile.contract_types = [
         current.get(ct.id) or StudentContractType(contract_type=ct)
