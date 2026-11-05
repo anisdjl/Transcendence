@@ -2,8 +2,8 @@
 Frienship endpoints.
 """
 
-from fastapi import APIRouter, HTTPException, status
-from sqlalchemy import and_, or_, select
+from fastapi import APIRouter, HTTPException, Response, status
+from sqlalchemy import and_, delete, or_, select
 from sqlalchemy.exc import IntegrityError
 
 from app.dependencies import DbDep, StudentDep
@@ -124,3 +124,35 @@ def add_friend_by_id(
 
 
 # DELETE /friends/{id} -> remove a friendship with {id}
+@router.delete("/{friend_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_friendship(
+    friend_id: int,
+    profile: StudentDep,
+    db: DbDep
+) -> Response:
+
+    if friend_id == profile.id:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="A student can not unfriend itself."
+        )
+
+    student_a_id, student_b_id = sorted((profile.id, friend_id))
+
+    deleted = db.scalar(
+        delete(Friendship)
+        .where(
+            Friendship.student_a_id == student_a_id,
+            Friendship.student_b_id == student_b_id,
+        )
+        .returning(Friendship.student_a_id)
+    )
+    db.commit()
+
+    if deleted is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Not found."
+        )
+
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
