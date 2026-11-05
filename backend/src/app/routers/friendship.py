@@ -2,15 +2,14 @@
 Frienship endpoints.
 """
 
-from fastapi import APIRouter, HTTPException, Request, status
+from fastapi import APIRouter, HTTPException, status
 from sqlalchemy import and_, or_, select
 from sqlalchemy.exc import IntegrityError
 
-from app.dependencies import CurrentUserDep, DbDep, StudentDep
+from app.dependencies import DbDep, StudentDep
 from app.models.student import StudentProfile
 from app.models.student_friendship import Friendship
-from app.reco import hooks
-from app.schemas.friendship import StudentFriendOut, StudentPublicOut, FriendshipOut
+from app.schemas.friendship import FriendshipOut, StudentFriendOut
 
 router = APIRouter(prefix="/friends", tags=["friends"])
 
@@ -55,18 +54,23 @@ def get_friend_by_id(
     db: DbDep
 ) -> StudentFriendOut:
 
-    friend = db.get(Friendship, sorted((profile.id, friend_id)))
+    friendship = db.get(Friendship, sorted((profile.id, friend_id)))
 
-    if friend is None:
+    if friendship is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Not found."
         )
 
-    return db.scalar(
-        select(StudentProfile)
-        .where(StudentProfile.id == friend_id)
-    )
+    friend_profile = db.get(StudentProfile, friend_id)
+
+    if friend_profile is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Not found."
+        )
+
+    return friend_profile
 
 # POST /friends/{id} -> add a friendship with {id}
 @router.post("/{friend_id}", response_model=FriendshipOut, status_code=status.HTTP_201_CREATED)
@@ -76,6 +80,12 @@ def add_friend_by_id(
     db: DbDep
 ) -> FriendshipOut:
 
+    if friend_id == profile.id:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="A student can not be friend with itself."
+        )
+
     friend_profile = db.get(StudentProfile, friend_id)
     if friend_profile is None:
         raise HTTPException(
@@ -83,11 +93,6 @@ def add_friend_by_id(
             detail="Not found."
         )
     
-    if friend_id == profile.id:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="A student can not be friend with itself."
-        )
 
     student_a_id, student_b_id = sorted((profile.id, friend_id))
 
