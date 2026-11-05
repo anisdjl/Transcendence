@@ -35,7 +35,7 @@ def get_current_admin_staff_user(
     credentials_execption = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Could not validate credentials",
-        headers={"WWW-authentificate": "Bearer"},
+        headers={"WWW-authenticate": "Bearer"},
     )
 
     if not access_token:
@@ -56,13 +56,16 @@ def get_current_admin_staff_user(
 
     user = db.get(User, int(user_id))
 
-    if not user or user.role != "staff" and user.role != "admin":
-        raise credentials_execption
+    if not user or user.role not in ("staff", "admin"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="This access is restrained to staff members",
+        )
 
     return user
 
 
-@router.post("/dashboard", response_model=AdminDashboardResponse)
+@router.post("/dashboard/analytics", response_model=AdminDashboardResponse)
 def update_admin(
     user: User = Depends(get_current_admin_staff_user), db: Session = Depends(get_db)
 ):
@@ -70,17 +73,11 @@ def update_admin(
     pending_offers_count = db.scalar(
         select(func.count(JobOffer.id)).where(JobOffer.is_confirmed == False)
     )
-    pending_offers = db.scalars(
-        select(JobOffer)
-        .where(JobOffer.is_confirmed == False)
-        .order_by(JobOffer.created_at.desc())
-        .limit(10)  # je ne suis pas sur de la limite
-    ).all()
     total_offers_count = db.scalar(select(func.count(JobOffer.id)))
     return {
         "stats": {
             "total_users": total_users,
             "pending_job_offers": pending_offers_count,
+            "total_offers_count": total_offers_count,
         },
-        "pending_offers": pending_offers,
     }

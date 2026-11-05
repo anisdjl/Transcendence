@@ -18,7 +18,7 @@ from app.models.enums import RemoteLevelEnum
 
 if TYPE_CHECKING:
     from app.models import JobOfferImport
-    from app.models.company import Company
+    from app.models.company import Company, JobRole
     from app.models.experience import Experience
     from app.models.interaction import StudentOfferInteraction
     from app.models.location import Location
@@ -80,7 +80,9 @@ class JobOffer(Base):
         passive_deletes=True,
     )
     experience: Mapped["Experience | None"] = relationship(back_populates="job_offers")
-    location: Mapped["Location"] = relationship(back_populates="job_offers")
+    contract_type: Mapped["ContractType | None"] = relationship()
+    job_role: Mapped["JobRole | None"] = relationship(back_populates="job_offers")
+    location: Mapped["Location | None"] = relationship(back_populates="job_offers")
     skills: Mapped[list["JobSkill"]] = relationship(
         back_populates="job_offer", cascade="all, delete-orphan", passive_deletes=True
     )

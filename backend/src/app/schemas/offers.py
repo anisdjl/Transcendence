@@ -7,6 +7,7 @@ from typing import Annotated, Literal
 
 from pydantic import (
     AfterValidator,
+    AwareDatetime,
     BaseModel,
     ConfigDict,
     Field,
@@ -17,8 +18,8 @@ from pydantic import (
 from app.schemas.interaction import (
     StudentOfferInteractionOut,
 )
-
-# from app.schemas.skill import JobSkill
+from app.schemas.student_contract_type import ContractTypeOut
+from app.schemas.student_skill import SkillOut
 
 # Date Validators
 
@@ -26,101 +27,118 @@ from app.schemas.interaction import (
 def check_date_g_now(date: datetime | None) -> datetime | None:
     if date is None:
         return date
-    if date < datetime.now(date.tzinfo):
-        raise ValueError(
-            "The date time must be less\
- or equal to current date time."
-        )
-    return date
-
-
-def check_date_le_now(date: datetime | None) -> datetime | None:
-    if date is None:
-        return date
-    if date > datetime.now(date.tzinfo):
-        raise ValueError(
-            "The date time must be less\
- or equal to current date time."
-        )
+    if date <= datetime.now(date.tzinfo):
+        raise ValueError("The date time must be after the current date time.")
     return date
 
 
 # Helper Classes
 
 
-class ContractType(BaseModel):
-    id: int
-    name: str = Field(min_length=1, max_length=120)
-
-
-class CompanySummary(BaseModel):
+class CompanyOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
     name: str
     url_website: str | None = None
+    url_logo: str | None = None
 
 
 class LocationOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+    code_postal: str | None = None
+    department_code: str
+    latitude: float | None = None
+    longitude: float | None = None
+
+
+class JobRoleOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    code: str
+    name: str
+
+
+class ExperienceOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+    min_years: int | None = None
+    max_years: int | None = None
+
+
+class JobSkillOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    skill: SkillOut
+    is_necessary: bool
+
+
+# Pydantic Models for JobOfferIn
+
+
+class RefIn(BaseModel):
     """
-    A completer
+    Reference to a row that already exists. The server reads only `id`.
+
+    Other fields (name, url_logo...) are ignored, so the frontend can send
+    the object it received from GET.
     """
 
+    model_config = ConfigDict(extra="ignore")
+
+    id: int
 
 
-# Pydantic Model for JobOfferIn
+class JobSkillIn(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    skill: RefIn
+    is_necessary: bool = False
 
 
 class JobOfferIn(BaseModel):
     """
-    Model received when a user wants to submit a new offer (staff and student).
+    Data that a user (student or staff) sends to submit a new offer.
+
+    Relationships use the same shape as JobOfferOut: the server reads only
+    their `id` and loads the rows from the database.
+
+    The server sets: submitted_by_user_id, is_confirmed, active,
+    published_at, closed_at, created_at, updated_at.
     """
 
-    # A mettre ici ?
-    company_id: int
-    location_id: int | None = None
-    job_role_id: int | None = None  # c'est quoi?
-    contract_type_id: int | None = None  # lie a student contract type ?
-    experience_id: int | None = None  # peut etre pas utile?
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    company: RefIn
+    location: RefIn | None = None
+    job_role: RefIn | None = None
+    contract_type: RefIn | None = None
+    experience: RefIn | None = None
+    skills: list[JobSkillIn] = []
 
     title: Annotated[str, Field(min_length=1, max_length=120)]
     description: Annotated[str, Field(min_length=1, max_length=2000)]
-    remote_level: Annotated[Literal[0, 1, 2] | None, Field(default=None)]
+    remote_level: Literal[0, 1, 2] | None = None
     application_url: HttpUrl
     start_date: Annotated[datetime, AfterValidator(check_date_g_now)]
-    salary_min: Annotated[int | None, Field(default=None, ge=0)]
-    salary_max: Annotated[int | None, Field(default=None, ge=0)]
-    active: Annotated[bool, Field(default=True)]
-    published_at: Annotated[datetime, AfterValidator(check_date_le_now)]
-    expires_at: datetime | None = None
-    closed_at: datetime | None = None
-    created_at: Annotated[datetime, AfterValidator(check_date_le_now)]
-    updated_at: Annotated[datetime, AfterValidator(check_date_le_now)]
-    company: CompanySummary
-    # import_data: C'est quoi ?
-    # experience: ExperienceOut  # ?
-    location: LocationOut
-    skill_ids: list[int] = []
-
-    # Validators:
-    # check: start_date > now ?
-    # check: published_at <= now
-    # check: updated_at >= created_at
-    # check updated_at <= now
-    # expires_at ? closed_at ?
-    # check salary_min <= salary_max
+    salary_min: Annotated[int | None, Field(ge=0)] = None
+    salary_max: Annotated[int | None, Field(ge=0)] = None
+    expires_at: Annotated[AwareDatetime | None, AfterValidator(check_date_g_now)] = None
 
     @model_validator(mode="after")
-    def check_fields(self) -> "JobOfferIn":
+    def check_salary_range(self) -> "JobOfferIn":
         if (
             self.salary_min is not None
             and self.salary_max is not None
             and self.salary_max < self.salary_min
         ):
-            raise ValueError(
-                "Salary Max should be greater or\
- equal to Salary Min"
-            )
+            raise ValueError("salary_max must be greater than or equal to salary_min")
         return self
 
 
@@ -148,16 +166,10 @@ class JobOfferOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
-    company_id: int
-    location_id: int | None = None
-    job_role_id: int | None = None  # c'est quoi?
-    contract_type_id: int | None = None  # lie a student contract type ?
-    experience_id: int | None = None  # peut etre pas utile?
-
     title: str
     description: str
     remote_level: Literal[0, 1, 2] | None = None  # 0, 1 ou 2
-    application_url: HttpUrl
+    application_url: str
     start_date: datetime
     salary_min: int | None = None
     salary_max: int | None = None
@@ -167,11 +179,13 @@ class JobOfferOut(BaseModel):
     closed_at: datetime | None = None
     created_at: datetime
     updated_at: datetime
-    company: CompanySummary
+    company: CompanyOut
+    location: LocationOut | None = None
+    contract_type: ContractTypeOut | None = None
+    job_role: JobRoleOut | None = None
+    experience: ExperienceOut | None = None
+    skills: list[JobSkillOut] = []
     # import_data: C'est quoi ?
-    # experience: ExperienceOut  # ?
-    location: LocationOut
-    # skills: list[JobSkill]
 
 
 class JobOfferOutStaff(JobOfferOut):
