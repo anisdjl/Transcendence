@@ -11,6 +11,7 @@ from app.models.skill import JobSkill, Skill, StudentSkill
 from app.models.student import StudentProfile
 from app.models.student_contract_type import StudentContractType
 from app.models.student_education import Education
+from app.models.student_friendship import Friendship
 from app.models.student_location import StudentLocationPreference
 from app.models.student_work_experience import WorkExperience
 from app.models.user import User
@@ -26,6 +27,7 @@ __all__ = (
     "Department",
     "Education",
     "Experience",
+    "Friendship",
     "JobOffer",
     "JobOfferImport",
     "JobRole",
