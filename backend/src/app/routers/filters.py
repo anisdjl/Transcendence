@@ -9,9 +9,11 @@ from fastapi import (
 from pydantic import BaseModel
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
-
+from typing import Annotated
 from ..database import get_db
 from ..models import JobOffer, User
+from .admin import get_current_admin_staff_user
+from .auth import get_current_user
 
 router = APIRouter(prefix="/api", tags=["offers"])
 
@@ -37,7 +39,6 @@ class JobOffersFilters:
         q: str | None = Query(default=None, description="search by key word"),
         title: str | None = Query(default=None, description="search in the titles "),
         company: str | None = Query(default=None, description="name of the company"),
-        # is_validated: bool | None = Query(default=None, description="status of the validation"),
         # sorted by
         sort_by: Literal["created_at", "title", "company"] = Query(
             default="created_at"
@@ -52,20 +53,19 @@ class JobOffersFilters:
         self.q = q
         self.title = title
         self.company = company
-        self.is_validated = is_validated
         self.sort_by = sort_by
         self.order = order
-        self.page
-        self.page_size
+        self.page = page
+        self.page_size = page_size
 
 
 @router.get("/offers", response_model=PageResponse)
 def get_offers(
     filters: Annotated[JobOffersFilters, Depends()],
-    user: Annotated[User, Depends()],
-    db: Annotated[Session, get_db],
+    user: Annotated[User, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)],
 ):
-    stmt = select(JobOffer)
+    stmt = select(JobOffer).where(JobOffer.is_confirmed == True)
 
     if filters.q:
         term = f"%{filters.q}"
@@ -78,7 +78,47 @@ def get_offers(
     total_items = db.scalar(count_stmt) or 0
 
     sort_column = getattr(JobOffer, filters.sort_by)
-    if filters.sort_by == "desc":
+    if filters.order == "desc":
+        stmt = stmt.order_by(sort_column.desc())
+    else:
+        stmt = stmt.order_by(sort_column.asc())
+
+    offset = (filters.page - 1) * filters.page_size
+    stmt = stmt.offset(offset).limit(filters.page_size)
+
+    offers = db.scalars(stmt).all()
+
+    total_pages = math.ceil(total_items / filters.page_size) if total_items > 0 else 1
+
+    return {
+        "items": offers,
+        "total": total_items,
+        "page": filters.page,
+        "page_size": filters.page_size,
+        "total_pages": total_pages,
+    }
+
+
+@router.get("/offers-admin", response_model=PageResponse)
+def get_offers_admin(
+    filters: Annotated[JobOffersFilters, Depends()],
+    user: Annotated[User, Depends(get_current_admin_staff_user)],
+    db: Annotated[Session, Depends(get_db)],
+):
+    stmt = select(JobOffer).where(JobOffer.is_confirmed == False)
+
+    if filters.q:
+        term = f"%{filters.q}"
+        stmt = stmt.where(JobOffer.title.ilike(term) | JobOffer.description.ilike(term))
+
+    if filters.company:
+        stmt = stmt.where(JobOffer.company.ilike(f"%{filters.company}"))
+
+    count_stmt = select(func.count()).select_from(stmt.subquery())
+    total_items = db.scalar(count_stmt) or 0
+
+    sort_column = getattr(JobOffer, filters.sort_by)
+    if filters.order == "desc":
         stmt = stmt.order_by(sort_column.desc())
     else:
         stmt = stmt.order_by(sort_column.asc())

@@ -11,7 +11,7 @@ from app.models.student import StudentProfile
 from app.models.student_friendship import Friendship
 from app.schemas.friendship import FriendshipOut, StudentFriendOut
 
-router = APIRouter(prefix="/friends", tags=["friends"])
+router = APIRouter(prefix="/api/friends", tags=["friends"])
 
 # Student profile route to add: GET /student-profile/{id} -> seen by its friends and other students
 

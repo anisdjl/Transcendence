@@ -40,7 +40,7 @@ from app.services.offers import job_offer_out_options
 from app.services.profile import fetch_by_ids
 
 router = APIRouter(
-    prefix="/offers", tags=["offers"], responses={404: {"description": "Not found"}}
+    prefix="/api/offers", tags=["offers"], responses={404: {"description": "Not found"}}
 )
 
 

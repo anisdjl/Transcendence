@@ -12,7 +12,7 @@ class WorkExperienceIn(Period):
 
 
 class WorkExperienceUpdate(BaseModel):
-    model_config = ConfigDict(str_strip_whitespace=True, extra='forbid')
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
 
     title: ShortText | None = None
     organization: ShortText | None = None

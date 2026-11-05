@@ -210,7 +210,7 @@ def on_new_interaction(
     session: Session,
     student: StudentProfile,
     job_offer: JobOffer,
-    changes: dict[str, datetime | None]
+    changes: dict[str, datetime | None],
 ) -> StudentOfferInteraction:
     """
     Applies the dates sent by the frontend to the (student, offer) interactions.
@@ -259,7 +259,7 @@ def on_new_interaction(
         if new_date is None and current_date is not None:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
-                detail=f"{state} is already set and can not be cleared"
+                detail=f"{state} is already set and can not be cleared",
             )
         setattr(interaction, state, new_date)
 

@@ -6,7 +6,7 @@ Resources:
 
 from contextlib import asynccontextmanager
 
-from fastapi import APIRouter, FastAPI
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sentence_transformers import SentenceTransformer
 from slowapi import _rate_limit_exceeded_handler
@@ -15,7 +15,20 @@ from slowapi.errors import RateLimitExceeded
 from app.api.geo.geo import generate_locations
 from app.ratelimiting import limiter
 
-from .routers import admin, auth, interaction, offers, password, profile, friendship
+from .ratelimiting import limiter
+from .routers import (
+    admin,
+    auth,
+    filters,
+    friendship,
+    interaction,
+    offers,
+    password,
+    profile,
+    rgpd,
+    users,
+)
+
 _MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 
 generate_locations()
@@ -37,7 +50,7 @@ async def lifespan(app: FastAPI):
     del app.state.ml_model
 
 
-app = FastAPI(redirect_slashes=True, lifespan=lifespan)
+app = FastAPI(redirect_slashes=True)  # , lifespan=lifespan)
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
@@ -50,14 +63,13 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-api_router = APIRouter(prefix="/api")
-
-api_router.include_router(auth.router)
-api_router.include_router(password.router)
-api_router.include_router(admin.router)
-api_router.include_router(interaction.router)
-api_router.include_router(profile.router)
-api_router.include_router(offers.router)
-api_router.include_router(friendship.router)
-
-app.include_router(api_router)
+app.include_router(auth.router)
+app.include_router(users.router)
+app.include_router(password.router)
+app.include_router(admin.router)
+app.include_router(rgpd.router)
+app.include_router(interaction.router)
+app.include_router(profile.router)
+app.include_router(offers.router)
+app.include_router(filters.router)
+app.include_router(friendship.router)

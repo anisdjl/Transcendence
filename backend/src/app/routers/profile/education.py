@@ -16,6 +16,7 @@ router = APIRouter()
 # Education endpoints
 # ----------------------------------------- #
 
+
 @router.get("", response_model=list[EducationOut])
 def get_education_list(profile: StudentDep) -> list[EducationOut]:
     return profile.education
@@ -25,9 +26,9 @@ def get_education_list(profile: StudentDep) -> list[EducationOut]:
 def post_education(
     education_in: EducationIn,
     profile: StudentDep,
-    db:DbDep,
+    db: DbDep,
     current_user: CurrentUserDep,
-    request: Request
+    request: Request,
 ) -> EducationOut:
     item = Education(**education_in.model_dump())
     profile.education.append(item)
@@ -40,15 +41,14 @@ def post_education(
     return item
 
 
-@router.patch("/{education_id}",
-              response_model=EducationOut)
+@router.patch("/{education_id}", response_model=EducationOut)
 def patch_education(
     education_id: int,
     education_update: EducationUpdate,
     profile: StudentDep,
     db: DbDep,
     current_user: CurrentUserDep,
-    request: Request
+    request: Request,
 ) -> EducationOut:
     item = _get_owned(db, Education, education_id, profile)
     _apply_update(item, education_update)
@@ -61,14 +61,13 @@ def patch_education(
     return item
 
 
-@router.delete("/{education_id}",
-               status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/{education_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_education(
     education_id: int,
     profile: StudentDep,
     db: DbDep,
     current_user: CurrentUserDep,
-    request: Request
+    request: Request,
 ) -> Response:
     item = _get_owned(db, Education, education_id, profile)
     profile.education.remove(item)
