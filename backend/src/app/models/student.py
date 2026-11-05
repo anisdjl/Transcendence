@@ -18,7 +18,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy.sql.sqltypes import BigInteger, Numeric, SmallInteger, List
+from sqlalchemy.sql.sqltypes import BigInteger, Numeric, SmallInteger
 
 from app.base import Base
 from app.models.enums import RemoteLevelEnum
@@ -28,9 +28,9 @@ if TYPE_CHECKING:
     from app.models.skill import StudentSkill
     from app.models.student_contract_type import StudentContractType
     from app.models.student_education import Education
+    from app.models.student_friendship import Friendship
     from app.models.student_location import StudentLocationPreference
     from app.models.student_work_experience import WorkExperience
-    from app.models.student_frienship import Friendship
     from app.models.user import User
 
 
@@ -43,8 +43,15 @@ class StudentProfile(Base):
         BigInteger, ForeignKey("user.id", ondelete="CASCADE")
     )
 
-    friendships: Mapped[List["Friendship"] | None] = relationship(
-        back_populates="student_profile",
+    friendships_as_a: Mapped[list["Friendship"]] = relationship(
+        foreign_keys="Friendship.student_a_id",
+        back_populates="student_a",
+        cascade="all, delete-orphan",
+        passive_deletes=True
+        )
+    friendships_as_b: Mapped[list["Friendship"]] = relationship(
+        foreign_keys="Friendship.student_b_id",
+        back_populates="student_b",
         cascade="all, delete-orphan",
         passive_deletes=True
         )
