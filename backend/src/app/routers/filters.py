@@ -12,6 +12,8 @@ from sqlalchemy.orm import Session
 from typing import Annotated
 from ..database import get_db
 from ..models import JobOffer, User
+from ..schemas.offers import JobOfferOut
+from ..services.offers import job_offer_out_options
 from .admin import get_current_admin_staff_user
 from .auth import get_current_user
 
@@ -59,7 +61,7 @@ class JobOffersFilters:
         self.page_size = page_size
 
 
-@router.get("/offers", response_model=PageResponse)
+@router.get("/offers", response_model=PageResponse[JobOfferOut])
 def get_offers(
     filters: Annotated[JobOffersFilters, Depends()],
     user: Annotated[User, Depends(get_current_user)],

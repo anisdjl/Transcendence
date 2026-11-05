@@ -6,26 +6,36 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/06 12:40:25 by arouland          #+#    #+#             */
-/*   Updated: 2026/10/27 15:50:24 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/05 19:15:47 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-import { useId, useState } from "react";
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
+
 import SearchBar from "../components/SearchBar"
-import type {OfferSearch} from "../components/SearchBar"
 import JobCard from "../components/JobCard";
-import { mockJobOffers } from "../utils/mockJobOffers";
+
+import type {OfferSearch} from "../components/SearchBar"
+import type { JobOffer } from "../types/jobOffer";
 import { contractOptions, locationOptions, skillOptions, experienceOptions } from "../utils/TEMPofferFilterOptions";
 
-const PAGE_SIZES = [5, 10, 20, 50];
+type OffersResponse = {
+    items: JobOffer[];
+    total: number;
+    page: number;
+    page_size: number;
+    total_pages: number;
+}
 
 const focusStyle = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
 export default function OffersPage()
 {
     const { t } = useTranslation();
-    const [offers, setOffers] = useState(mockJobOffers);
+    const navigate = useNavigate();
+    
     const [search, setSearch] = useState<OfferSearch>({
         query: "",
         contractTypeIds: [],
@@ -33,43 +43,97 @@ export default function OffersPage()
         skillIds: [],
         experienceLevels: [],
     });
-    const pageSizeId = useId();
-    const [page, setPage] = useState(1);
-    const [pageSize, setPageSize] = useState(10);
 
-    const totalOffers = offers.length;
-    const pageCount = Math.max(1, Math.ceil(totalOffers / pageSize));
-    const currentPage = Math.min(Math.max(1, page), pageCount);
-    const startIndex = (currentPage - 1) * pageSize;
-    const visibleOffers = offers.slice(startIndex, startIndex + pageSize);
+    const [request, setRequest] = useState({
+        query: "",
+        page: 1,
+    });
+    
+    const [result, setResult] = useState<OffersResponse | null>(null);
+    const [loading, setLoading] = useState(true);
+    const [failed, setFailed] = useState(false);
 
-    const firstOffer = totalOffers === 0 ? 0 : startIndex + 1;
-    const lastOffer = Math.min(startIndex + pageSize, totalOffers);
+    useEffect(() => {
+        let active = true;
 
-    function handleSearch(criterias : OfferSearch)
+        setLoading(true);
+        setFailed(false);
+        setResult(null);
+
+        async function loadOffers()
+        {
+            try {
+                const params = new URLSearchParams({
+                    page: String(request.page),
+                    page_size: "10",
+                    sort_by: "created_at",
+                    order: "desc",
+                });
+
+                if (request.query)
+                    params.set("q", request.query);
+
+                const response = await fetch(`/api/offers?${params}`, {
+                    credentials: "same-origin",
+                });
+
+                if (!active) return;
+
+                if (response.status === 401)
+                {
+                    navigate("/login", {
+                        replace: true,
+                        state: {from: "/offers"},
+                    });
+                    return ;
+                }
+
+                if (!response.ok)
+                    throw new Error("offersFailed");
+
+                const data: OffersResponse = await response.json();
+
+                if (!Array.isArray(data.items))
+                    throw new Error("invalidResponse");
+
+                if (active)
+                    setResult(data);
+            }
+            catch {
+                if (active)
+                    setFailed(true);
+            }
+            finally {
+                if (active)
+                    setLoading(false);
+            }
+        }
+
+        loadOffers();
+
+        return () => { active = false;};
+    }, [request, navigate]);
+
+    function handleSearch(criteria : OfferSearch)
     {
-        setSearch(criterias);
-        setPage(1);
-        console.log("Recherche validée : ", criterias);
-        // ICI FUTURE REQUETE DES OFFRES -> ON FETCHERA LA ROUTE
+        setLoading(true);
+        setRequest({
+            query: criteria.query.trim(),
+            page: 1,
+        });
     }
 
-    function handleSaveSearch(criterias: OfferSearch)
+    function changePage(page: number)
     {
-        console.log("recherche à sauvegarder:", criterias);
-        // A BRANCHER PAR LA SUITE
+        setLoading(true);
+
+        setRequest((current) => ({
+            ...current, page,
+        }));
     }
 
-    function handleToggleSaved(id: number) 
-    {
-        setOffers((current) => current.map((offer) => offer.id === id ? {...offer, is_saved: !offer.is_saved} : offer,),);
-    }
-
-    function handlePageSizeChange(value: number)
-    {
-        setPageSize(value);
-        setPage(1);
-    }
+    const first = result && result.items.length > 0 ? (result.page - 1) * result.page_size + 1 : 0;
+    const last = result && result.items.length > 0 ? first + result.items.length -1 : 0;
 
     return (
         <>        
@@ -84,7 +148,7 @@ export default function OffersPage()
                 </button>
             </header>
             
-            <SearchBar search={search} onChange={setSearch} onSearch={handleSearch} onSaveSearch={handleSaveSearch}
+            <SearchBar search={search} onChange={setSearch} onSearch={handleSearch} onSaveSearch={() => console.log("not yet")}
                 contractOptions={contractOptions} locationOptions={locationOptions} skillOptions={skillOptions} experienceOptions={experienceOptions} />
             
             <section aria-label={t("pages.offers")} className="flex min-w-0 flex-col gap-4">
