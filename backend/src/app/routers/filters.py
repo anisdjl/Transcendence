@@ -9,7 +9,7 @@ from fastapi import (
 from pydantic import BaseModel
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
-
+from typing import Annotated
 from ..database import get_db
 from ..models import JobOffer, User
 from .admin import get_current_admin_staff_user

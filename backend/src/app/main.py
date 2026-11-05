@@ -16,7 +16,7 @@ from app.api.geo.geo import generate_locations
 from app.ratelimiting import limiter
 
 from .ratelimiting import limiter
-from .routers import admin, auth, interaction, offers, password, profile, rgpd, users
+from .routers import admin, auth, interaction, offers, password, profile, rgpd, users, filters
 
 _MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 
@@ -60,3 +60,4 @@ app.include_router(rgpd.router)
 app.include_router(interaction.router)
 app.include_router(profile.router)
 app.include_router(offers.router)
+app.include_router(filters.router)
