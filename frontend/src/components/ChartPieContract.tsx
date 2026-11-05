@@ -1,7 +1,7 @@
 import { TrendingUp } from "lucide-react";
 import { Cell, Label, Pie, PieChart, Tooltip } from "recharts";
 
-const initData = [
+const chartData = [
   { name: "CDI", value: 0, color: "#2563eb" },
   { name: "CDD", value: 0, color: "#16a34a" },
   { name: "Stage", value: 0, color: "#f97316" },
@@ -11,7 +11,7 @@ const initData = [
 
 export function ChartPieContract()
 {
-	const chartData = get
+	// const chartData = ge
 	const totalVisitors = chartData.reduce((total, item) => total + item.value, 0);
    
   return (

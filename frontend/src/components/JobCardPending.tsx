@@ -2,6 +2,7 @@ import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import type { JobOffer } from "../types/jobOffer";
 import { Link } from "react-router";
+import Logo from "./Logo";
 
 type JobCardProps = {
     offer: JobOffer;
@@ -21,23 +22,24 @@ export default function JobCardPending({offer, Accept, Reject} : JobCardProps)
 {
     const { t, i18n } = useTranslation();
     const titleId = useId();
-    const logoUrl = offer.company.url_logo ? new URL(offer.company.url_logo) : null;
-    if (logoUrl)
-    {
-      logoUrl.searchParams.set("token", import.meta.env.VITE_LOGO_CDN);
-      logoUrl.searchParams.set("format", "png");
-      // logoUrl.searchParams.set("theme", "dark"); il faudrait pouvoir le turn automatiquement
-    }
+    // useEffect(() => {
+    //   if (logoUrl) {
+    //     logoUrl.searchParams.set("token", import.meta.env.VITE_LOGO_CDN);
+    //     logoUrl.searchParams.set("format", "png");
+    //     if (document.documentElement.dataset.theme == "dark")
+    //       logoUrl.searchParams.set("theme", "dark");
+    //   }},
+    //   [document.documentElement.dataset.theme]); try the trigger
     const date = offer.published_at ? new Date(offer.published_at) : null;
     const publishedDate = date && !Number.isNaN(date.getTime()) ? date : null;
     return (
         <article aria-labelledby={titleId} className="flex min-w-0 flex-col gap-6 rounded-lg border border-outline bg-surface p-5 lg:flex-row">
             <div className="flex min-w-0 flex-1 flex-col gap-2">
-                <header className="flex items-center gap-3">
-            <span aria-hidden="true"
-              className={`flex size-11 shrink-0 items-center justify-center rounded ${logoUrl ? "bg-transparent" : "bg-tint"} text-[22px] leading-[31px] font-semibold text-accent`}>
-                          {logoUrl ? (<img src={logoUrl.href} alt={offer.company.name} className="size-full object-contain"/>) : (offer.company.name.trim().slice(0, 1).toLocaleLowerCase())}
-                    </span>
+          <header className="flex items-center gap-3">
+            <Logo
+              name={offer.company.name}
+              url_logo={offer.company.url_logo}
+            />
                     <div className="min-w-0">
                         <h2 id={titleId} className="text-[21px] leading-[30px] font-semibold [overflow-wrap:anywhere]">
                             {offer.title}
@@ -45,7 +47,7 @@ export default function JobCardPending({offer, Accept, Reject} : JobCardProps)
                         <p className="text-[13px] leading-[19px] text-muted [overflow-wrap:anywhere]">
                             {offer.company.name}
                         </p>
-                    </div>    
+                    </div>
                 </header>
 
                 {offer.description && (
@@ -55,27 +57,27 @@ export default function JobCardPending({offer, Accept, Reject} : JobCardProps)
                 )}
 
                 <ul className="flex flex-wrap gap-2">
-                    
+
                     {offer.contract_type && (
                         <li className={tagClassName}>
                             {offer.contract_type.name}
                         </li>
                     )}
-                    
+
                     {offer.location && (
                         <li className={tagClassName}>
                             {offer.location.name}
                         </li>
                     )}
-                    
+
                     {offer.salary_min === null && offer.salary_max === null && (
                         <li className={tagClassName}>
                             {t("offer.salaryUnspecified")}
                         </li>
                     )}
-                    
+
                 </ul>
-                
+
                 {offer.skills.length > 0 && (
                     <div className="flex flex-wrap items-center gap-2">
                         <span className="text-xs leading-[17px] text-muted">
@@ -108,7 +110,7 @@ export default function JobCardPending({offer, Accept, Reject} : JobCardProps)
                     >
                         {t("offer.accept")}
                     </button>
-                    
+
                     <button
                         type="button"
                         onClick={() => Reject(offer.id)}
@@ -129,8 +131,8 @@ export default function JobCardPending({offer, Accept, Reject} : JobCardProps)
                     <time dateTime={publishedDate.toISOString()}>
                         {t("offer.published", {
                             date: new Intl.DateTimeFormat(i18n.resolvedLanguage, {dateStyle: "medium"},).format(publishedDate)
-                        })}    
-                    </time>    
+                        })}
+                    </time>
                 </p>
             )}
         </article>

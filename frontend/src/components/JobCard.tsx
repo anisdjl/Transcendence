@@ -14,6 +14,7 @@ import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import type { JobOfferStudent } from "../types/jobOffer";
 import { Link } from "react-router";
+import Logo from "./Logo";
 
 type JobCardProps = {
     offer: JobOfferStudent;
