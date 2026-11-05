@@ -102,14 +102,14 @@ def get_pending_offer(db: Session, offer_id: int) -> JobOffer:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT,detail="Offer already reviewed or closed",)
     return offer
 
-@router.patch("/offers/{offer_id}/accept")
+@router.post("/offers/{offer_id}/accept")
 def accept_offer(offer_id: int, user: User = Depends(get_current_admin_staff_user),db: Session = Depends(get_db)):
     offer = get_pending_offer(db, offer_id)
     offer.is_confirmed = True
     db.commit()
 
 
-@router.patch("/offers/{offer_id}/reject")
+@router.post("/offers/{offer_id}/reject")
 def reject_offer(offer_id: int, user: User = Depends(get_current_admin_staff_user), db: Session = Depends(get_db)):
     offer = get_pending_offer(db, offer_id)
     offer.active = False

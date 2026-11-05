@@ -10,12 +10,11 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-import type { JobOffer } from "../types/jobOffer";
+import type { JobOfferWithSavedState } from "../types/jobOffer";
 
-export const mockJobOffers: JobOffer[] = [
+export const mockJobOffers: JobOfferWithSavedState[] = [
     {
         id: 101,
-        external_id: "demo-101",
 
         title: "Développeur·se backend",
         description: [
@@ -28,15 +27,8 @@ export const mockJobOffers: JobOffer[] = [
             id: 12,
             name: "Atelier",
             url_website: null,
+            url_logo: null,
         },
-
-        source: {
-            id: 1,
-            code: "demo-partner",
-            name: "Source partenaire — démo",
-        },
-
-        submitted_by_user_id: null,
 
         contract_type: {
             id: 1,
@@ -49,27 +41,27 @@ export const mockJobOffers: JobOffer[] = [
             name: "Développement backend",
         },
 
-        sector: {
-            id: 1,
-            code: "software",
-            name: "Édition de logiciels",
-        },
-
         location: {
             id: 1,
             name: "Paris",
-            postcode: "75011",
+            code_postal: "75011",
+            department_code: "75",
+            latitude: null,
+            longitude: null,
         },
 
+        experience: null,
         remote_level: null,
 
         salary_min: null,
         salary_max: null,
 
-        application_url: null,
-        start_date: "2026-11-02",
+        application_url: "https://example.com/offers/101",
+        start_date: "2026-11-02T00:00:00Z",
 
-        status: "published",
+        active: true,
+        expires_at: null,
+        closed_at: null,
 
         published_at: "2026-10-08T09:00:00Z",
         created_at: "2026-10-07T15:00:00Z",
@@ -77,21 +69,27 @@ export const mockJobOffers: JobOffer[] = [
 
         skills: [
             {
-                id: 1,
-                name: "Python",
-                slug: "python",
+                skill: {
+                    id: 1,
+                    name: "Python",
+                    slug: "python",
+                },
                 is_necessary: true,
             },
             {
-                id: 2,
-                name: "FastAPI",
-                slug: "fastapi",
+                skill: {
+                    id: 2,
+                    name: "FastAPI",
+                    slug: "fastapi",
+                },
                 is_necessary: false,
             },
             {
-                id: 3,
-                name: "SQL",
-                slug: "sql",
+                skill: {
+                    id: 3,
+                    name: "SQL",
+                    slug: "sql",
+                },
                 is_necessary: true,
             },
         ],
@@ -100,7 +98,6 @@ export const mockJobOffers: JobOffer[] = [
     },
     {
         id: 111,
-        external_id: "demo-101",
 
         title: "Développeur·se backend",
         description: [
@@ -113,15 +110,8 @@ export const mockJobOffers: JobOffer[] = [
             id: 12,
             name: "Atelier",
             url_website: null,
+            url_logo: null,
         },
-
-        source: {
-            id: 1,
-            code: "demo-partner",
-            name: "Source partenaire — démo",
-        },
-
-        submitted_by_user_id: null,
 
         contract_type: {
             id: 1,
@@ -134,27 +124,27 @@ export const mockJobOffers: JobOffer[] = [
             name: "Développement backend",
         },
 
-        sector: {
-            id: 1,
-            code: "software",
-            name: "Édition de logiciels",
-        },
-
         location: {
             id: 1,
             name: "Paris",
-            postcode: "75011",
+            code_postal: "75011",
+            department_code: "75",
+            latitude: null,
+            longitude: null,
         },
 
+        experience: null,
         remote_level: null,
 
         salary_min: null,
         salary_max: null,
 
-        application_url: null,
-        start_date: "2026-11-02",
+        application_url: "https://example.com/offers/111",
+        start_date: "2026-11-02T00:00:00Z",
 
-        status: "published",
+        active: true,
+        expires_at: null,
+        closed_at: null,
 
         published_at: "2026-10-08T09:00:00Z",
         created_at: "2026-10-07T15:00:00Z",
@@ -162,21 +152,27 @@ export const mockJobOffers: JobOffer[] = [
 
         skills: [
             {
-                id: 1,
-                name: "Python",
-                slug: "python",
+                skill: {
+                    id: 1,
+                    name: "Python",
+                    slug: "python",
+                },
                 is_necessary: true,
             },
             {
-                id: 2,
-                name: "FastAPI",
-                slug: "fastapi",
+                skill: {
+                    id: 2,
+                    name: "FastAPI",
+                    slug: "fastapi",
+                },
                 is_necessary: false,
             },
             {
-                id: 3,
-                name: "SQL",
-                slug: "sql",
+                skill: {
+                    id: 3,
+                    name: "SQL",
+                    slug: "sql",
+                },
                 is_necessary: true,
             },
         ],
@@ -185,7 +181,6 @@ export const mockJobOffers: JobOffer[] = [
     },
     {
         id: 121,
-        external_id: "demo-101",
 
         title: "Développeur·se backend",
         description: [
@@ -198,15 +193,8 @@ export const mockJobOffers: JobOffer[] = [
             id: 12,
             name: "Atelier",
             url_website: null,
+            url_logo: null,
         },
-
-        source: {
-            id: 1,
-            code: "demo-partner",
-            name: "Source partenaire — démo",
-        },
-
-        submitted_by_user_id: null,
 
         contract_type: {
             id: 1,
@@ -219,27 +207,27 @@ export const mockJobOffers: JobOffer[] = [
             name: "Développement backend",
         },
 
-        sector: {
-            id: 1,
-            code: "software",
-            name: "Édition de logiciels",
-        },
-
         location: {
             id: 1,
             name: "Paris",
-            postcode: "75011",
+            code_postal: "75011",
+            department_code: "75",
+            latitude: null,
+            longitude: null,
         },
 
+        experience: null,
         remote_level: null,
 
         salary_min: null,
         salary_max: null,
 
-        application_url: null,
-        start_date: "2026-11-02",
+        application_url: "https://example.com/offers/121",
+        start_date: "2026-11-02T00:00:00Z",
 
-        status: "published",
+        active: true,
+        expires_at: null,
+        closed_at: null,
 
         published_at: "2026-10-08T09:00:00Z",
         created_at: "2026-10-07T15:00:00Z",
@@ -247,21 +235,27 @@ export const mockJobOffers: JobOffer[] = [
 
         skills: [
             {
-                id: 1,
-                name: "Python",
-                slug: "python",
+                skill: {
+                    id: 1,
+                    name: "Python",
+                    slug: "python",
+                },
                 is_necessary: true,
             },
             {
-                id: 2,
-                name: "FastAPI",
-                slug: "fastapi",
+                skill: {
+                    id: 2,
+                    name: "FastAPI",
+                    slug: "fastapi",
+                },
                 is_necessary: false,
             },
             {
-                id: 3,
-                name: "SQL",
-                slug: "sql",
+                skill: {
+                    id: 3,
+                    name: "SQL",
+                    slug: "sql",
+                },
                 is_necessary: true,
             },
         ],
@@ -270,7 +264,6 @@ export const mockJobOffers: JobOffer[] = [
     },
     {
         id: 131,
-        external_id: "demo-101",
 
         title: "Développeur·se backend",
         description: [
@@ -283,15 +276,8 @@ export const mockJobOffers: JobOffer[] = [
             id: 12,
             name: "Atelier",
             url_website: null,
+            url_logo: null,
         },
-
-        source: {
-            id: 1,
-            code: "demo-partner",
-            name: "Source partenaire — démo",
-        },
-
-        submitted_by_user_id: null,
 
         contract_type: {
             id: 1,
@@ -304,27 +290,27 @@ export const mockJobOffers: JobOffer[] = [
             name: "Développement backend",
         },
 
-        sector: {
-            id: 1,
-            code: "software",
-            name: "Édition de logiciels",
-        },
-
         location: {
             id: 1,
             name: "Paris",
-            postcode: "75011",
+            code_postal: "75011",
+            department_code: "75",
+            latitude: null,
+            longitude: null,
         },
 
+        experience: null,
         remote_level: null,
 
         salary_min: null,
         salary_max: null,
 
-        application_url: null,
-        start_date: "2026-11-02",
+        application_url: "https://example.com/offers/131",
+        start_date: "2026-11-02T00:00:00Z",
 
-        status: "published",
+        active: true,
+        expires_at: null,
+        closed_at: null,
 
         published_at: "2026-10-08T09:00:00Z",
         created_at: "2026-10-07T15:00:00Z",
@@ -332,21 +318,27 @@ export const mockJobOffers: JobOffer[] = [
 
         skills: [
             {
-                id: 1,
-                name: "Python",
-                slug: "python",
+                skill: {
+                    id: 1,
+                    name: "Python",
+                    slug: "python",
+                },
                 is_necessary: true,
             },
             {
-                id: 2,
-                name: "FastAPI",
-                slug: "fastapi",
+                skill: {
+                    id: 2,
+                    name: "FastAPI",
+                    slug: "fastapi",
+                },
                 is_necessary: false,
             },
             {
-                id: 3,
-                name: "SQL",
-                slug: "sql",
+                skill: {
+                    id: 3,
+                    name: "SQL",
+                    slug: "sql",
+                },
                 is_necessary: true,
             },
         ],
@@ -356,41 +348,35 @@ export const mockJobOffers: JobOffer[] = [
 
     {
         id: 102,
-        external_id: null,
 
         title: "Ingénieur·e logiciel junior",
-        description: null,
+        description: "Poste de développement logiciel junior au sein de Kanso.",
 
         company: {
             id: 13,
             name: "Kanso",
             url_website: null,
+            url_logo: null,
         },
-
-        source: {
-            id: 2,
-            code: "demo-community",
-            name: "Communauté — démo",
-        },
-
-        submitted_by_user_id: 42,
 
         contract_type: null,
         job_role: null,
-        sector: null,
         location: null,
 
+        experience: null,
         remote_level: null,
 
         salary_min: null,
         salary_max: null,
 
-        application_url: null,
-        start_date: null,
+        application_url: "https://example.com/offers/102",
+        start_date: "2026-11-02T00:00:00Z",
 
-        status: "published",
+        active: true,
+        expires_at: null,
+        closed_at: null,
 
-        published_at: null,
+        published_at: "2026-10-09T10:00:00Z",
         created_at: "2026-10-09T10:00:00Z",
         updated_at: "2026-10-09T10:00:00Z",
 
@@ -401,7 +387,6 @@ export const mockJobOffers: JobOffer[] = [
 
     {
         id: 103,
-        external_id: "demo-103",
 
         title:
             "Développeur·se fullstack — applications pédagogiques et outils de suivi des parcours de formation",
@@ -417,15 +402,8 @@ export const mockJobOffers: JobOffer[] = [
             id: 14,
             name: "Octave",
             url_website: null,
+            url_logo: null,
         },
-
-        source: {
-            id: 1,
-            code: "demo-partner",
-            name: "Source partenaire — démo",
-        },
-
-        submitted_by_user_id: null,
 
         contract_type: {
             id: 2,
@@ -438,27 +416,27 @@ export const mockJobOffers: JobOffer[] = [
             name: "Développement fullstack",
         },
 
-        sector: {
-            id: 2,
-            code: "education",
-            name: "Éducation et formation",
-        },
-
         location: {
             id: 2,
             name: "Aix-en-Provence",
-            postcode: "13100",
+            code_postal: "13100",
+            department_code: "13",
+            latitude: null,
+            longitude: null,
         },
 
+        experience: null,
         remote_level: null,
 
         salary_min: null,
         salary_max: null,
 
-        application_url: null,
-        start_date: null,
+        application_url: "https://example.com/offers/103",
+        start_date: "2026-11-02T00:00:00Z",
 
-        status: "published",
+        active: true,
+        expires_at: null,
+        closed_at: null,
 
         published_at: "2026-10-07T14:00:00Z",
         created_at: "2026-10-06T08:30:00Z",
@@ -466,21 +444,27 @@ export const mockJobOffers: JobOffer[] = [
 
         skills: [
             {
-                id: 4,
-                name: "React",
-                slug: "react",
+                skill: {
+                    id: 4,
+                    name: "React",
+                    slug: "react",
+                },
                 is_necessary: true,
             },
             {
-                id: 5,
-                name: "TypeScript",
-                slug: "typescript",
+                skill: {
+                    id: 5,
+                    name: "TypeScript",
+                    slug: "typescript",
+                },
                 is_necessary: true,
             },
             {
-                id: 6,
-                name: "PostgreSQL",
-                slug: "postgresql",
+                skill: {
+                    id: 6,
+                    name: "PostgreSQL",
+                    slug: "postgresql",
+                },
                 is_necessary: false,
             },
         ],

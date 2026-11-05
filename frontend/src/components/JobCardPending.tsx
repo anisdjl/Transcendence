@@ -77,8 +77,8 @@ export default function JobCardPending({offer, Accept, Reject} : JobCardProps)
                         </span>
 
                         <ul className="flex min-w-0 flex-wrap gap-2">
-                            {offer.skills.map((skill) => (
-                                <li key={skill.name} className={tagClassName}>
+                            {offer.skills.map(({ skill }) => (
+                                <li key={skill.id} className={tagClassName}>
                                     {skill.name}
                                 </li>
                             ))}

@@ -12,12 +12,12 @@
 
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
-import type { JobOffer } from "../types/jobOffer";
+import type { JobOfferStudent } from "../types/jobOffer";
 import { Link } from "react-router";
 
 type JobCardProps = {
-    offer: JobOffer;
-    onToggleSaved: (id: JobOffer["id"]) => void;
+    offer: JobOfferStudent;
+    onToggleSaved: (id: JobOfferStudent["id"]) => void;
 }
 
 const tagClassName = `
@@ -87,8 +87,8 @@ export default function JobCard({offer, onToggleSaved} : JobCardProps)
                         </span>
 
                         <ul className="flex min-w-0 flex-wrap gap-2">
-                            {offer.skills.map((skill) => (
-                                <li key={skill.name} className={tagClassName}>
+                            {offer.skills.map(({ skill }) => (
+                                <li key={skill.id} className={tagClassName}>
                                     {skill.name}
                                 </li>
                             ))}

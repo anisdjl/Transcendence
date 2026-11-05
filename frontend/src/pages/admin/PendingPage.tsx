@@ -5,79 +5,66 @@ import type {OfferSearch} from "../../components/SearchBar"
 import JobCardPending from "../../components/JobCardPending";
 import { contractOptions, locationOptions, skillOptions, experienceOptions } from "../../utils/TEMPofferFilterOptions";
 import type { JobOfferAdmin } from "../../types/jobOffer";
-import { getPendingOffers } from "../../api/PendingOffers";
 
 
 const PAGE_SIZES = [5, 10, 20, 50];
 
 const focusStyle = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
+
+async function getPendingOffers(page: number, size: number)
+{
+  const response = await fetch(`/api/offers-admin?page=${page}&page_size=${size}`,{ credentials: "same-origin" });
+  if (!response.ok)
+    throw new Error(`HTTP ${response.status}`);
+  const data = await response.json();
+  return data;
+}
+
 export default function PendingPage()
 {
     const { t } = useTranslation();
-  const [offers, setOffers] = useState<JobOfferAdmin[]>([]);
-    const [search, setSearch] = useState<OfferSearch>({
-        query: "",
-        contractTypeIds: [],
-        locationIds: [],
-        skillIds: [],
-        experienceLevels: [],
-    });
+    const [offers, setOffers] = useState<JobOfferAdmin[]>([]);
     const pageSizeId = useId();
     const [page, setPage] = useState(1);
     const [pageSize, setPageSize] = useState(10);
-
     const [totalOffers, setTotalOffers] = useState(0);
     const [pageCount, setPageCount] = useState(1);
-  useEffect(() =>
-  {
-    getPendingOffers().then((data) =>
+    const [refresh, setRefresh] = useState(0)
+
+    useEffect(() =>
     {
-        setOffers(data.items);
-        setTotalOffers(data.total);
-        setPageCount(data.total_pages);
-    }).catch((error) =>
-    {
-                console.error("Offers not recuperable", error);
-    });
-    }, []);
+      getPendingOffers(page, pageSize).then((data) =>
+      {
+          setOffers(data.items);
+          setTotalOffers(data.total);
+          setPageCount(data.total_pages);
+      }).catch((error) =>
+      {
+                  console.error("Offers not recuperable", error);
+      });
+    }, [page, pageSize, refresh]);
     const currentPage = Math.min(Math.max(1, page), pageCount);
     const startIndex = (currentPage - 1) * pageSize;
     const visibleOffers = offers.slice(startIndex, startIndex + pageSize);
-
     const firstOffer = totalOffers === 0 ? 0 : startIndex + 1;
     const lastOffer = Math.min(startIndex + pageSize, totalOffers);
 
-    function handleSearch(criterias : OfferSearch)
-    {
-        setSearch(criterias);
-        setPage(1);
-        console.log("Recherche validée : ", criterias);
-        // ICI FUTURE REQUETE DES OFFRES -> ON FETCHERA LA ROUTE
-    }
     function handlePageSizeChange(value: number)
     {
         setPageSize(value);
         setPage(1);
 		}
-    function handleSaveSearch(criterias: OfferSearch)
-    {
-        console.log("recherche à sauvegarder:", criterias);
-    }
-
     async function reviewOffer(id: number, action: "accept" | "reject")
     {
         const response = await fetch(`/api/admin/offers/${id}/${action}`, {
-            method: "PATCH",
+            method: "POST",
             credentials: "include",
         });
         if (!response.ok)
             throw new Error(`Impossible to ${action === "accept" ? "accept" : "reject"} the offer (${response.status})`);
-        setOffers((current) => current.filter((offer) => offer.id !== id));
-        setTotalOffers((current) => Math.max(0, current - 1));
-        setPageCount(Math.max(1, Math.ceil(Math.max(0, totalOffers - 1) / pageSize)));
+        setRefresh(refresh + 1)
     }
-
     function handleAccept(id: number)
     {
         reviewOffer(id, "accept").catch((error) =>
@@ -98,15 +85,8 @@ export default function PendingPage()
                 <h1 className="text-[32px] leading-[45px] font-semibold">
                     {t("pages.pendingOffers")}
                 </h1>
-                
-                <button type="button" className="flex h-10 w-[294px] max-w-full items-center justify-center rounded-[4px] border border-outline bg-surface px-3 text-sm leading-5 font-medium">
-                    {t("search.savedSearches")}
-                    {/* ON FERA ICI LE FETCH POUR LES RECHERCHES SAUVEGARDEES */}
-                </button>
             </header>
-            
-            <SearchBar search={search} onChange={setSearch} onSearch={handleSearch} onSaveSearch={handleSaveSearch}
-                contractOptions={contractOptions} locationOptions={locationOptions} skillOptions={skillOptions} experienceOptions={experienceOptions} />
+        
             
             <section aria-label={t("pages.pendingOffers")} className="flex min-w-0 flex-col gap-4">
                 <p role="status" className="text-sm font-medium text-ink">
@@ -172,7 +152,6 @@ export default function PendingPage()
                                 {t("offersUi.next")}
                         </button>
                     </nav>
-
                 </footer>
             </section>
 
