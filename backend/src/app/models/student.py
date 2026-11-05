@@ -18,7 +18,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy.sql.sqltypes import BigInteger, Numeric, SmallInteger
+from sqlalchemy.sql.sqltypes import BigInteger, Numeric, SmallInteger, List
 
 from app.base import Base
 from app.models.enums import RemoteLevelEnum
@@ -30,6 +30,7 @@ if TYPE_CHECKING:
     from app.models.student_education import Education
     from app.models.student_location import StudentLocationPreference
     from app.models.student_work_experience import WorkExperience
+    from app.models.student_frienship import Friendship
     from app.models.user import User
 
 
@@ -41,6 +42,10 @@ class StudentProfile(Base):
     user_id: Mapped[int] = mapped_column(
         BigInteger, ForeignKey("user.id", ondelete="CASCADE")
     )
+
+    friendships: Mapped[List["Friendship"]] = relationship(
+        back_populates="student_profile"
+        )
 
     # Student Infos
     first_name: Mapped[str] = mapped_column()
