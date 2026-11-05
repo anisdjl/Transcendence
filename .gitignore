@@ -3,7 +3,7 @@ secrets/tls.key
 secrets/
 secrets/postgres_password.txt
 .env
-.env.*
+H.env.*
 !.env.example
 pass.txt
 

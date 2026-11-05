@@ -59,7 +59,8 @@ def send_email_delete(email_to: str, token: str) -> None:
 
     with smtplib.SMTP(settings.smtp_host, settings.smtp_port) as server:
         server.starttls()
-        server.login(settings.smtp_user, settings.smtp_password)
+        vault_secrets = get_vault_secrets_sync()
+        server.login(vault_secrets.smtp_user, vault_secrets.smtp_password)
         server.send_message(msg)
 
 
@@ -86,7 +87,8 @@ def send_email_confirm_delete(email_to: str) -> None:
 
     with smtplib.SMTP(settings.smtp_host, settings.smtp_port) as server:
         server.starttls()
-        server.login(settings.smtp_user, settings.smtp_password)
+        vault_secrets = get_vault_secrets_sync()
+        server.login(vault_secrets.smtp_user, vault_secrets.smtp_password)
         server.send_message(msg)
 
 def send_email_export(email_to: str, json_content: str, user_id: int) -> None:
@@ -116,5 +118,6 @@ def send_email_export(email_to: str, json_content: str, user_id: int) -> None:
 
     with smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=10) as server:
         server.starttls()
-        server.login(settings.smtp_user, settings.smtp_password)
+        vault_secrets = get_vault_secrets_sync()
+        server.login(vault_secrets.smtp_user, vault_secrets.smtp_password)
         server.send_message(msg)
