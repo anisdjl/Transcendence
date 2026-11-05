@@ -4,7 +4,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class LocationPreferenceIn(BaseModel):
-    model_config = ConfigDict(str_strip_whitespace=True, extra='forbid')
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
 
     country_code: Annotated[str, Field(pattern=r"^[A-Z]{2}$")]  # ISO 3166-1
     region_code: str | None = None

@@ -24,7 +24,7 @@ from ..ratelimiting import limiter
 FORTY_TWO_URL_ME = "https://api.intra.42.fr/v2/me"
 FORTY_TWO_TOKEN_URL = "https://api.intra.42.fr/oauth/token"
 
-router = APIRouter(prefix="/auth", tags=["auth"])
+router = APIRouter(prefix="/api/auth", tags=["auth"])
 
 password_hash = PasswordHash.recommended()
 DUMMY_HASH = password_hash.hash("dummypassword")
@@ -113,8 +113,7 @@ def create_access_token(data: dict, expires_delta: timedelta | None = None):
     return encoded_jwt
 
 
-@router.post("/register/student",
-             status_code=status.HTTP_201_CREATED)
+@router.post("/register/student", status_code=status.HTTP_201_CREATED)
 @limiter.limit("10/minute")
 def register_student(
     user: Register_stud,
@@ -123,11 +122,11 @@ def register_student(
     db: Annotated[Session, Depends(get_db)],
 ):
     """
-        Register the new user as a student.
+    Register the new user as a student.
 
-        - Check if the email, login is not already used;
-        - Check the password format validity;
-        - Initialize the student profile;
+    - Check if the email, login is not already used;
+    - Check the password format validity;
+    - Initialize the student profile;
     """
 
     if validate_password(user.password) is False:
@@ -571,3 +570,15 @@ def enable_2af(
     db.commit()
 
     return {"message": "2fa enabled successfully"}
+
+
+@router.post("/logout")
+@limiter.limit("10/minute")
+def logout_user(request: Request, response: Response):
+    response.delete_cookie(
+        key="access_token",
+        httponly=True,
+        samesite="lax",
+        secure=True,
+    )
+    return {"message": "Successfully logged out"}

@@ -16,7 +16,9 @@ from app.schemas.interaction import (
 )
 
 router = APIRouter(
-    prefix="/interaction", tags=["interaction"], responses={404: {"description": "Not found"}}
+    prefix="/interaction",
+    tags=["interaction"],
+    responses={404: {"description": "Not found"}},
 )
 
 
@@ -42,16 +44,13 @@ def patch_interaction(
 
     job_offer = db.get(JobOffer, interaction.job_offer_id)
     if job_offer is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not found")
 
     db_interaction = hooks.on_new_interaction(
         db,
         student,
         job_offer,
-        interaction.model_dump(exclude_unset=True, exclude={"job_offer_id"})
+        interaction.model_dump(exclude_unset=True, exclude={"job_offer_id"}),
     )
 
     db.commit()
