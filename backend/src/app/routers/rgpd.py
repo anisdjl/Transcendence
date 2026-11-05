@@ -1,7 +1,8 @@
 import json
+import os
 from datetime import UTC, datetime, timedelta
 from typing import Annotated
-import os
+
 import jwt
 from fastapi import (
     APIRouter,
@@ -13,13 +14,18 @@ from fastapi import (
 )
 from fastapi.encoders import jsonable_encoder
 from jwt.exceptions import PyJWTError
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
-from sqlalchemy import select, delete
+
 from app.database import get_db
 
 from ..dependencies import get_current_user
-from ..models import User, StudentProfile
-from ..services.email import send_email_delete, send_email_confirm_delete, send_email_export
+from ..models import StudentProfile, User
+from ..services.email import (
+    send_email_confirm_delete,
+    send_email_delete,
+    send_email_export,
+)
 from .auth import settings
 
 router = APIRouter(prefix="/api/gdpr", tags=["rgpd"])
