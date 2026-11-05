@@ -43,8 +43,10 @@ class StudentProfile(Base):
         BigInteger, ForeignKey("user.id", ondelete="CASCADE")
     )
 
-    friendships: Mapped[List["Friendship"]] = relationship(
-        back_populates="student_profile"
+    friendships: Mapped[List["Friendship"] | None] = relationship(
+        back_populates="student_profile",
+        cascade="all, delete-orphan",
+        passive_deletes=True
         )
 
     # Student Infos

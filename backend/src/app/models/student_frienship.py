@@ -1,5 +1,8 @@
 """
 Friendhsip table that store the frienship relationships between pairs of students.
+
+Resources:
+- Many To Many: https://docs.sqlalchemy.org/en/21/orm/basic_relationships.html#relationships-many-to-many
 """
 
 from datetime import datetime
@@ -17,8 +20,8 @@ class Friendship(Base):
     created_at: Mapped[datetime] = mapped_column()
     updated_at: Mapped[datetime] = mapped_column()
 
-    student_a_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("student_profile.id"), nullable=False)
-    student_b_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("student_profile.id"), nullable=False)
+    student_a_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("student_profile.id", ondelete="CASCADE"), nullable=False)
+    student_b_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("student_profile.id", on_delete="CASCADE"), nullable=False)
 
     student_a: Mapped[StudentProfile] = relationship(back_populates="friendship")
     student_b: Mapped[StudentProfile] = relationship(back_populates="friendship")
