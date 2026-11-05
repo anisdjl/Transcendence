@@ -2,8 +2,6 @@
 Frienship endpoints.
 """
 
-from typing import Annotated
-
 from fastapi import APIRouter, HTTPException, Request, status
 from sqlalchemy import and_, or_, select
 
@@ -12,7 +10,6 @@ from app.models.student import StudentProfile
 from app.models.student_friendship import Friendship
 from app.reco import hooks
 from app.schemas.friendship import StudentFriendOut, StudentPublicOut
-from app.services.profile import _check_new_email, apply_student_profile_update
 
 router = APIRouter(prefix="/friends", tags=["friends"])
 
@@ -46,8 +43,26 @@ def get_friends_list(
     return friends
     
 
-    
+# Pertinent ou alors get student profile et info differente si ami ou non ? 
+# version 2: response_model=StudentFriendOut | StudentPublicOut
+# Utiliser Schema.model_validate(profile)
 # GET /friends/{id}
+@router.get("/{friend_id}", response_model=StudentFriendOut)
+def get_friend_by_id(
+    friend_id: int,
+    profile: StudentDep,
+    db: DbDep
+) -> StudentFriendOut:
+
+    friend = db.get(Friendship, sorted((profile.id, friend_id)))
+
+    if friend is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Not found."
+        )
+
+    return friend
 
 # POST /friends/{id} -> add a friendship with {id}
 
