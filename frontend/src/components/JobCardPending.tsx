@@ -15,22 +15,28 @@ const tagClassName = `
     [overflow-wrap:anywhere]`;
 
 
+// import.meta.env.VITE_SOME_KEY
+
 export default function JobCardPending({offer, Accept, Reject} : JobCardProps)
 {
     const { t, i18n } = useTranslation();
     const titleId = useId();
-
+    const logoUrl = offer.company.url_logo ? new URL(offer.company.url_logo) : null;
+    if (logoUrl)
+    {
+      logoUrl.searchParams.set("token", import.meta.env.VITE_LOGO_CDN);
+      logoUrl.searchParams.set("format", "png");
+      // logoUrl.searchParams.set("theme", "dark"); il faudrait pouvoir le turn automatiquement
+    }
     const date = offer.published_at ? new Date(offer.published_at) : null;
     const publishedDate = date && !Number.isNaN(date.getTime()) ? date : null;
-
     return (
         <article aria-labelledby={titleId} className="flex min-w-0 flex-col gap-6 rounded-lg border border-outline bg-surface p-5 lg:flex-row">
             <div className="flex min-w-0 flex-1 flex-col gap-2">
                 <header className="flex items-center gap-3">
-                    <span aria-hidden="true" 
-                        className="flex size-11 shrink-0 items-center justify-center rounded bg-tint text-[22px] leading-[31px] font-semibold text-accent">
-                            {/* TEMPORAIRE -> APRES ON METTRA LES LOGO !! */}
-                            {offer.company.name.trim().slice(0,1).toLocaleLowerCase()}
+            <span aria-hidden="true"
+              className={`flex size-11 shrink-0 items-center justify-center rounded ${logoUrl ? "bg-transparent" : "bg-tint"} text-[22px] leading-[31px] font-semibold text-accent`}>
+                          {logoUrl ? (<img src={logoUrl.href} alt={offer.company.name} className="size-full object-contain"/>) : (offer.company.name.trim().slice(0, 1).toLocaleLowerCase())}
                     </span>
                     <div className="min-w-0">
                         <h2 id={titleId} className="text-[21px] leading-[30px] font-semibold [overflow-wrap:anywhere]">

@@ -46,7 +46,7 @@ export default function PendingPage()
     }, [page, pageSize, refresh]);
     const currentPage = Math.min(Math.max(1, page), pageCount);
     const startIndex = (currentPage - 1) * pageSize;
-    const visibleOffers = offers.slice(startIndex, startIndex + pageSize);
+
     const firstOffer = totalOffers === 0 ? 0 : startIndex + 1;
     const lastOffer = Math.min(startIndex + pageSize, totalOffers);
 
@@ -103,7 +103,7 @@ export default function PendingPage()
                     </div>
                 ) : (
                     <ul aria-label={t("pages.offers")} className="flex min-w-0 flex-col gap-3">
-                        {visibleOffers.map((offer) => (
+                        {offers.map((offer) => (
                             <li key={offer.id} className="min-w-0">
                                 <JobCardPending
                                     offer={offer}
