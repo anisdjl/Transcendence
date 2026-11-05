@@ -12,6 +12,7 @@ References:
 - https://fastapi.tiangolo.com/tutorial/bigger-applications/#another-module-with-apirouter
 """
 
+from datetime import UTC, datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
@@ -19,10 +20,15 @@ from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.dependencies import get_current_user, get_db
+from app.dependencies import CurrentUserDep, get_current_user, get_db
 from app.models import (
+    Company,
+    ContractType,
+    Experience,
     JobOffer,
+    JobRole,
     JobSkill,
+    Location,
     Skill,
     StudentOfferInteraction,
     StudentProfile,
@@ -30,9 +36,11 @@ from app.models import (
 )
 from app.reco import hooks
 from app.schemas.offers import JobOfferIn, JobOfferOut
+from app.services.offers import job_offer_out_options
+from app.services.profile import fetch_by_ids
 
 router = APIRouter(
-    prefix="/offers", tags=["offers"], responses={404: {"description": "Not found"}}
+    prefix="/api/offers", tags=["offers"], responses={404: {"description": "Not found"}}
 )
 
 
@@ -90,6 +98,7 @@ def get_saved_offers(
 
     stmt = (
         select(JobOffer)
+        .options(*job_offer_out_options())
         .join(
             StudentOfferInteraction, JobOffer.id == StudentOfferInteraction.job_offer_id
         )
@@ -102,8 +111,6 @@ def get_saved_offers(
         )
         .order_by(StudentOfferInteraction.saved_at.desc())
     )
-
-    print(stmt)
 
     saved_job_offers = db.scalars(stmt).all()
 
@@ -128,6 +135,7 @@ def get_applied_offers(
 
     stmt = (
         select(JobOffer)
+        .options(*job_offer_out_options())
         .join(
             StudentOfferInteraction, JobOffer.id == StudentOfferInteraction.job_offer_id
         )
@@ -140,8 +148,6 @@ def get_applied_offers(
         )
         .order_by(StudentOfferInteraction.applied_at.desc())
     )
-
-    print(stmt)
 
     applied_job_offers = db.scalars(stmt).all()
 
@@ -187,7 +193,7 @@ def get_job_offer_by_id(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Only students can get an offer",
         )
-    job_offer = db.get(JobOffer, offer_id)
+    job_offer = db.get(JobOffer, offer_id, options=job_offer_out_options())
     if job_offer is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Offer not found"
@@ -199,35 +205,81 @@ def get_job_offer_by_id(
 # Creation of a job offer (any user)                             #
 # -------------------------------------------------------------- #
 
+# Relationship name on JobOffer, model, label for the error message.
+_OFFER_REFERENCES = (
+    ("company", Company, "company"),
+    ("location", Location, "location"),
+    ("job_role", JobRole, "job role"),
+    ("contract_type", ContractType, "contract type"),
+    ("experience", Experience, "experience"),
+)
+_REFERENCE_FIELDS = {field for field, _, _ in _OFFER_REFERENCES}
+
+
+def _load_offer_references(db: Session, offer: JobOfferIn) -> dict:
+    """
+    Returns {relationship_name: row} for each reference in the offer.
+
+    422 if a referenced row does not exist.
+    """
+
+    rows = {}
+    for field, model, label in _OFFER_REFERENCES:
+        ref = getattr(offer, field)
+        if ref is None:
+            continue
+        row = db.get(model, ref.id)
+        if row is None:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail=f"Unknown {label} id",
+            )
+        rows[field] = row
+    return rows
+
 
 @router.post("/", response_model=JobOfferOut, status_code=status.HTTP_201_CREATED)
 def create_job_offer(
-    offer: JobOfferIn, db: Annotated[Session, Depends(get_db)], request: Request
-) -> JobOfferOut:
+    offer: JobOfferIn,
+    db: Annotated[Session, Depends(get_db)],
+    current_user: CurrentUserDep,
+    request: Request,
+) -> JobOffer:
     """
-    Creates a new job offer that respects the schemas.
+    Creates a job offer submitted by the current user (student or staff).
 
-    Returns the job offer with its ID.
+    The offer is not confirmed: a staff member must review it.
     """
 
-    db_offer = JobOffer(**offer.model_dump(exclude={"skill_ids", "company", "location"}))
+    db_offer = JobOffer(
+        **offer.model_dump(exclude=_REFERENCE_FIELDS | {"skills", "application_url"}),
+        **_load_offer_references(db, offer),
+        application_url=str(offer.application_url),
+        submitted_by_user_id=current_user.id,
+        is_confirmed=False,
+        active=True,
+        published_at=datetime.now(UTC),
+    )
 
-    if offer.skill_ids:
-        skills = db.scalars(select(Skill).where(Skill.id.in_(offer.skill_ids))).all()
-        if len(skills) != len(set(offer.skill_ids)):
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                detail="Unknown skill id",
-            )
-        db_offer.skills = [JobSkill(skill=skill) for skill in skills]
+    # skill id -> is_necessary (a duplicated skill keeps its last value)
+    necessary_by_skill_id = {s.skill.id: s.is_necessary for s in offer.skills}
+    if necessary_by_skill_id:
+        skills = fetch_by_ids(db, Skill, list(necessary_by_skill_id), "skill")
+        db_offer.skills = [
+            JobSkill(skill=skill, is_necessary=necessary_by_skill_id[skill.id])
+            for skill in skills
+        ]
 
     hooks.on_jobOffer_create(db_offer, request)
 
     db.add(db_offer)
     db.commit()
-    db.refresh(db_offer)
 
-    return db_offer
+    return db.scalars(
+        select(JobOffer)
+        .where(JobOffer.id == db_offer.id)
+        .options(*job_offer_out_options())
+    ).one()
 
 
 # -------------------------------------------------------------- #

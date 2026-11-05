@@ -4,6 +4,11 @@ Services for student profile endpoints.
 
 from typing import Any
 
+from fastapi import HTTPException, status
+from pydantic import BaseModel
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
 from app.models import (
     ContractType,
     Skill,
@@ -15,10 +20,6 @@ from app.models import (
 )
 from app.schemas.common import check_dates
 from app.schemas.student import StudentProfileUpdate
-from fastapi import HTTPException, status
-from pydantic import BaseModel
-from sqlalchemy import select
-from sqlalchemy.orm import Session
 
 # Filled at register or NOT NULL in db: null is refused
 NON_NULLABLE = {
@@ -49,7 +50,7 @@ def _reject_nulls(data: dict[str, Any], non_nullable: set[str]) -> None:
         )
 
 
-def _fetch_by_ids(db: Session, model: Any, ids: list[int], label: str) -> list:
+def fetch_by_ids(db: Session, model: Any, ids: list[int], label: str) -> list:
     """
     Returns the rows of model matching ids.
 
@@ -73,14 +74,10 @@ def _get_owned(db: Session, model: Any, item_id: int, profile: StudentProfile) -
     """
 
     item = db.scalar(
-        select(model)
-        .where(model.id == item_id, model.student_id == profile.id)
+        select(model).where(model.id == item_id, model.student_id == profile.id)
     )
     if item is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not found")
     return item
 
 
@@ -95,8 +92,7 @@ def _apply_update(item: Any, update: BaseModel) -> None:
         )
     except ValueError as e:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail=str(e)
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(e)
         )
 
     for key, value in data.items():
@@ -104,7 +100,7 @@ def _apply_update(item: Any, update: BaseModel) -> None:
 
 
 def _replace_skills(db: Session, profile: StudentProfile, skill_ids: list[int]) -> None:
-    skills = _fetch_by_ids(db, Skill, skill_ids, "skill")
+    skills = fetch_by_ids(db, Skill, skill_ids, "skill")
     current = {ss.skill_id: ss for ss in profile.skills}
     profile.skills = [current.get(s.id) or StudentSkill(skill=s) for s in skills]
 
@@ -112,7 +108,7 @@ def _replace_skills(db: Session, profile: StudentProfile, skill_ids: list[int]) 
 def _replace_contract_types(
     db: Session, profile: StudentProfile, contract_type_ids: list[int]
 ) -> None:
-    contract_types = _fetch_by_ids(db, ContractType, contract_type_ids, "contract type")
+    contract_types = fetch_by_ids(db, ContractType, contract_type_ids, "contract type")
     current = {ct.contract_type_id: ct for ct in profile.contract_types}
     profile.contract_types = [
         current.get(ct.id) or StudentContractType(contract_type=ct)
@@ -143,8 +139,7 @@ def apply_student_profile_update(
     # Handle locations ?
     if "location_preferences" in data:
         profile.location_preferences = [
-            StudentLocationPreference(**loc)
-            for loc in data.pop("location_preferences")
+            StudentLocationPreference(**loc) for loc in data.pop("location_preferences")
         ]
 
     if "accepted_remote_levels" in data:

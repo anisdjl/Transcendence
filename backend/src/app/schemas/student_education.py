@@ -14,7 +14,7 @@ class EducationIn(Period):
 
 
 class EducationUpdate(BaseModel):
-    model_config = ConfigDict(str_strip_whitespace=True, extra='forbid')
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
 
     title: ShortText | None = None  # never null, see NON_NULLABLE
     school: ShortText | None = None

@@ -11,6 +11,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session, aliased
 
 from app.models import JobOffer, StudentOfferInteraction, StudentProfile, User
+from app.services.offers import job_offer_out_options
 
 SIMILAR_OFFERS_WINDOW = timedelta(days=30)
 
@@ -209,7 +210,7 @@ def on_new_interaction(
     session: Session,
     student: StudentProfile,
     job_offer: JobOffer,
-    changes: dict[str, datetime | None]
+    changes: dict[str, datetime | None],
 ) -> StudentOfferInteraction:
     """
     Applies the dates sent by the frontend to the (student, offer) interactions.
@@ -258,7 +259,7 @@ def on_new_interaction(
         if new_date is None and current_date is not None:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
-                detail=f"{state} is already set and can not be cleared"
+                detail=f"{state} is already set and can not be cleared",
             )
         setattr(interaction, state, new_date)
 
@@ -274,31 +275,27 @@ def on_new_interaction(
 
 
 def on_user_create(user: User, request: Request):
-    print("Hook called: on_user_create")
     create_user_embedding(user, request)
 
 
 def on_user_update(user: User, request: Request):
-    print("Hook called: on_user_update")
     create_user_embedding(user, request)
 
 
 def on_user_delete(user: User, request: Request):
-    print("Hook called: on_user_delete")
+    pass
 
 
 def on_jobOffer_create(jobOffer: JobOffer, request: Request):
-    print("Hook called: on_jobOffer_create")
     create_offer_embedding(jobOffer, request)
 
 
 def on_jobOffer_update(jobOffer: JobOffer, request: Request):
-    print("Hook called: on_jobOffer_update")
     create_offer_embedding(jobOffer, request)
 
 
 def on_jobOffer_delete(jobOffer: JobOffer, request: Request):
-    print("Hook called: on_jobOffer_delete")
+    pass
 
 
 def on_get_similar_jobOffers(
@@ -358,6 +355,11 @@ def on_get_similar_jobOffers(
     )
 
     offers_alias = aliased(JobOffer, subquery_pool)
-    stmt = select(offers_alias).order_by(score.desc()).limit(k)
+    stmt = (
+        select(offers_alias)
+        .options(*job_offer_out_options(offers_alias))
+        .order_by(score.desc())
+        .limit(k)
+    )
 
     return list(session.scalars(stmt).all())

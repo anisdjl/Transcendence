@@ -32,3 +32,5 @@ class JobRole(Base):
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
     code: Mapped[str] = mapped_column(unique=True)
     name: Mapped[str] = mapped_column()
+
+    job_offers: Mapped[list["JobOffer"]] = relationship(back_populates="job_role")

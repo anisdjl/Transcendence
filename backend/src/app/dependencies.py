@@ -47,7 +47,7 @@ def get_current_user(
 
 
 def get_current_student_profile(
-        current_user: Annotated[User, Depends(get_current_user)]
+    current_user: Annotated[User, Depends(get_current_user)],
 ) -> StudentProfile:
     """
     Returns the profile of the logged student.
@@ -56,7 +56,7 @@ def get_current_student_profile(
     if current_user.student_profile is None:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Forbidden to non student users"
+            detail="Forbidden to non student users",
         )
     return current_user.student_profile
 
