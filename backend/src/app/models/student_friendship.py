@@ -31,5 +31,5 @@ class Friendship(Base):
     student_b: Mapped["StudentProfile"] = relationship(foreign_keys=[student_b_id],back_populates="friendships_as_b")
 
     __table_args__ = (
-        CheckConstraint("student_a_id < student_b_id", name="ck_friendship_order")
+        CheckConstraint("student_a_id < student_b_id", name="ck_friendship_order"),
     )

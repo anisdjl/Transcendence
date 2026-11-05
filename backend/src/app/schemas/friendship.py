@@ -3,10 +3,17 @@ Pydantic schemas for friendship.
 """
 from datetime import datetime
 from decimal import Decimal
-from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field
-from pydantic_extra_types.phone_numbers import PhoneNumber
+from pydantic import BaseModel, ConfigDict
+
+
+class FriendshipOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    created_at: datetime
+    updated_at: datetime
+    student_a_id: int
+    student_b_id: int
 
 
 class StudentPublicOut(BaseModel):
