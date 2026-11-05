@@ -17,4 +17,18 @@ cp .env.example .env \
 && chmod 644 secrets/vault_token.txt
 ```
 
+To put the db password already in the volume:
+
+```shell
+podman compose up -d postgresql
+podman compose exec postgresql sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "ALTER USER CURRENT_USER PASSWORD '\''$(cat /run/secrets/postgres_password)'\''"'
+make
+```
+
+502 Bad Gateway problem, restart containers (nginx IP issue):
+
+```shell
+make re
+```
+
 ## Resources
