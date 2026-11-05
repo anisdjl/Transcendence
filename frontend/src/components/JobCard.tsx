@@ -6,18 +6,18 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/12 16:54:12 by arouland          #+#    #+#             */
-/*   Updated: 2026/10/16 12:05:50 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/05 12:37:53 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
-import type { JobOffer } from "../types/jobOffer";
+import type { JobOfferStudent } from "../types/jobOffer";
 import { Link } from "react-router";
 
 type JobCardProps = {
-    offer: JobOffer;
-    onToggleSaved: (id: JobOffer["id"]) => void;
+    offer: JobOfferStudent;
+    onToggleSaved: (id: number) => void;
 }
 
 const tagClassName = `
@@ -87,8 +87,8 @@ export default function JobCard({offer, onToggleSaved} : JobCardProps)
                         </span>
 
                         <ul className="flex min-w-0 flex-wrap gap-2">
-                            {offer.skills.map((skill) => (
-                                <li key={skill.name} className={tagClassName}>
+                            {offer.skills.map(({skill}) => (
+                                <li key={skill.id} className={tagClassName}>
                                     {skill.name}
                                 </li>
                             ))}

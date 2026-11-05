@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/09 18:40:10 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/02 21:22:59 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/05 14:02:06 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -106,6 +106,8 @@ export const resources = {
         codeExpired: "La vérification a expiré. Recommence la connexion.",
         oauthUnavailable: "La connexion 42 n’est pas encore configurée.",
         oauthFailed: "La connexion avec 42 n’a pas abouti. Recommence la connexion.",
+        loggingOut: "Déconnexion…",
+        logoutFailed: "La déconnexion a échoué. Réessaie.",
       },
       roles: {
         student: "Étudiant",
@@ -217,6 +219,8 @@ export const resources = {
         codeExpired: "Verification expired. Please sign in again.",
         oauthUnavailable: "42 sign-in is not configured yet.",
         oauthFailed: "42 sign-in failed. Please restart sign-in.",
+        loggingOut: "Signing out…",
+        logoutFailed: "Could not sign out. Try again.",
       },
       roles: {
         student: "Student",
@@ -328,6 +332,8 @@ export const resources = {
         codeExpired: "La verificación ha caducado. Vuelve a iniciar sesión.",
         oauthUnavailable: "El inicio de sesión con 42 aún no está configurado.",
         oauthFailed: "No se pudo iniciar sesión con 42. Vuelve a intentarlo.",
+        loggingOut: "Cerrando sesión…",
+        logoutFailed: "No se pudo cerrar la sesión. Inténtalo de nuevo.",
       },
       roles: {
         student: "Estudiante",

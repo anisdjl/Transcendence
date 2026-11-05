@@ -6,17 +6,38 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/27 14:46:46 by arouland          #+#    #+#             */
-/*   Updated: 2026/10/27 16:52:58 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/05 14:01:31 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 import { useTranslation } from "react-i18next";
+import { useState } from "react";
 import { useAuth } from "../contexts/AuthContext";
 
 export default function ProfilePage()
 {
     const { t } = useTranslation();
-    const { user } = useAuth();
+    const { user, logout } = useAuth();
+    const [isLoggingOut, setIsLoggingOut] = useState(false);
+    const [logoutError, setLogoutError] = useState(false);
+
+    async function handleLogout()
+    {
+        if (isLoggingOut) return;
+
+        setIsLoggingOut(true);
+        setLogoutError(false);
+
+        try {
+            await logout();
+        }
+        catch {
+            setLogoutError(true);
+        }
+        finally {
+            setIsLoggingOut(false);
+        }
+    }
 
     if (!user)
     {
@@ -88,6 +109,21 @@ export default function ProfilePage()
                 </div>
 
             </dl>
+
+            <div className="mt-6 flex flex-col items-start gap-3">
+                <button type="button" onClick={handleLogout} disabled={isLoggingOut}
+                    className="min-h-11 w-full rounded border border-outline bg-surface px-4 py-2 text-sm font-medium text-ink sm:w-auto
+                        enabled:hover:bg-subtle disabled:cursor-wait disabled:opacity-60
+                        focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+                    {t(isLoggingOut ? "login.loggingOut" : "login.logout")}
+                </button>
+
+                {logoutError && (
+                    <p role="alert" className="text-sm text-ink">
+                        {t("login.logoutFailed")}
+                    </p>
+                )}
+            </div>
         </section>
     )
 }
