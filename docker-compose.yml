@@ -49,20 +49,16 @@ services:
       - ./backend/alembic:/app/alembic
       - ./backend/alembic.ini:/app/alembic.ini
       - cv_files_volume:/app/downloads/cv
+      - vault_agora:/shared
+      - ./secrets:/vault/certs:ro
     depends_on:
       postgresql:
         condition: service_healthy
-      vault-init:
-        condition: service_completed_successfully
     env_file:
       - .env
     environment:
       - POSTGRES_HOST=postgresql
       - POSTGRES_DB=${POSTGRES_DB}
-    secrets:
-      - vault_token
-    tmpfs:
-      - /app/secrets
     networks:
       - Transcendance_network
 
@@ -115,13 +111,15 @@ services:
     image: transcendance:hashicorp
     build:
       context: ./hashicorp
-    restart: unless-stopped
-    environment:
-      VAULT_DEV_LISTEN_ADDRESS: "0.0.0.0:8200"
-    secrets:
-      - vault_token
     ports:
       - "8200:8200"
+    cap_add:
+      - IPC_LOCK
+    restart: unless-stopped
+    volumes:
+      - ./hashicorp/config:/vault/config:ro
+      - vault_data:/vault/file
+      - ./secrets:/vault/certs:ro
     networks:
       - Transcendance_network
 
@@ -132,14 +130,38 @@ services:
     depends_on:
       - vault
       - postgresql
+    restart: "no"
     environment:
-          POSTGRES_USER: "${POSTGRES_USER}"
-          POSTGRES_DB: "${POSTGRES_DB}"
+      POSTGRES_USER: "${POSTGRES_USER}"
+      POSTGRES_DB: "${POSTGRES_DB}"
     secrets:
       - postgres_password
-      - vault_token
+      - vault_admin
+      - init_role_id
+    volumes:
+      - vault_agora:/shared
+      - ./secrets/smtp.env:/tmp/smtp.env:ro
+      - ./secrets/vault_token.txt:/run/secrets/vault_token:ro
+      - ./secrets:/vault/certs:ro
     networks:
       - Transcendance_network
+
+  vault-renew:
+      image: docker.io/hashicorp/vault:1.20
+      cap_add:
+        - IPC_LOCK
+      depends_on:
+        - vault
+      restart: always
+      command: ["agent", "-config=/vault/config/renew.hcl"]
+      secrets:
+        - init_role_id
+      volumes:
+        - ./hashicorp/renew.hcl:/vault/config/renew.hcl:ro
+        - vault_agora:/shared
+        - ./secrets:/vault/certs:ro
+      networks:
+        - Transcendance_network
 
 secrets:
   tls_key:
@@ -150,11 +172,24 @@ secrets:
     file: ./secrets/postgres_password.txt
   vault_token:
     file: ./secrets/vault_token.txt
+  vault_admin:
+    file: ./secrets/vault_admin.txt
+  vault_cert:
+    file: ./secrets/vault.crt
+  vault_key:
+    file: ./secrets/vault.key
+  init_role_id:
+      file: ./secrets/init_role_id.txt
 
 networks:
   Transcendance_network:
 
 volumes:
   database_volume:
-
   cv_files_volume:
+  vault_agora:
+    driver_opts:
+      type: tmpfs
+      device: tmpfs
+      o: size=10m,uid=1000
+  vault_data:

@@ -3,7 +3,7 @@ import smtplib
 from email.message import EmailMessage
 
 from app.settings import settings
-
+from app.services.vault_client import get_vault_secrets_sync
 
 def send_email_password_reset(email_to: str, token: str) -> None:
     reset_url = f"{settings.frontend_url}/reset-password?token={token}"
@@ -15,20 +15,20 @@ def send_email_password_reset(email_to: str, token: str) -> None:
 
     body = inspect.cleandoc(f"""
 		Hello,
-		
+
 		A password reset request has been made for your account.
-	
+
 		To choose a new password, please click the following link (valid for 15 minutes):
 		{reset_url}
-	
+
 		If you did not initiate this request, you can safely ignore this email.
 	""")
 
     msg.set_content(body)
-
+    vault_secrets = get_vault_secrets_sync()
     with smtplib.SMTP(settings.smtp_host, settings.smtp_port) as server:
         server.starttls()
-        server.login(settings.smtp_user, settings.smtp_password)
+        server.login(vault_secrets.smtp_user, vault_secrets.smtp_password)
         server.send_message(msg)
 
 
@@ -59,7 +59,8 @@ def send_email_delete(email_to: str, token: str) -> None:
 
     with smtplib.SMTP(settings.smtp_host, settings.smtp_port) as server:
         server.starttls()
-        server.login(settings.smtp_user, settings.smtp_password)
+        vault_secrets = get_vault_secrets_sync()
+        server.login(vault_secrets.smtp_user, vault_secrets.smtp_password)
         server.send_message(msg)
 
 
@@ -86,7 +87,8 @@ def send_email_confirm_delete(email_to: str) -> None:
 
     with smtplib.SMTP(settings.smtp_host, settings.smtp_port) as server:
         server.starttls()
-        server.login(settings.smtp_user, settings.smtp_password)
+        vault_secrets = get_vault_secrets_sync()
+        server.login(vault_secrets.smtp_user, vault_secrets.smtp_password)
         server.send_message(msg)
 
 def send_email_export(email_to: str, json_content: str, user_id: int) -> None:
@@ -116,5 +118,6 @@ def send_email_export(email_to: str, json_content: str, user_id: int) -> None:
 
     with smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=10) as server:
         server.starttls()
-        server.login(settings.smtp_user, settings.smtp_password)
+        vault_secrets = get_vault_secrets_sync()
+        server.login(vault_secrets.smtp_user, vault_secrets.smtp_password)
         server.send_message(msg)
