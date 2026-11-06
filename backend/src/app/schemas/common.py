@@ -6,11 +6,12 @@ from typing import Annotated, TypeAlias
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-ShortText: TypeAlias =  Annotated[str, Field(min_length=1, max_length=120)]
-LongText: TypeAlias =  Annotated[str, Field(max_length=1000)]
+ShortText: TypeAlias = Annotated[str, Field(min_length=1, max_length=120)]
+LongText: TypeAlias = Annotated[str, Field(max_length=1000)]
+
 
 class Period(BaseModel):
-    model_config = ConfigDict(str_strip_whitespace=True, extra='forbid')
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
 
     start_date: date | None = None
     end_date: date | None = None

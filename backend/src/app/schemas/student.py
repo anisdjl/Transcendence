@@ -27,6 +27,7 @@ from app.schemas.student_work_experience import (
 # Pydantic schemas: update
 # -------------------------------------------------------------- #
 
+
 class StudentProfileUpdate(BaseModel):
     """
     Pydantic Model for to update a student profile.
@@ -35,6 +36,7 @@ class StudentProfileUpdate(BaseModel):
 
     Only student can update a student profile.
     """
+
     model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
 
     # Filled at register and editable. Cannot be Null.
@@ -55,14 +57,16 @@ class StudentProfileUpdate(BaseModel):
     location_preferences: list[LocationPreferenceIn] | None = None
 
     # 42. Cannot be modified by a student
-    #level: Annotated[Decimal | None, Field(max_digits=4, decimal_places=2)]
-    #cursus: bool | None = None
+    # level: Annotated[Decimal | None, Field(max_digits=4, decimal_places=2)]
+    # cursus: bool | None = None
     # campus
     # A completer
+
 
 # -------------------------------------------------------------- #
 # Pydantic schemas: out
 # -------------------------------------------------------------- #
+
 
 class StudentProfileOut(BaseModel):
     """

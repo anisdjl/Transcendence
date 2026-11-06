@@ -1,6 +1,7 @@
 """
 Endpoints for student profile.
 """
+
 from fastapi import APIRouter, HTTPException, Request, status
 
 from app.dependencies import CurrentUserDep, DbDep

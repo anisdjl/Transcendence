@@ -40,7 +40,7 @@ from app.services.offers import job_offer_out_options
 from app.services.profile import fetch_by_ids
 
 router = APIRouter(
-    prefix="/offers", tags=["offers"], responses={404: {"description": "Not found"}}
+    prefix="/api/offers", tags=["offers"], responses={404: {"description": "Not found"}}
 )
 
 
@@ -152,6 +152,27 @@ def get_applied_offers(
     applied_job_offers = db.scalars(stmt).all()
 
     return list(applied_job_offers)
+
+
+# GET - recommended offers
+@router.get("/recommended", response_model=list[JobOfferOut])
+def get_recommended_offers(
+    db: Annotated[Session, Depends(get_db)],
+    current_user: Annotated[User, Depends(get_current_user)],
+) -> list[JobOfferOut]:
+    """
+    Returns recommended offers of the current user.
+    """
+
+    if current_user.student_profile is None:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Non student users can not get recommended offers.",
+        )
+
+    return hooks.on_get_recommended_jobOffers(
+        db, current_user.student_profile, k=20
+    )
 
 
 @router.get("/{offer_id}/similar-offers", response_model=list[JobOfferOut])

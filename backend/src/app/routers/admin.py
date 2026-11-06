@@ -14,7 +14,7 @@ from ..database import get_db
 from ..models import JobOffer, User
 from ..settings import settings
 
-router = APIRouter(prefix="/admin", tags=["admin"])
+router = APIRouter(prefix="/api/admin", tags=["admin"])
 
 
 class AdminStatsOverviw(BaseModel):
@@ -40,7 +40,7 @@ def get_current_admin_staff_user(
     credentials_execption = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Could not validate credentials",
-        headers={"WWW-authentificate": "Bearer"},
+        headers={"WWW-authenticate": "Bearer"},
     )
 
     if not access_token:
@@ -61,8 +61,11 @@ def get_current_admin_staff_user(
 
     user = db.get(User, int(user_id))
 
-    if not user or user.role != "staff" and user.role != "admin":
-        raise credentials_execption
+    if not user or user.role not in ("staff", "admin"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="This access is restrained to staff members",
+        )
 
     return user
 
@@ -80,7 +83,7 @@ def update_admin(
         "stats": {
             "total_users": total_users,
             "pending_job_offers": pending_offers_count,
-			"total_offers_count": total_offers_count,
+            "total_offers_count": total_offers_count,
         },
     }
 

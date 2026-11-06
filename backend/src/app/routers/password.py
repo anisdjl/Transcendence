@@ -14,7 +14,7 @@ from ..models import User
 from ..services.email import send_email_password_reset
 from .auth import password_hash, settings, validate_password
 
-router = APIRouter(prefix="", tags=["pasword"])
+router = APIRouter(prefix="/api", tags=["password"])
 
 
 class ChangePassword(BaseModel):

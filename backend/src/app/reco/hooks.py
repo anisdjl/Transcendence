@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session, aliased
 from app.models import JobOffer, StudentOfferInteraction, StudentProfile, User
 from app.services.offers import job_offer_out_options
 
-SIMILAR_OFFERS_WINDOW = timedelta(days=30)
+RECO_WINDOW = timedelta(days=30)
 
 SIMILARITY_WEIGHT = 1.0
 
@@ -210,7 +210,7 @@ def on_new_interaction(
     session: Session,
     student: StudentProfile,
     job_offer: JobOffer,
-    changes: dict[str, datetime | None]
+    changes: dict[str, datetime | None],
 ) -> StudentOfferInteraction:
     """
     Applies the dates sent by the frontend to the (student, offer) interactions.
@@ -259,7 +259,7 @@ def on_new_interaction(
         if new_date is None and current_date is not None:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
-                detail=f"{state} is already set and can not be cleared"
+                detail=f"{state} is already set and can not be cleared",
             )
         setattr(interaction, state, new_date)
 
@@ -306,8 +306,7 @@ def on_get_similar_jobOffers(
 
     Search is performed in this order:
     - Perform hnsw search, excluding the source offer, closed offers, drafts, offers
-      published more than a month ago, and offers the student masked
-      or applied for
+      published more than a month ago, and offers the student masked, saved or applied for
     - Keep k * 5 nearest candidates
     - Re-rank them on a blend of similarity and recency, keep the k best
     """
@@ -323,11 +322,16 @@ def on_get_similar_jobOffers(
     subquery_pool = (
         select(JobOffer, similarity_expr.label("similarity"))
         .where(JobOffer.embedding.is_not(None))
+        .where(JobOffer.is_confirmed.is_(True))
         .where(JobOffer.id != jobOffer.id)
         .where(JobOffer.active.is_(True))
         .where(
             JobOffer.published_at <= func.now(),
-            JobOffer.published_at > func.now() - SIMILAR_OFFERS_WINDOW,
+            JobOffer.published_at > func.now() - RECO_WINDOW,
+            or_(
+                JobOffer.expires_at > func.now(),
+                JobOffer.expires_at.is_(None)
+            ),
         )
         .where(
             ~exists().where(
@@ -336,6 +340,7 @@ def on_get_similar_jobOffers(
                 or_(
                     StudentOfferInteraction.masked_at.is_not(None),
                     StudentOfferInteraction.applied_at.is_not(None),
+                    StudentOfferInteraction.saved_at.is_not(None)
                 ),
             )
         )
@@ -348,7 +353,69 @@ def on_get_similar_jobOffers(
     # If results feel
     # "new but off-topic", raise SIMILARITY_WEIGHT.
     age_seconds = func.extract("epoch", func.now() - subquery_pool.c.published_at)
-    recency = 1 - age_seconds / SIMILAR_OFFERS_WINDOW.total_seconds()
+    recency = 1 - age_seconds / RECO_WINDOW.total_seconds()
+    score = (
+        SIMILARITY_WEIGHT * subquery_pool.c.similarity
+        + (1 - SIMILARITY_WEIGHT) * recency
+    )
+
+    offers_alias = aliased(JobOffer, subquery_pool)
+    stmt = (
+        select(offers_alias)
+        .options(*job_offer_out_options(offers_alias))
+        .order_by(score.desc())
+        .limit(k)
+    )
+
+    return list(session.scalars(stmt).all())
+
+
+def on_get_recommended_jobOffers(
+    session: Session, student: StudentProfile, k: int = 5
+) -> list[JobOffer]:
+    """
+    Returns the top k closest offers to the student profile.
+    """
+
+    if student.embedding is None:
+        return []
+
+    session.execute(text("SET LOCAL hnsw.iterative_scan = strict_order;"))
+
+    distance_expr = JobOffer.embedding.cosine_distance(student.embedding)
+    similarity_expr = 1 - distance_expr
+
+    subquery_pool = (
+        select(JobOffer, similarity_expr.label("similarity"))
+        .where(JobOffer.is_confirmed.is_(True))
+        .where(JobOffer.embedding.is_not(None))
+        .where(JobOffer.active.is_(True))
+        .where(
+            JobOffer.published_at <= func.now(),
+            JobOffer.published_at > func.now() - RECO_WINDOW,
+            or_(
+                JobOffer.expires_at > func.now(),
+                JobOffer.expires_at.is_(None)
+            ),
+        )
+        .where(
+            ~exists().where(
+                StudentOfferInteraction.job_offer_id == JobOffer.id,
+                StudentOfferInteraction.student_id == student.id,
+                or_(
+                    StudentOfferInteraction.masked_at.is_not(None),
+                    StudentOfferInteraction.applied_at.is_not(None),
+                    StudentOfferInteraction.saved_at.is_not(None)
+                ),
+            )
+        )
+        .order_by(distance_expr.asc())
+        .limit(k * 5)
+        .subquery()
+    )
+
+    age_seconds = func.extract("epoch", func.now() - subquery_pool.c.published_at)
+    recency = 1 - age_seconds / RECO_WINDOW.total_seconds()
     score = (
         SIMILARITY_WEIGHT * subquery_pool.c.similarity
         + (1 - SIMILARITY_WEIGHT) * recency

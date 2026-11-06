@@ -217,3 +217,4 @@ class JobOfferOutStudent(JobOfferOut):
     schema describes data already in the DB, so a stricter rule here could
     only turn an existing row into a 500 error.
     """
+    is_saved: bool

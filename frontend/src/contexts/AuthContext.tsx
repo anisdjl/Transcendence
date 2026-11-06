@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/23 22:25:01 by arouland          #+#    #+#             */
-/*   Updated: 2026/10/28 19:17:26 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/05 13:49:32 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -32,6 +32,7 @@ type AuthContextValue = {
     sessionError: boolean;
     login: (identifier: string, password: string, code?: string) => Promise<boolean>;
     loginWith42: (code: string) => Promise<boolean>;
+    logout: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -168,8 +169,22 @@ export function AuthProvider({ children }: { children: ReactNode })
         return false;
     }, [])
 
+    async function logout(): Promise<void>
+    {
+        const response = await fetch("/api/auth/logout", {
+            method: "POST",
+            credentials: "same-origin",
+        });
+
+        if (!response.ok)
+            throw new Error("logoutFailed");
+
+        setUser(null);
+        setSessionError(false);
+    }
+
     return (
-        <AuthContext.Provider value={{ user, loading, sessionError, login, loginWith42 }}>
+        <AuthContext.Provider value={{ user, loading, sessionError, login, loginWith42, logout }}>
             {children}
         </AuthContext.Provider>
     );
