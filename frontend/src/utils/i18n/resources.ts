@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/09 18:40:10 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/05 14:02:06 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/06 20:34:00 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -54,6 +54,9 @@ export const resources = {
         saveLabel: "Sauvegarder l’offre : {{title}}",
         published: "Publié le {{date}}",
         notFound: "Offre introuvable",
+        saving: "Enregistrement…",
+        unsaveLabel: "Retirer des sauvegardes : {{title}}",
+        saveError: "Impossible de modifier la sauvegarde. Réessaie.",
       },
       offersUi: {
         contract: "Type de contrat",
@@ -167,6 +170,9 @@ export const resources = {
         saveLabel: "Save offer: {{title}}",
         published: "Published on {{date}}",
         notFound: "Offer not found",
+        saving: "Saving…",
+        unsaveLabel: "Remove saved offer: {{title}}",
+        saveError: "Unable to update the saved offer. Please try again.",
       },
       offersUi: {
         contract: "Contract type",
@@ -280,6 +286,9 @@ export const resources = {
         saveLabel: "Guardar oferta: {{title}}",
         published: "Publicado el {{date}}",
         notFound: "Oferta no encontrada",
+        saving: "Guardando…",
+        unsaveLabel: "Quitar de las ofertas guardadas: {{title}}",
+        saveError: "No se pudo actualizar la oferta guardada. Inténtalo de nuevo.",
       },
       offersUi: {
         contract: "Tipo de contrato",

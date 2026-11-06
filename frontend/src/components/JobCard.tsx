@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/12 16:54:12 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/06 13:29:45 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/06 20:42:35 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,6 +18,8 @@ import { Link } from "react-router";
 type JobCardProps = {
     offer: JobOffer;
     isSaved?: boolean;
+    isSaving?: boolean;
+    saveDisabled?:boolean;
     onToggleSaved?: (id: number) => void;
 }
 
@@ -26,7 +28,7 @@ const tagClassName = `
     text-xs leading-[17px] font-medium text-muted
     [overflow-wrap:anywhere]`;
 
-export default function JobCard({offer, isSaved, onToggleSaved} : JobCardProps)
+export default function JobCard({offer, isSaved = false, isSaving = false, saveDisabled = false, onToggleSaved} : JobCardProps)
 {
     const { t, i18n } = useTranslation();
     const titleId = useId();
@@ -106,15 +108,15 @@ export default function JobCard({offer, isSaved, onToggleSaved} : JobCardProps)
                     </Link>
 
                     {onToggleSaved && (
-                        <button type="button" aria-pressed={isSaved} aria-label={t("offer.saveLabel", {title: offer.title})}
-                            onClick={() => onToggleSaved?.(offer.id)}
+                        <button type="button" disabled={saveDisabled} aria-pressed={isSaved} aria-label={t(isSaved ? "offer.unsaveLabel" : "offer.saveLabel", {title: offer.title})} aria-busy={isSaving}
+                            onClick={() => onToggleSaved(offer.id)}
                             className={`min-h-10 w-full cursor-pointer rounded border px-3 py-2 text-sm leading-5 font-medium
                                 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:w-[180px]
                                 ${isSaved ? "border-accent bg-tint text-accent" : "border-outline bg-surface"}`}
                         >
-                            {t(isSaved ? "offer.saved" : "offer.save")}
+                            {isSaving ? t("offer.saving") : t(isSaved ? "offer.saved" : "offer.save")}
                             <span aria-hidden="true">
-                                {isSaved ? " ❤️" : null}
+                                {isSaved && !isSaving ? " ❤️" : null}
                             </span>
                         </button>
                     )}
