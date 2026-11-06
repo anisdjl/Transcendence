@@ -1,4 +1,5 @@
 from app.models.job import ContractType
+from app.schemas.student_contrat_type import OfferPerContractOut
 
 import jwt
 from fastapi import APIRouter, Cookie, Depends, HTTPException, status
@@ -88,7 +89,7 @@ def update_admin(
     }
 
 
-@router.get("/dashboard/analytics/offer-per-contract")
+@router.get("/dashboard/analytics/offer-per-contract", response_model=OfferPerContractOut)
 def get_offer_per_contract_type(user: User = Depends(get_current_admin_staff_user),db: Session = Depends(get_db)):
 	contract = db.execute(select(ContractType.name.label("contract_type"),func.count(JobOffer.id).label("total"))
     .join(ContractType, JobOffer.contract_type_id == ContractType.id)

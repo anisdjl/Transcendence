@@ -6,20 +6,27 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/06 12:40:25 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/05 19:15:47 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/06 13:36:14 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-import { useEffect, useId, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 
 import SearchBar from "../components/SearchBar"
+import type { FilterOption, OfferSearch, } from "../components/SearchBar";
 import JobCard from "../components/JobCard";
 
-import type {OfferSearch} from "../components/SearchBar"
 import type { JobOffer } from "../types/jobOffer";
-import { contractOptions, locationOptions, skillOptions, experienceOptions } from "../utils/TEMPofferFilterOptions";
+
+type Mode = "offers" | "recommended"
+
+type FilterOptions = {
+    contractOptions: FilterOption[];
+    skillOptions: FilterOption[];
+    experienceOptions: FilterOption[];
+};
 
 type OffersResponse = {
     items: JobOffer[];
@@ -29,60 +36,177 @@ type OffersResponse = {
     total_pages: number;
 }
 
-const PAGE_SIZES = [5, 10, 20, 50];
+const emptySearch: OfferSearch = {
+    query: "",
+    contractTypeIds: [],
+    locationIds: [],
+    skillIds: [],
+    experienceLevels: [],
+};
 
-const focusStyle = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+const buttonClass = `min-h-10 rounded border border-outline bg-surface px-3 text-sm text-ink
+                    disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`;
 
 export default function OffersPage()
 {
     const { t } = useTranslation();
     const navigate = useNavigate();
-    const pageSizeId = useId();
-    
-    const [search, setSearch] = useState<OfferSearch>({
-        query: "",
-        contractTypeIds: [],
-        locationIds: [],
-        skillIds: [],
-        experienceLevels: [],
+
+    const [search, setSearch] = useState<OfferSearch>(emptySearch);
+
+    const [request, setRequest] = useState<{mode: Mode; search: OfferSearch; page: number;}>({
+        mode: "offers",
+        search: emptySearch,
+        page: 1,
     });
 
-    const [request, setRequest] = useState({
-        query: "",
-        page: 1,
-        pageSize: 10,
-    });
-    
-    const [result, setResult] = useState<OffersResponse | null>(null);
+    const [offers, setOffers] = useState<JobOffer[]>([]);
+    const [total, setTotal] = useState(0);
+    const [totalPages, setTotalPages] = useState(1);
     const [loading, setLoading] = useState(true);
-    const [failed, setFailed] = useState(false);
-    const [savedOfferIds, setSavedOfferIds] = useState<number[]>([]);
+    const [errorStatus, setErrorStatus] = useState<number | null>(null);
+
+    const [options, setOptions] = useState<FilterOptions>({
+        contractOptions: [],
+        skillOptions: [],
+        experienceOptions: [],
+    });
+    const [optionsLoading, setOptionsLoading] = useState(true);
+    const [optionsFailed, setOptionsFailed] = useState(false);
+
+    const [locationQuery, setLocationQuery] = useState("");
+    const [locationOptions, setLocationOptions] = useState<FilterOption[]>([]);
+    const [locationLoading, setLocationLoading] = useState(false);
+    const [locationFailed, setLocationFailed] = useState(false);
 
     useEffect(() => {
-        let active = true;
+        const controller = new AbortController();
 
-        setLoading(true);
-        setFailed(false);
-        setResult(null);
+        setOptionsLoading(true);
+        setOptionsFailed(false);
 
-        async function loadOffers()
+        async function loadOptions() {
+            try {
+                const response = await fetch("/api/offer-filter-options", {
+                    credentials: "same-origin",
+                    signal: controller.signal,
+                });
+
+                if (!response.ok)
+                    throw new Error("Unable to load filters");
+
+                const data: FilterOptions = await response.json();
+
+                if (!controller.signal.aborted)
+                    setOptions(data);
+            }
+            catch {
+                if (!controller.signal.aborted)
+                    setOptionsFailed(true);
+            }
+            finally {
+                if (!controller.signal.aborted)
+                    setOptionsLoading(false);
+            }
+        }
+
+        loadOptions();
+
+        return () => { controller.abort();};
+    }, []);
+
+    useEffect(() => {
+        const controller = new AbortController();
+
+        const query = locationQuery.trim();
+
+        setLocationOptions([]);
+        setLocationFailed(false);
+        setLocationLoading(false);
+
+        if (query.length < 2) return;
+
+        setLocationLoading(true);
+
+        async function loadLocations()
         {
             try {
-                const params = new URLSearchParams({
-                    page: String(request.page),
-                    page_size: String(request.pageSize),
-                    sort_by: "created_at",
-                    order: "desc",
-                });
-
-                if (request.query)
-                    params.set("q", request.query);
-
-                const response = await fetch(`/api/offers?${params}`, {
+                const params = new URLSearchParams({q: query});
+                const response = await fetch (`/api/locations?${params}`, {
                     credentials: "same-origin",
+                    signal: controller.signal,
                 });
 
-                if (!active) return;
+                if (!response.ok)
+                    throw new Error("locations");
+
+                const data: FilterOption[] = await response.json();
+
+                if (!controller.signal.aborted)
+                    setLocationOptions(data);
+            }
+            catch {
+                if (!controller.signal.aborted)
+                    setLocationFailed(true);
+            }
+            finally {
+                if (!controller.signal.aborted)
+                    setLocationLoading(false);
+            }
+
+        }
+
+        loadLocations();
+
+        return () => {controller.abort()}
+
+    }, [locationQuery]);
+
+    useEffect(() => {
+        const controller = new AbortController();
+
+        setLoading(true);
+        setErrorStatus(null);
+        setOffers([]);
+
+        async function loadOffers() {
+            try {
+                let url = "/api/offers/recommended";
+
+                if (request.mode === "offers")
+                {
+                    const params = new URLSearchParams({
+                        page: String(request.page),
+                        page_size: "10",
+                        sort_by: "created_at",
+                        order: "desc",
+                    });
+
+                    if (request.search.query)
+                        params.set("q", request.search.query);
+
+                    for (const id of request.search.contractTypeIds)
+                        params.append("contract_type_ids", id);
+
+                    for (const id of request.search.locationIds)
+                        params.append("location_ids", id);
+
+                    for (const id of request.search.skillIds)
+                        params.append("skill_ids", id);
+
+                    for (const id of request.search.experienceLevels)
+                        params.append("experience_ids", id);
+
+                    url = `/api/offers?${params}`;
+                }
+
+                const response = await fetch (url, {
+                    credentials: "same-origin",
+                    signal: controller.signal,
+                })
+
+                if (controller.signal.aborted)
+                    return ;
 
                 if (response.status === 401)
                 {
@@ -94,39 +218,66 @@ export default function OffersPage()
                 }
 
                 if (!response.ok)
-                    throw new Error("offersFailed");
+                {
+                    setErrorStatus(response.status);
+                    return ;
+                }
 
-                const data: OffersResponse = await response.json();
+                if (request.mode === "recommended")
+                {
+                    const data: JobOffer[] = await response.json(); // TEMPORAIRE JOBOFFER !, après ce serait OffersResponse
 
-                if (!Array.isArray(data.items))
-                    throw new Error("invalidResponse");
+                    if (controller.signal.aborted) return;
 
-                if (active)
-                    setResult(data);
+                    if (!Array.isArray(data))
+                        throw new Error("Invalid recommendations response");
+
+                    setOffers(data);
+                    setTotal(data.length);
+                    setTotalPages(1); // Temporaire en attendant la pagination sur les recommended.
+                }
+                else
+                {
+                    const data: OffersResponse = await response.json();
+
+                    if (controller.signal.aborted) return;
+
+                    if (!data || !Array.isArray(data.items))
+                        throw new Error("Invalid offers response");
+
+                    setOffers(data.items);
+                    setTotal(data.total);
+                    setTotalPages(data.total_pages);
+                }
             }
             catch {
-                if (active)
-                    setFailed(true);
+                if (!controller.signal.aborted)
+                    setErrorStatus(0);
             }
             finally {
-                if (active)
+                if (!controller.signal.aborted)
                     setLoading(false);
             }
+
         }
 
         loadOffers();
 
-        return () => { active = false;};
-    }, [request, navigate]);
+        return () => {controller.abort();};
+
+    }, [request, navigate])
 
     function handleSearch(criteria : OfferSearch)
     {
         setLoading(true);
-        setRequest((current) => ({
-            ...current,
-            query: criteria.query.trim(),
+        setRequest({
+            mode: "offers",
+            search: {
+                ...criteria,
+                query: criteria.query.trim(),
+            },
             page: 1,
-        }));
+        });
     }
 
     function changePage(page: number)
@@ -138,102 +289,175 @@ export default function OffersPage()
         }));
     }
 
-    function handlePageSizeChange(pageSize: number)
+    function changeMode(mode: Mode)
     {
+        if (mode === request.mode) return;
+
         setLoading(true);
-        setRequest((current) => ({ ...current, page: 1, pageSize }));
+        setLocationQuery("");
+        setRequest(current => ({
+            ...current,
+            mode,
+        }));
     }
 
-    function handleToggleSaved(id: number)
-    {
-        setSavedOfferIds((current) => current.includes(id)
-            ? current.filter((savedId) => savedId !== id)
-            : [...current, id]);
-    }
-
-    const first = result && result.items.length > 0 ? (result.page - 1) * result.page_size + 1 : 0;
-    const last = result && result.items.length > 0 ? first + result.items.length -1 : 0;
+    const first = offers.length ? (request.page - 1) * 10 + 1 : 0;
+    const last = offers.length ? first + offers.length - 1 : 0;
 
     return (
-        <>        
+        <>
             <header className="flex min-h-12 flex-wrap items-center justify-between gap-4">
                 <h1 className="text-[32px] leading-[45px] font-semibold">
                     {t("pages.offers")}
                 </h1>
-                
+
                 <button type="button" className="flex h-10 w-[294px] max-w-full items-center justify-center rounded-[4px] border border-outline bg-surface px-3 text-sm leading-5 font-medium">
                     {t("search.savedSearches")}
                     {/* ON FERA ICI LE FETCH POUR LES RECHERCHES SAUVEGARDEES */}
                 </button>
             </header>
-            
-            <SearchBar search={search} onChange={setSearch} onSearch={handleSearch} onSaveSearch={() => console.log("not yet")}
-                contractOptions={contractOptions} locationOptions={locationOptions} skillOptions={skillOptions} experienceOptions={experienceOptions} />
-            
-            {!loading && !failed && result && <section aria-label={t("pages.offers")} className="flex min-w-0 flex-col gap-4">
-                <p role="status" className="text-sm font-medium text-ink">
-                    {t("offersUi.available", {count: result.total})}
-                </p>
 
-                {result.total === 0 ? (
-                    <div className="rounded border border-outline bg-surface px-4 py-10 text-center">
-                        <p className="font-medium text-ink">
-                            {t("offersUi.emptyTitle")}
+            <div role="group" aria-label={t("offersUi.mode", {
+                defaultValue: "Offer list mode",
+            })} className="flex flex-wrap gap-2">
+                <button type="button" aria-pressed={request.mode === "offers"}
+                    onClick={() => changeMode("offers")}
+                    className={`${buttonClass} ${request.mode === "offers" ? "!border-accent !bg-tint !text-accent" : ""}`}
+                >
+                    {t("pages.offers")}
+                </button>
+
+                <button type="button" aria-pressed={request.mode === "recommended"}
+                    onClick={() => changeMode("recommended")}
+                    className={`${buttonClass} ${request.mode === "recommended" ? "!border-accent !bg-tint !text-accent" : ""}`}
+                >
+                    {t("offersUi.recommended", {
+                        defaultValue: "Recommendations",
+                    })}
+                </button>
+            </div>
+
+            {request.mode === "offers" ? (
+                <>
+                <SearchBar search={search} onChange={setSearch} onSearch={handleSearch} {...options} locationOptions={locationOptions}
+                     onLocationQueryChange={setLocationQuery} locationLoading={locationLoading} locationFailed={locationFailed} />
+
+                {optionsLoading && (
+                    <p role="status">
+                        {t("offersUi.loading", {
+                            defaultValue: "Loading...",
+                        })}
+                    </p>
+                )}
+
+                {optionsFailed && (
+                    <p role="alert">
+                        {t("offersUi.optionsError", {
+                            defaultValue: "Unable to load filters. Reload the page to try again."
+                        })}
+                    </p>
+                )}
+                </>
+            ) : (
+                <p className="text-sm text-muted">
+                    {t("offersUi.recommendedDescription", {
+                        defaultValue: "Recommendations based on your profile and interactions.",
+                    })}
+                </p>
+            )}
+
+            {loading ? (
+                <p role="status">
+                    {t("offersUi.loading", {
+                        defaultValue: "Loading...",
+                    })}
+                </p>
+                ) : errorStatus !== null ? (
+                    <div role="alert" className="flex flex-col items-start gap-3">
+                        <p>
+                            {errorStatus === 403
+                            ? t("offersUi.forbidden", {
+                                defaultValue:
+                                    "Your account cannot access these offers.",
+                            })
+                            : t("offersUi.loadError", {
+                                defaultValue: "Unable to load offers.",
+                            })}
                         </p>
-                        <p className="mt-2 text-sm text-muted">
-                            {t("offersUi.emptyDescription")}
-                        </p>
+
+                        <button type="button" className={buttonClass}
+                            onClick={() => {
+                                setLoading(true);
+                                setRequest(current => ({...current}));
+                            }}
+                        >
+                            {t("offersUi.retry", {
+                                defaultValue: "Retry",
+                            })}
+                        </button>
                     </div>
                 ) : (
-                    <ul aria-label={t("pages.offers")} className="flex min-w-0 flex-col gap-3">
-                        {result.items.map((offer) => (
-                            <li key={offer.id} className="min-w-0">
-                                <JobCard offer={offer} isSaved={savedOfferIds.includes(offer.id)} onToggleSaved={handleToggleSaved} />
-                            </li>
-                        ))}
-                    </ul>
-                )}
-                <footer className="flex min-w-0 flex-col gap-4 border-t border-outline pt-4 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
-                    <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-                        <p className="text-sm text-muted">
-                            {t("offersUi.range", {first, last, total: result.total})}
+                    <section className="flex min-w-0 flex-col gap-4">
+                        <p role="status" className="text-sm font-medium text-ink">
+                            {
+                                request.mode === "offers" ?
+                                    t("offersUi.available", {count: total,}) :
+                                    t("offersUi.recommendedCount", {
+                                        count: total,
+                                        defaultValue: "{{count}} recommendations returned",
+                                    })
+                            }
                         </p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <label htmlFor={pageSizeId} className="text-sm text-muted">
-                            {t("offersUi.perPage")}
-                        </label>
-                        <select id={pageSizeId} value={request.pageSize}
-                            onChange={(event) => handlePageSizeChange(Number(event.target.value))}
-                            className={`h-10 border border-outline bg-surface px-3 text-sm text-ink ${focusStyle}`}>
-                            {PAGE_SIZES.map((size) => (
-                                <option key={size} value={size}>{size}</option>
-                            ))}    
-                        </select>
-                    </div>
 
-                    <nav aria-label={t("offersUi.pagination")} className="flex flex-wrap items-center gap-2 self-end lg:ml-auto">
-                        <button type="button" disabled={result.page <= 1}
-                            onClick={() => changePage(result.page - 1)}
-                            className={`inline-flex min-h-10 items-center justify-center rounded border border-outline bg-surface px-3 text-sm font-medium text-ink 
-                                enabled:hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-40 ${focusStyle}`}>
-                            {t("offersUi.previous")}
-                        </button>
-                        
-                        <span aria-current="page" className="px-1 text-sm text-muted">
-                            {t("offersUi.page", {current: result.page, total: result.total_pages,})}
-                        </span>
+                        {offers.length === 0 ? (
+                            <p className="rounded border border-outline bg-surface px-4 py-10 text-center">
+                                {request.mode === "offers" ?
+                                    t("offersUi.emptyTitle") :
+                                    t("offersUi.noRecommendations", {defaultValue: "No recommendations available for now.",})
+                                }
+                            </p>
+                        ) : (
+                            <ul className="flex min-w-0 flex-col gap-3">
+                                {offers.map(offer => (
+                                    <li key={offer.id}>
+                                        <JobCard offer={offer} />
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
 
-                        <button type="button" disabled={result.page >= result.total_pages}
-                            onClick={() => changePage(result.page + 1)}
-                            className={`inline-flex min-h-10 items-center justify-center rounded border border-outline bg-surface px-3 text-sm font-medium text-ink 
-                                enabled:hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-40 ${focusStyle}`}>
-                                {t("offersUi.next")}
-                        </button>
-                    </nav>
+                        {request.mode === "offers" && (
+                            <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-outline pt-4">
+                                <p className="text-sm text-muted">
+                                    {t("offersUi.range", {first, last, total})}
+                                </p>
 
-                </footer>
-            </section>}
+                                <nav aria-label={t("offersUi.pagination")}
+                                    className="flex items-center gap-2"
+                                >
+                                    <button type="button" className={buttonClass} disabled={request.page <= 1}
+                                        onClick={() => changePage(request.page -1)}
+                                    >
+                                        {t("offersUi.previous")}
+                                    </button>
+
+                                    <span className="text-sm text-muted">
+                                        {t("offersUi.page", {
+                                            current: request.page,
+                                            total: totalPages,
+                                        })}
+                                    </span>
+
+                                    <button type="button" className={buttonClass} disabled={request.page >= totalPages}
+                                        onClick={() => changePage(request.page + 1)}
+                                    >
+                                        {t("offersUi.next")}
+                                    </button>
+                                </nav>
+                            </footer>
+                        )}
+                    </section>
+                )}
 
         </>
     )
