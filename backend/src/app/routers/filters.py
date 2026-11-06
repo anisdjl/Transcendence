@@ -124,7 +124,7 @@ def get_offers(
 
     if filters.title:
         stmt = stmt.where(JobOffer.title.ilike(f"%{filters.title}%"))
-    
+
     if filters.company:
         stmt = stmt.where(Company.name.ilike(f"%{filters.company}%"))
 
@@ -143,8 +143,11 @@ def get_offers(
     count_stmt = select(func.count()).select_from(stmt.subquery())
     total_items = db.scalar(count_stmt) or 0
 
-    sort_column = getattr(JobOffer, filters.sort_by)
-    
+    if filters.sort_by == "company":
+        sort_column = Company.name
+    else:
+        sort_column = getattr(JobOffer, filters.sort_by)
+
     if filters.order == "desc":
         stmt = stmt.order_by(sort_column.desc())
     else:

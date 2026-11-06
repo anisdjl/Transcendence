@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/12 16:54:12 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/05 17:47:27 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/06 13:29:45 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,7 +18,7 @@ import { Link } from "react-router";
 type JobCardProps = {
     offer: JobOffer;
     isSaved?: boolean;
-    onToggleSaved: (id: number) => void;
+    onToggleSaved?: (id: number) => void;
 }
 
 const tagClassName = `
@@ -38,7 +38,7 @@ export default function JobCard({offer, isSaved, onToggleSaved} : JobCardProps)
         <article aria-labelledby={titleId} className="flex min-w-0 flex-col gap-6 rounded-lg border border-outline bg-surface p-5 lg:flex-row">
             <div className="flex min-w-0 flex-1 flex-col gap-2">
                 <header className="flex items-center gap-3">
-                    <span aria-hidden="true" 
+                    <span aria-hidden="true"
                         className="flex size-11 shrink-0 items-center justify-center rounded bg-tint text-[22px] leading-[31px] font-semibold text-accent">
                             {/* TEMPORAIRE -> APRES ON METTRA LES LOGO !! */}
                             {offer.company.name.trim().slice(0,1).toLocaleLowerCase()}
@@ -50,7 +50,7 @@ export default function JobCard({offer, isSaved, onToggleSaved} : JobCardProps)
                         <p className="text-[13px] leading-[19px] text-muted [overflow-wrap:anywhere]">
                             {offer.company.name}
                         </p>
-                    </div>    
+                    </div>
                 </header>
 
                 {offer.description && (
@@ -60,27 +60,27 @@ export default function JobCard({offer, isSaved, onToggleSaved} : JobCardProps)
                 )}
 
                 <ul className="flex flex-wrap gap-2">
-                    
+
                     {offer.contract_type && (
                         <li className={tagClassName}>
                             {offer.contract_type.name}
                         </li>
                     )}
-                    
+
                     {offer.location && (
                         <li className={tagClassName}>
                             {offer.location.name}
                         </li>
                     )}
-                    
+
                     {offer.salary_min === null && offer.salary_max === null && (
                         <li className={tagClassName}>
                             {t("offer.salaryUnspecified")}
                         </li>
                     )}
-                    
+
                 </ul>
-                
+
                 {offer.skills.length > 0 && (
                     <div className="flex flex-wrap items-center gap-2">
                         <span className="text-xs leading-[17px] text-muted">
@@ -105,21 +105,24 @@ export default function JobCard({offer, isSaved, onToggleSaved} : JobCardProps)
                         <span aria-hidden="true" className="ml-1">→</span>
                     </Link>
 
-                    <button type="button" aria-pressed={isSaved} aria-label={t("offer.saveLabel", {title: offer.title})}
-                        onClick={() => onToggleSaved?.(offer.id)}
-                        className={`min-h-10 w-full cursor-pointer rounded border px-3 py-2 text-sm leading-5 font-medium
-                            focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:w-[180px]
-                            ${isSaved ? "border-accent bg-tint text-accent" : "border-outline bg-surface"}`}
-                    >
-                        {t(isSaved ? "offer.saved" : "offer.save")}
-                        <span aria-hidden="true">
-                            {isSaved ? " ❤️" : null}
-                        </span>
-                    </button>
-                    <button type="button" 
+                    {onToggleSaved && (
+                        <button type="button" aria-pressed={isSaved} aria-label={t("offer.saveLabel", {title: offer.title})}
+                            onClick={() => onToggleSaved?.(offer.id)}
+                            className={`min-h-10 w-full cursor-pointer rounded border px-3 py-2 text-sm leading-5 font-medium
+                                focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:w-[180px]
+                                ${isSaved ? "border-accent bg-tint text-accent" : "border-outline bg-surface"}`}
+                        >
+                            {t(isSaved ? "offer.saved" : "offer.save")}
+                            <span aria-hidden="true">
+                                {isSaved ? " ❤️" : null}
+                            </span>
+                        </button>
+                    )}
+
+                    <button type="button"
                         className="min-h-10 w-full cursor-pointer rounded border px-3 py-2 text-sm leading-5 font-medium sm:w-[180px]">
                         {/* PLACEHOLDER -> TO DO  */}
-                        Non pertinent 
+                        Non pertinent
                     </button>
                 </div>
             </div>
@@ -130,8 +133,8 @@ export default function JobCard({offer, isSaved, onToggleSaved} : JobCardProps)
                     <time dateTime={publishedDate.toISOString()}>
                         {t("offer.published", {
                             date: new Intl.DateTimeFormat(i18n.resolvedLanguage, {dateStyle: "medium"},).format(publishedDate)
-                        })}    
-                    </time>    
+                        })}
+                    </time>
                 </p>
             )}
         </article>

@@ -22,3 +22,6 @@ erd/
 # Frontend
 node_modules/
 dist/
+
+# Local database backup
+/backup-before-migration.sql
