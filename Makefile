@@ -13,10 +13,14 @@ TEST_DB := transcendance_test_db
 all: up
 
 up: secrets
-	@./unseal.sh &
-	$(COMPOSE) up --build -d
+	$(COMPOSE) stop backend vault-renew
+	$(COMPOSE) up --build -d postgresql vault vault-renew
+	sh ./unseal.sh
+	$(COMPOSE) up --build --no-deps --force-recreate --exit-code-from vault-init vault-init
+	$(COMPOSE) up --build -d --force-recreate backend frontend nginx adminer squid
 
 secrets:
+	@mkdir -p secrets
 	sh hashicorp/tls_cert.sh
 	sh nginx/tools/secrets.sh
 

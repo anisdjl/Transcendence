@@ -6,6 +6,7 @@ secrets/postgres_password.txt
 H.env.*
 !.env.example
 pass.txt
+/vault_output.txt
 
 # Python
 __pycache__/
