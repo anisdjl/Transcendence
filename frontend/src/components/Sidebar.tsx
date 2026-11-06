@@ -50,7 +50,7 @@ const navigationItems = [
         to: "/admin/pending-offers",
         labelKey: "pages.pendingOffers",
         icon: "/icons/pending-offers.svg",
-        allowedRoles: ["staff", "admin", "guest"],
+        allowedRoles: ["staff", "admin"],
     },
     {
         id: "students",

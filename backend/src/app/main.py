@@ -15,7 +15,7 @@ from slowapi.errors import RateLimitExceeded
 from app.api.geo.geo import generate_locations
 from app.ratelimiting import limiter
 
-from .routers import admin,auth, files, filters, interaction, offers, password, users, profile
+from .routers import admin,auth, files, filters, friendship, interaction, offers, password, users, profile, rgpd
 from .ratelimiting import limiter
 
 _MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
@@ -52,9 +52,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-api_router = APIRouter(prefix="/api")
-
-app.include_router(api_router)
 app.include_router(auth.router)
 app.include_router(users.router)
 app.include_router(password.router)

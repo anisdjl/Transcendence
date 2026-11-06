@@ -22,7 +22,7 @@ class User(Base):
     password_hash: Mapped[str | None] = mapped_column()
     a2f: Mapped[str | None] = mapped_column()
     is_a2f_enabled: Mapped[bool] = mapped_column(default=False)
-    # status: Mapped[str] = mapped_column(default="offline")
+    status: Mapped[str] = mapped_column(default="offline")
     student_profile: Mapped["StudentProfile | None"] = relationship(
         back_populates="user",
         cascade="all, delete-orphan",

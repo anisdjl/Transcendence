@@ -12,12 +12,12 @@ from sqlalchemy.orm import Session
 from typing import Annotated
 from ..database import get_db
 from ..models import Company, ContractType, Experience, JobOffer, JobSkill, Location, Skill, User
-from ..schemas.offers import JobOfferOut
+from ..schemas.offers import JobOfferOut, JobOfferOutStaff
 from ..services.offers import job_offer_out_options
 from .admin import get_current_admin_staff_user
 from .auth import get_current_user
 
-router = APIRouter(tags=["offers"])
+router = APIRouter(prefix="/api", tags=["offers"])
 
 T = TypeVar(
     "T"
@@ -151,46 +151,6 @@ def get_offers(
         stmt = stmt.order_by(sort_column.asc())
 
     stmt = stmt.order_by(JobOffer.id.asc())
-    offset = (filters.page - 1) * filters.page_size
-    stmt = stmt.offset(offset).limit(filters.page_size)
-
-    offers = db.scalars(stmt).all()
-
-    total_pages = math.ceil(total_items / filters.page_size) if total_items > 0 else 1
-
-    return {
-        "items": offers,
-        "total": total_items,
-        "page": filters.page,
-        "page_size": filters.page_size,
-        "total_pages": total_pages,
-    }
-
-
-@router.get("/offers-admin", response_model=PageResponse)
-def get_offers_admin(
-    filters: Annotated[JobOffersFilters, Depends()],
-    user: Annotated[User, Depends(get_current_admin_staff_user)],
-    db: Annotated[Session, Depends(get_db)],
-):
-    stmt = select(JobOffer).where(JobOffer.is_confirmed == False)
-
-    if filters.q:
-        term = f"%{filters.q}"
-        stmt = stmt.where(JobOffer.title.ilike(term) | JobOffer.description.ilike(term))
-
-    if filters.company:
-        stmt = stmt.where(JobOffer.company.ilike(f"%{filters.company}"))
-
-    count_stmt = select(func.count()).select_from(stmt.subquery())
-    total_items = db.scalar(count_stmt) or 0
-
-    sort_column = getattr(JobOffer, filters.sort_by)
-    if filters.order == "desc":
-        stmt = stmt.order_by(sort_column.desc())
-    else:
-        stmt = stmt.order_by(sort_column.asc())
-
     offset = (filters.page - 1) * filters.page_size
     stmt = stmt.offset(offset).limit(filters.page_size)
 

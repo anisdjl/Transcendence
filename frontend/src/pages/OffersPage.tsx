@@ -10,7 +10,7 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 
@@ -29,12 +29,15 @@ type OffersResponse = {
     total_pages: number;
 }
 
+const PAGE_SIZES = [5, 10, 20, 50];
+
 const focusStyle = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
 export default function OffersPage()
 {
     const { t } = useTranslation();
     const navigate = useNavigate();
+    const pageSizeId = useId();
     
     const [search, setSearch] = useState<OfferSearch>({
         query: "",
@@ -47,11 +50,13 @@ export default function OffersPage()
     const [request, setRequest] = useState({
         query: "",
         page: 1,
+        pageSize: 10,
     });
     
     const [result, setResult] = useState<OffersResponse | null>(null);
     const [loading, setLoading] = useState(true);
     const [failed, setFailed] = useState(false);
+    const [savedOfferIds, setSavedOfferIds] = useState<number[]>([]);
 
     useEffect(() => {
         let active = true;
@@ -65,7 +70,7 @@ export default function OffersPage()
             try {
                 const params = new URLSearchParams({
                     page: String(request.page),
-                    page_size: "10",
+                    page_size: String(request.pageSize),
                     sort_by: "created_at",
                     order: "desc",
                 });
@@ -117,10 +122,11 @@ export default function OffersPage()
     function handleSearch(criteria : OfferSearch)
     {
         setLoading(true);
-        setRequest({
+        setRequest((current) => ({
+            ...current,
             query: criteria.query.trim(),
             page: 1,
-        });
+        }));
     }
 
     function changePage(page: number)
@@ -130,6 +136,19 @@ export default function OffersPage()
         setRequest((current) => ({
             ...current, page,
         }));
+    }
+
+    function handlePageSizeChange(pageSize: number)
+    {
+        setLoading(true);
+        setRequest((current) => ({ ...current, page: 1, pageSize }));
+    }
+
+    function handleToggleSaved(id: number)
+    {
+        setSavedOfferIds((current) => current.includes(id)
+            ? current.filter((savedId) => savedId !== id)
+            : [...current, id]);
     }
 
     const first = result && result.items.length > 0 ? (result.page - 1) * result.page_size + 1 : 0;
@@ -151,12 +170,12 @@ export default function OffersPage()
             <SearchBar search={search} onChange={setSearch} onSearch={handleSearch} onSaveSearch={() => console.log("not yet")}
                 contractOptions={contractOptions} locationOptions={locationOptions} skillOptions={skillOptions} experienceOptions={experienceOptions} />
             
-            <section aria-label={t("pages.offers")} className="flex min-w-0 flex-col gap-4">
+            {!loading && !failed && result && <section aria-label={t("pages.offers")} className="flex min-w-0 flex-col gap-4">
                 <p role="status" className="text-sm font-medium text-ink">
-                    {t("offersUi.available", {count: totalOffers})}
+                    {t("offersUi.available", {count: result.total})}
                 </p>
 
-                {totalOffers === 0 ? (
+                {result.total === 0 ? (
                     <div className="rounded border border-outline bg-surface px-4 py-10 text-center">
                         <p className="font-medium text-ink">
                             {t("offersUi.emptyTitle")}
@@ -167,9 +186,9 @@ export default function OffersPage()
                     </div>
                 ) : (
                     <ul aria-label={t("pages.offers")} className="flex min-w-0 flex-col gap-3">
-                        {visibleOffers.map((offer) => (
+                        {result.items.map((offer) => (
                             <li key={offer.id} className="min-w-0">
-                                <JobCard offer={offer} onToggleSaved={handleToggleSaved} />
+                                <JobCard offer={offer} isSaved={savedOfferIds.includes(offer.id)} onToggleSaved={handleToggleSaved} />
                             </li>
                         ))}
                     </ul>
@@ -177,14 +196,14 @@ export default function OffersPage()
                 <footer className="flex min-w-0 flex-col gap-4 border-t border-outline pt-4 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
                     <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
                         <p className="text-sm text-muted">
-                            {t("offersUi.range", {first: firstOffer, last: lastOffer, total: totalOffers})}
+                            {t("offersUi.range", {first, last, total: result.total})}
                         </p>
                     </div>
                     <div className="flex items-center gap-2">
                         <label htmlFor={pageSizeId} className="text-sm text-muted">
                             {t("offersUi.perPage")}
                         </label>
-                        <select id={pageSizeId} value={pageSize}
+                        <select id={pageSizeId} value={request.pageSize}
                             onChange={(event) => handlePageSizeChange(Number(event.target.value))}
                             className={`h-10 border border-outline bg-surface px-3 text-sm text-ink ${focusStyle}`}>
                             {PAGE_SIZES.map((size) => (
@@ -194,19 +213,19 @@ export default function OffersPage()
                     </div>
 
                     <nav aria-label={t("offersUi.pagination")} className="flex flex-wrap items-center gap-2 self-end lg:ml-auto">
-                        <button type="button" disabled={currentPage === 1}
-                            onClick={() => setPage(currentPage -1)}
+                        <button type="button" disabled={result.page <= 1}
+                            onClick={() => changePage(result.page - 1)}
                             className={`inline-flex min-h-10 items-center justify-center rounded border border-outline bg-surface px-3 text-sm font-medium text-ink 
                                 enabled:hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-40 ${focusStyle}`}>
                             {t("offersUi.previous")}
                         </button>
                         
                         <span aria-current="page" className="px-1 text-sm text-muted">
-                            {t("offersUi.page", {current: currentPage, total: pageCount,})}
+                            {t("offersUi.page", {current: result.page, total: result.total_pages,})}
                         </span>
 
-                        <button type="button" disabled={currentPage === pageCount}
-                            onClick={() => setPage(currentPage + 1)}
+                        <button type="button" disabled={result.page >= result.total_pages}
+                            onClick={() => changePage(result.page + 1)}
                             className={`inline-flex min-h-10 items-center justify-center rounded border border-outline bg-surface px-3 text-sm font-medium text-ink 
                                 enabled:hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-40 ${focusStyle}`}>
                                 {t("offersUi.next")}
@@ -214,7 +233,7 @@ export default function OffersPage()
                     </nav>
 
                 </footer>
-            </section>
+            </section>}
 
         </>
     )

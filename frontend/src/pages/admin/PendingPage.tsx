@@ -1,9 +1,6 @@
 import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import SearchBar from "../../components/SearchBar"
-import type {OfferSearch} from "../../components/SearchBar"
 import JobCardPending from "../../components/JobCardPending";
-import { contractOptions, locationOptions, skillOptions, experienceOptions } from "../../utils/TEMPofferFilterOptions";
 import type { JobOfferAdmin } from "../../types/jobOffer";
 
 
