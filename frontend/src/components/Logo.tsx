@@ -1,3 +1,5 @@
+import { useEffect, useState } from "react";
+
 type LogoProps = {
     name: string;
     url_logo: string | null;
@@ -6,6 +8,20 @@ type LogoProps = {
 
 export default function Logo({name, url_logo} : LogoProps)
 {
+  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme ?? "light");
+  
+  useEffect(() => {
+    function updateTheme() 
+    {
+      setTheme(document.documentElement.dataset.theme ?? "light");
+    }
+    const observer = new MutationObserver(updateTheme);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],});
+    return () => observer.disconnect();
+  }, []);
+
   const cdn = import.meta.env.VITE_LOGO_CDN
   const logoUrl = url_logo && cdn ? new URL(url_logo) : null;
   if (logoUrl)
@@ -13,7 +29,7 @@ export default function Logo({name, url_logo} : LogoProps)
      
     logoUrl.searchParams.set("token", cdn);
     logoUrl.searchParams.set("format", "png");
-    if (document.documentElement.dataset.theme == "dark")
+    if (theme === "dark")
       logoUrl.searchParams.set("theme", "dark");
   }
   return (<>

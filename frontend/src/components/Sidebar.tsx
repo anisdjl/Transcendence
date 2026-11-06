@@ -6,7 +6,7 @@
 /*   By: ymoumene <ymoumene@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 08:40:54 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/05 23:07:41 by ymoumene         ###   ########.fr       */
+/*   Updated: 2026/11/05 23:16:12 by ymoumene         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -29,14 +29,14 @@ const navigationItems = [
         to: "/saved",
         labelKey: "pages.saved",
         icon: "/icons/heart.svg",
-        allowedRoles: ["student"],
+        allowedRoles: ["student", "guest"],
     },
     {
         id: "applications",
         to: "/applications",
         labelKey: "pages.applications",
         icon: "/icons/briefcase.svg",
-        allowedRoles: ["student"],
+        allowedRoles: ["student", "guest"],
     },
     {
         id: "profile",
@@ -50,7 +50,7 @@ const navigationItems = [
         to: "/admin/pending-offers",
         labelKey: "pages.pendingOffers",
         icon: "/icons/pending-offers.svg",
-        allowedRoles: ["staff", "admin"],
+        allowedRoles: ["staff", "admin", "guest"],
     },
     {
         id: "students",
@@ -78,7 +78,7 @@ const navigationItems = [
         to: "/submit",
         labelKey: "pages.submit",
         icon: "/icons/plus.svg",
-        allowedRoles: ["student", "staff", "admin"],
+        allowedRoles: ["student", "staff", "admin", "guest"],
     },
 ]
 
@@ -105,10 +105,8 @@ export default function Sidebar()
         else if (user.role === "admin")
             role = t("roles.admin");
     }
-    const currentRole = user?.role ?? "guest";
-    const visibleItems = navigationItems.filter((item) => item.allowedRoles.includes(currentRole));
-
-
+    
+    const visibleItems = navigationItems.filter((item) => item.allowedRoles.includes(user ? user.role : "guest"));
     const authButtonClass = `flex min-h-10 w-full shrink-0 items-center justify-center rounded border border-outline bg-surface px-3 py-2 text-sm font-medium text-ink
         hover:bg-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`;
 
