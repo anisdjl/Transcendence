@@ -1,74 +1,49 @@
 #!/bin/sh
-set -eu
+set -e
 
-# Les cles restent dans des fichiers locaux prives, ignores par Git.
-umask 077
-OUTPUT="secrets/vault-init.txt"
+export VAULT_SKIP_VERIFY=true
+
+until podman ps --format "{{.Names}}" | grep "vault" | grep -v "init" | grep -q "."; do
+  sleep 1
+done
+
+VAULT_CONTAINER=$(podman ps --format "{{.Names}}" | grep "vault" | grep -v "init" | head -n 1)
+VAULT="podman exec -e VAULT_SKIP_VERIFY=true $VAULT_CONTAINER vault"
+
+until $VAULT status -address=https://127.0.0.1:8200 >/dev/null 2>&1 || [ $? -eq 2 ]; do
+  sleep 1
+done
+
+OUTPUT="vault_output.txt"
 KEYS_FILE="pass.txt"
-TOKEN_SECRET_FILE="secrets/vault_token.txt"
+TOKEN_SECRET_FILE="./secrets/vault_token.txt"
 
-vault_command() {
-    podman compose exec -T \
-        -e VAULT_ADDR=https://127.0.0.1:8200 \
-        -e VAULT_SKIP_VERIFY=true \
-        vault vault "$@"
-}
+# Init
+if curl -sk https://127.0.0.1:8200/v1/sys/health | grep -q '"initialized":false'; then
+    echo " [DEBUG] Unseal"
+    echo " [DEBUG] Init clé"
+    $VAULT operator init -address=https://127.0.0.1:8200 > "$OUTPUT" || true
+    > "$KEYS_FILE"
 
-# Vault renvoie 0 s'il est ouvert, 2 s'il est verrouille.
-attempt=0
-status_code=1
-while [ "$attempt" -lt 30 ]; do
-    status_code=0
-    status=$(vault_command status -format=json 2>/dev/null) || status_code=$?
-    if [ "$status_code" -eq 0 ] || [ "$status_code" -eq 2 ]; then
-        break
+    # Extraire les mdp :
+    awk '/^Unseal Key [0-9]+:/ { print $4 }' "$OUTPUT" | sort -u >> "$KEYS_FILE"
+    awk '/^Initial Root Token:/ { print $4 }' "$OUTPUT" | sort -u >> "$KEYS_FILE"
+fi
+
+echo "[DEBUG] Mise a jour token"
+tail -n 1 "$KEYS_FILE" | tr -d '\n\r ' > "$TOKEN_SECRET_FILE"
+
+# Entré les mdp :
+n=1
+while IFS= read -u 3 -r key; do
+    clean_key=$(echo "$key" | tr -d '\n\r ')
+
+    if [ "$n" -le 3 ] && [ -n "$clean_key" ]; then
+        $VAULT operator unseal -address=https://127.0.0.1:8200 "$clean_key" > /dev/null
     fi
-    attempt=$((attempt + 1))
-    sleep 1
-done
+    n=$((n + 1))
+done 3< "$KEYS_FILE"
 
-if [ "$status_code" -ne 0 ] && [ "$status_code" -ne 2 ]; then
-    echo "Vault ne repond pas apres 30 tentatives." >&2
-    exit 1
+if [ -e "$OUTPUT" ]; then
+    rm "$OUTPUT"
 fi
-
-# Recuperer aussi les cles laissees par une ancienne execution interrompue.
-if [ ! -s "$OUTPUT" ] && [ -s vault_output.txt ]; then
-    mv vault_output.txt "$OUTPUT"
-fi
-
-if printf '%s' "$status" | grep -q '"initialized":[[:space:]]*false'; then
-    if [ -s "$OUTPUT" ] || [ -s "$KEYS_FILE" ]; then
-        echo "Des anciennes cles existent : verifier le volume Vault avant de continuer." >&2
-        exit 1
-    fi
-    vault_command operator init -key-shares=5 -key-threshold=3 > "$OUTPUT"
-fi
-
-if [ ! -s "$KEYS_FILE" ]; then
-    if [ ! -s "$OUTPUT" ]; then
-        echo "Vault est initialise, mais ses cles sont introuvables." >&2
-        exit 1
-    fi
-    # awk est disponible sur macOS et Linux, contrairement a grep -P.
-    awk '
-        /^Unseal Key [0-9]+:/ { print $4 }
-        /^Initial Root Token:/ { print $4 }
-    ' "$OUTPUT" > "$KEYS_FILE"
-fi
-
-if [ "$(wc -l < "$KEYS_FILE" | tr -d ' ')" -ne 6 ]; then
-    echo "pass.txt doit contenir cinq cles puis le jeton initial." >&2
-    exit 1
-fi
-chmod 600 "$KEYS_FILE"
-if [ -f "$OUTPUT" ]; then chmod 600 "$OUTPUT"; fi
-
-head -n 3 "$KEYS_FILE" | while IFS= read -r key; do
-    vault_command operator unseal "$key" </dev/null >/dev/null
-done
-
-tail -n 1 "$KEYS_FILE" > "$TOKEN_SECRET_FILE"
-# Le conteneur vault-init doit pouvoir lire ce fichier monte en lecture seule.
-chmod 644 "$TOKEN_SECRET_FILE"
-echo "Vault deverrouille. Cles conservees localement."
