@@ -14,7 +14,7 @@ from ..database import get_db
 from ..models import JobOffer, User
 from .admin import get_current_admin_staff_user
 from .auth import get_current_user
-from ..models.offers import JobOfferOut
+from ..schemas.offers import JobOfferOut
 
 router = APIRouter(prefix="/api", tags=["offers"])
 
