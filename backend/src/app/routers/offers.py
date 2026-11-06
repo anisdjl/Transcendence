@@ -15,11 +15,11 @@ References:
 from datetime import UTC, datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status, Query
 from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import Session
-
+from ..ratelimiting import limiter
 from app.dependencies import CurrentUserDep, get_current_user, get_db
 from app.models import (
     Company,
@@ -38,6 +38,7 @@ from app.reco import hooks
 from app.schemas.offers import JobOfferIn, JobOfferOut
 from app.services.offers import job_offer_out_options
 from app.services.profile import fetch_by_ids
+from .filters import PageResponse
 
 router = APIRouter(
     prefix="/api/offers", tags=["offers"], responses={404: {"description": "Not found"}}
@@ -82,7 +83,9 @@ def get_offers_by_filter(
 
 # GET - saved offers
 @router.get("/saved", response_model=list[JobOfferOut])
+@limiter.limit("10/minute")
 def get_saved_offers(
+    request: Request,
     db: Annotated[Session, Depends(get_db)],
     current_user: Annotated[User, Depends(get_current_user)],
 ) -> list[JobOfferOut]:
@@ -119,7 +122,9 @@ def get_saved_offers(
 
 # GET - applied offers
 @router.get("/applied", response_model=list[JobOfferOut])
+@limiter.limit("10/minute")
 def get_applied_offers(
+    request: Request,
     db: Annotated[Session, Depends(get_db)],
     current_user: Annotated[User, Depends(get_current_user)],
 ) -> list[JobOfferOut]:
@@ -155,11 +160,15 @@ def get_applied_offers(
 
 
 # GET - recommended offers
-@router.get("/recommended", response_model=list[JobOfferOut])
+@router.get("/recommended", response_model=PageResponse[JobOfferOut])
+@limiter.limit("10/minute")
 def get_recommended_offers(
+    request: Request,
     db: Annotated[Session, Depends(get_db)],
     current_user: Annotated[User, Depends(get_current_user)],
-) -> list[JobOfferOut]:
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=10, ge=1, le=50),
+):
     """
     Returns recommended offers of the current user.
     """
@@ -170,13 +179,20 @@ def get_recommended_offers(
             detail="Non student users can not get recommended offers.",
         )
 
-    return hooks.on_get_recommended_jobOffers(
-        db, current_user.student_profile, k=20
-    )
+    items, total_items, total_pages = hooks.on_get_recommended_jobOffers(db, current_user.student_profile, page=page, page_size=page_size)
 
+    return {
+        "items": items,
+        "page": page,
+        "page_size": page_size,
+        "total_itepms": total_items,
+        "total_pages": total_pages,
+    }
 
 @router.get("/{offer_id}/similar-offers", response_model=list[JobOfferOut])
+@limiter.limit("10/minute")
 def get_similar_offers(
+    request: Request,
     offer_id: int,
     db: Annotated[Session, Depends(get_db)],
     current_user: Annotated[User, Depends(get_current_user)],
@@ -204,7 +220,9 @@ def get_similar_offers(
 
 
 @router.get("/{offer_id}")
+@limiter.limit("10/minute")
 def get_job_offer_by_id(
+    request: Request,
     offer_id: int,
     db: Annotated[Session, Depends(get_db)],
     current_user: Annotated[User, Depends(get_current_user)],
@@ -260,7 +278,9 @@ def _load_offer_references(db: Session, offer: JobOfferIn) -> dict:
 
 
 @router.post("/", response_model=JobOfferOut, status_code=status.HTTP_201_CREATED)
+@limiter.limit("10/minute")
 def create_job_offer(
+    request: Request,
     offer: JobOfferIn,
     db: Annotated[Session, Depends(get_db)],
     current_user: CurrentUserDep,

@@ -14,6 +14,7 @@ from ..database import get_db
 from ..models import JobOffer, User
 from .admin import get_current_admin_staff_user
 from .auth import get_current_user
+from ..models.offers import JobOfferOut
 
 router = APIRouter(prefix="/api", tags=["offers"])
 
@@ -59,7 +60,7 @@ class JobOffersFilters:
         self.page_size = page_size
 
 
-@router.get("/offers", response_model=PageResponse)
+@router.get("/offers", response_model=PageResponse[JobOfferOut])
 def get_offers(
     filters: Annotated[JobOffersFilters, Depends()],
     user: Annotated[User, Depends(get_current_user)],
@@ -99,7 +100,7 @@ def get_offers(
     }
 
 
-@router.get("/offers-admin", response_model=PageResponse)
+@router.get("/offers-admin", response_model=PageResponse[JobOfferOut])
 def get_offers_admin(
     filters: Annotated[JobOffersFilters, Depends()],
     user: Annotated[User, Depends(get_current_admin_staff_user)],

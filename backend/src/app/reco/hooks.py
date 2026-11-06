@@ -3,7 +3,7 @@ Hooks contains functions triggered by HTTP requests on users and items.
 """
 
 from datetime import datetime, timedelta
-
+import math
 import numpy as np
 from fastapi import HTTPException, Request, status
 from sqlalchemy import exists, func, or_, select, text
@@ -371,14 +371,14 @@ def on_get_similar_jobOffers(
 
 
 def on_get_recommended_jobOffers(
-    session: Session, student: StudentProfile, k: int = 5
-) -> list[JobOffer]:
+    session: Session, student: StudentProfile, page: int = 1, page_size: int = 10,  max_candidatures: int = 100
+) -> tuple[list[JobOffer], int, int]:
     """
     Returns the top k closest offers to the student profile.
     """
 
     if student.embedding is None:
-        return []
+        return [], 0, 0
 
     session.execute(text("SET LOCAL hnsw.iterative_scan = strict_order;"))
 
@@ -410,7 +410,7 @@ def on_get_recommended_jobOffers(
             )
         )
         .order_by(distance_expr.asc())
-        .limit(k * 5)
+        .limit(max_candidatures)
         .subquery()
     )
 
@@ -422,11 +422,19 @@ def on_get_recommended_jobOffers(
     )
 
     offers_alias = aliased(JobOffer, subquery_pool)
+
+    count_stmt = select(func.count()).select_from(subquery_pool)
+    total_items = session.scalar(count_stmt) or 0
+    total_pages = math.ceil(total_items / page_size) if total_items > 0 else 0
+
+    offset = (page - 1) * page_size
     stmt = (
         select(offers_alias)
         .options(*job_offer_out_options(offers_alias))
         .order_by(score.desc())
-        .limit(k)
+        .offset(offset)
+        .limit(page_size)
     )
+    items = list(session.scalars(stmt).all())
 
-    return list(session.scalars(stmt).all())
+    return items, total_items, total_pages
