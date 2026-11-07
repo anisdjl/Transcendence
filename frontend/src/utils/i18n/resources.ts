@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/09 18:40:10 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/07 11:04:43 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/07 17:50:11 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -150,6 +150,11 @@ export const resources = {
         forbidden: "Les offres sauvegardées sont réservées aux étudiants.",
         retry: "Réessayer",
       },
+      offerDetails: {
+        loading: "Chargement de l’offre…",
+        forbidden: "Ton compte ne permet pas de consulter cette offre.",
+        loadError: "Impossible de charger cette offre.",
+      },
     },
   },
 
@@ -292,6 +297,11 @@ export const resources = {
         forbidden: "Saved offers are available to students only.",
         retry: "Try again",
       },
+      offerDetails: {
+        loading: "Loading offer…",
+        forbidden: "Your account cannot access this offer.",
+        loadError: "Unable to load this offer.",
+      },
     },
   },
 
@@ -433,6 +443,11 @@ export const resources = {
         removeError: "No se pudo quitar esta oferta. Inténtalo de nuevo.",
         forbidden: "Las ofertas guardadas están disponibles solo para estudiantes.",
         retry: "Reintentar",
+      },
+      offerDetails: {
+        loading: "Cargando la oferta…",
+        forbidden: "Tu cuenta no permite consultar esta oferta.",
+        loadError: "No se ha podido cargar esta oferta.",
       },
     },
   },
