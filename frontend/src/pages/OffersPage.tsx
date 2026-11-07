@@ -51,7 +51,7 @@ const buttonClass = `min-h-10 rounded border border-outline bg-surface px-3 text
 export default function OffersPage()
 {
     const { t } = useTranslation();
-    const { user } = useAuth();
+    const { user, clearSession } = useAuth();
     const navigate = useNavigate();
 
     const [search, setSearch] = useState<OfferSearch>(emptySearch);
@@ -214,6 +214,7 @@ export default function OffersPage()
 
                 if (response.status === 401)
                 {
+                    clearSession();
                     navigate("/login", {
                         replace: true,
                         state: {from: "/offers"},
@@ -272,7 +273,7 @@ export default function OffersPage()
 
         return () => {controller.abort();};
 
-    }, [request, navigate])
+    }, [request, navigate, clearSession])
 
     function handleSearch(criteria : OfferSearch)
     {
@@ -333,6 +334,7 @@ export default function OffersPage()
 
             if (response.status === 401)
             {
+                clearSession();
                 navigate("/login", {
                     replace: true,
                     state: {from: "/offers"},
