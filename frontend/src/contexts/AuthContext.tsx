@@ -33,6 +33,7 @@ type AuthContextValue = {
     login: (identifier: string, password: string, code?: string) => Promise<boolean>;
     loginWith42: (code: string) => Promise<boolean>;
     logout: () => Promise<void>;
+    clearSession: () => void;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -61,6 +62,12 @@ export function AuthProvider({ children }: { children: ReactNode })
     const [user, setUser] = useState<AuthUser | null>(null);
     const [loading, setLoading] = useState(true);
     const [sessionError, setSessionError] = useState(false);
+
+    // Un 401 signifie que l'utilisateur en mémoire n'est plus connecté.
+    const clearSession = useCallback(() => {
+        setUser(null);
+        setSessionError(false);
+    }, []);
 
     useEffect(() => {
         let active = true;
@@ -184,7 +191,7 @@ export function AuthProvider({ children }: { children: ReactNode })
     }
 
     return (
-        <AuthContext.Provider value={{ user, loading, sessionError, login, loginWith42, logout }}>
+        <AuthContext.Provider value={{ user, loading, sessionError, login, loginWith42, logout, clearSession }}>
             {children}
         </AuthContext.Provider>
     );

@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/06 12:40:25 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/06 13:36:14 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/06 21:40:43 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,7 +18,8 @@ import SearchBar from "../components/SearchBar"
 import type { FilterOption, OfferSearch, } from "../components/SearchBar";
 import JobCard from "../components/JobCard";
 
-import type { JobOffer } from "../types/jobOffer";
+import type { JobOffer, JobOfferStudent } from "../types/jobOffer";
+import { useAuth } from "../contexts/AuthContext";
 
 type Mode = "offers" | "recommended"
 
@@ -29,7 +30,7 @@ type FilterOptions = {
 };
 
 type OffersResponse = {
-    items: JobOffer[];
+    items: JobOfferStudent[];
     total: number;
     page: number;
     page_size: number;
@@ -50,6 +51,7 @@ const buttonClass = `min-h-10 rounded border border-outline bg-surface px-3 text
 export default function OffersPage()
 {
     const { t } = useTranslation();
+    const { user, clearSession } = useAuth();
     const navigate = useNavigate();
 
     const [search, setSearch] = useState<OfferSearch>(emptySearch);
@@ -60,7 +62,9 @@ export default function OffersPage()
         page: 1,
     });
 
-    const [offers, setOffers] = useState<JobOffer[]>([]);
+    const [offers, setOffers] = useState<JobOfferStudent[]>([]);
+    const [savingId, setSavingId] = useState<number | null>(null);
+    const [saveFailed, setSaveFailed] = useState(false);
     const [total, setTotal] = useState(0);
     const [totalPages, setTotalPages] = useState(1);
     const [loading, setLoading] = useState(true);
@@ -210,6 +214,7 @@ export default function OffersPage()
 
                 if (response.status === 401)
                 {
+                    clearSession();
                     navigate("/login", {
                         replace: true,
                         state: {from: "/offers"},
@@ -232,7 +237,10 @@ export default function OffersPage()
                     if (!Array.isArray(data))
                         throw new Error("Invalid recommendations response");
 
-                    setOffers(data);
+                    setOffers(data.map(offer => ({
+                        ...offer,
+                        is_saved: false,
+                    })));
                     setTotal(data.length);
                     setTotalPages(1); // Temporaire en attendant la pagination sur les recommended.
                 }
@@ -265,7 +273,7 @@ export default function OffersPage()
 
         return () => {controller.abort();};
 
-    }, [request, navigate])
+    }, [request, navigate, clearSession])
 
     function handleSearch(criteria : OfferSearch)
     {
@@ -299,6 +307,53 @@ export default function OffersPage()
             ...current,
             mode,
         }));
+    }
+
+    async function handleToggleSaved(id: number)
+    {
+        if (!user?.student_profile || savingId !== null || loading) return;
+
+        const offer = offers.find(offer => offer.id === id);
+        if (!offer) return;
+
+        setSavingId(id);
+        setSaveFailed(false);
+
+        try {
+            const response = await fetch("/api/interaction/", {
+                method: "PATCH",
+                credentials: "same-origin",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    job_offer_id: id,
+                    saved_at: offer.is_saved ? null : new Date().toISOString(),
+                }),
+            })
+
+            if (response.status === 401)
+            {
+                clearSession();
+                navigate("/login", {
+                    replace: true,
+                    state: {from: "/offers"},
+                });
+                return ;
+            }
+
+            if (!response.ok)
+                throw new Error("Unable to update saved offer");
+
+            const interaction: {saved_at: string | null} = await response.json();
+            setOffers(current => current.map(item => item.id === id ? {...item, is_saved: interaction.saved_at !== null} : item))
+        }
+        catch {
+            setSaveFailed(true);
+        }
+        finally {
+            setSavingId(null);
+        }
     }
 
     const first = offers.length ? (request.page - 1) * 10 + 1 : 0;
@@ -366,6 +421,12 @@ export default function OffersPage()
                 </p>
             )}
 
+            {saveFailed && (
+                <p role="alert" className="text-sm text-ink">
+                    {t("offer.saveError")}
+                </p>
+            )}
+
             {loading ? (
                 <p role="status">
                     {t("offersUi.loading", {
@@ -420,7 +481,9 @@ export default function OffersPage()
                             <ul className="flex min-w-0 flex-col gap-3">
                                 {offers.map(offer => (
                                     <li key={offer.id}>
-                                        <JobCard offer={offer} />
+                                        <JobCard offer={offer} isSaved={offer.is_saved} isSaving={savingId === offer.id}
+                                            saveDisabled={savingId !== null}
+                                            onToggleSaved={user?.student_profile ? handleToggleSaved : undefined}/>
                                     </li>
                                 ))}
                             </ul>

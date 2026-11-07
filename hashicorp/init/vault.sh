@@ -57,6 +57,8 @@ vault auth enable approle || true
 vault write auth/approle/role/backend-role token_policies="fastapi-policy" \
     token_ttl=1h token_max_ttl=1h
 
+vault write -f -format=json auth/approle/role/backend-role/secret-id secret_id_num_uses=1 | grep -o '"secret_id": *"[^"]*"' | head -n 1 | cut -d'"' -f4 > /shared/backend_secret_id
+
 echo "[DEBUG] Recup"
 vault write auth/approle/role/backend-role/role-id role_id="$(cat /run/secrets/init_role_id)"
 
@@ -105,10 +107,5 @@ else
         echo "[DEBUG] Le fichier smtp.env introuvable"
     fi
 fi
-
-# Publier l'identifiant seulement une fois le role et les secrets prets.
-# Le renommage evite que l'agent lise un fichier encore vide ou incomplet.
-vault write -f -field=secret_id auth/approle/role/backend-role/secret-id secret_id_num_uses=1 > /shared/backend_secret_id.tmp
-mv /shared/backend_secret_id.tmp /shared/backend_secret_id
 
 echo "[DEBUG] Vault pret"
