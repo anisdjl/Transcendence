@@ -267,7 +267,7 @@ def get_job_offer_by_id(
     offer_id: int,
     db: Annotated[Session, Depends(get_db)],
     current_user: Annotated[User, Depends(get_current_user)],
-) -> JobOfferOut:
+) -> JobOfferOutStudent:
     if current_user.student_profile is None:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -278,7 +278,20 @@ def get_job_offer_by_id(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Offer not found"
         )
-    return job_offer
+
+    saved_at = db.scalar(
+        select(StudentOfferInteraction.saved_at).where(
+            StudentOfferInteraction.student_id == current_user.student_profile.id,
+            StudentOfferInteraction.job_offer_id == offer_id,
+        )
+    )
+
+    data = JobOfferOut.model_validate(job_offer).model_dump()
+
+    return JobOfferOutStudent(
+        **data,
+        is_saved=saved_at is not None,
+    )
 
 
 # -------------------------------------------------------------- #
