@@ -1,5 +1,5 @@
 from app.models.job import ContractType
-from app.schemas.student_contrat_type import OfferPerContractOut
+from app.schemas.student_contract_type import OfferPerContractOut
 
 import jwt
 from fastapi import APIRouter, Cookie, Depends, HTTPException, status

@@ -32,12 +32,12 @@ def upgrade() -> None:
     sa.ForeignKeyConstraint(['student_b_id'], ['student_profile.id'], ondelete='CASCADE'),
     sa.PrimaryKeyConstraint('student_a_id', 'student_b_id')
     )
-op.add_column('user', sa.Column(
-    'status',
-    sa.String(),
-    nullable=False,
-    server_default='offline',
-))
+    op.add_column('user', sa.Column(
+        'status',
+        sa.String(),
+        nullable=False,
+        server_default='offline',
+    ))
     # ### end Alembic commands ###
 
 
