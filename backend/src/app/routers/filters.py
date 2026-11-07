@@ -11,7 +11,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 from typing import Annotated
 from ..database import get_db
-from ..models import Company, ContractType, Experience, JobOffer, JobSkill, Location, Skill, User
+from ..models import ContractType, Experience, JobOffer, Location, Skill, User
 from .admin import get_current_admin_staff_user
 from .auth import get_current_user
 

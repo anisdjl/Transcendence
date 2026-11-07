@@ -19,7 +19,6 @@ import math
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Query, status
 from sqlalchemy import func, select
-from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app.dependencies import CurrentUserDep, get_current_user, get_db
@@ -104,7 +103,7 @@ def get_offers(
     offset = (filters.page - 1) * filters.page_size
     stmt = stmt.offset(offset).limit(filters.page_size)
 
-    offers = db.scalars(stmt).all()
+    offers = db.scalars(stmt.options(*job_offer_out_options())).all()
 
     saved_ids = set()
 

@@ -85,7 +85,7 @@ export default function SavedOffersPage()
         }
 
         loadSavedOffers();
-        
+
         return () => controller.abort();
     }, [navigate, reloadCount, clearSession]);
 
@@ -158,8 +158,8 @@ export default function SavedOffersPage()
             ) : errorStatus !== null ? (
                 <div className="flex flex-col items-start gap-3">
                     <p role="alert">
-                        {t(errorStatus === 403 ? "savedOffers.forbidden" : "savedOffers.loadError")}    
-                    </p>    
+                        {t(errorStatus === 403 ? "savedOffers.forbidden" : "savedOffers.loadError")}
+                    </p>
 
                     {errorStatus !== 403 && (
                         <button type="button" className={buttonClass}

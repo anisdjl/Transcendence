@@ -124,7 +124,7 @@ export default function JobCard({offer, isSaved = false, isSaving = false, saveD
                     <button type="button"
                         className="min-h-10 w-full cursor-pointer rounded border px-3 py-2 text-sm leading-5 font-medium sm:w-[180px]">
                         {/* PLACEHOLDER -> TO DO  */}
-                        Non pertinent
+                        {t("offer.notRelevant")}
                     </button>
                 </div>
             </div>
