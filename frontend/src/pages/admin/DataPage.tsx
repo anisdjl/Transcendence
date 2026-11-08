@@ -1,10 +1,59 @@
-
+import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import type { AdminAnalytics } from "../../types/contract";
 import { ChartPieContract } from "../../components/ChartPieContract";
+import { StatCard } from "../../components/StatCard";
 
-export default function DataPage() {
-  return (
-    <main>
-      <ChartPieContract />
+export default function DataPage() 
+{
+  const { t } = useTranslation();
+  const [data, setData] = useState<AdminAnalytics | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
+
+  useEffect(() =>
+  {
+    async function getData() 
+    {
+      const response = await fetch(`/api/admin/dashboard/analytics`,
+      {
+        method: "GET",
+        credentials: "same-origin" 
+      }
+      );
+      if (!response.ok)
+        throw new Error(`HTTP ${response.status}`);
+      const data = await response.json();
+      return data;
+    }
+    getData().then((data) => 
+      {
+        setData(data);
+      })
+      .catch((error) => 
+      {
+        console.error("Data not found", error);
+        setLoadFailed(true);
+      });
+  }, []);
+  if (loadFailed) 
+    return (<main>
+        <p role="alert">{t("analyticsUi.loadError")}</p>;
+      </main>
+    );
+  if (data === null) 
+    return (<main>
+       <p role="status">{t("analyticsUi.loading")}</p>;
     </main>
+   );
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <StatCard label={t("analyticsUi.totalOffers")} value={data.stats.total_offers_count} />
+        <StatCard label={t("analyticsUi.totalUsers")} value={data.stats.total_users} />
+        <StatCard label={t("pages.pendingOffers")} value={data.stats.pending_job_offers} />
+      </div>
+      <ChartPieContract data={data.offer_per_contract_type} />
+    </div>
   );
+
 }

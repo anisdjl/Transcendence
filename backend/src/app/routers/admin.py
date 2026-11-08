@@ -21,18 +21,12 @@ router = APIRouter(prefix="/api/admin", tags=["admin"])
 class AdminStatsOverviw(BaseModel):
     total_users: int
     pending_job_offers: int
-
-
-class JobOfferSummary(BaseModel):
-    id: int
-    title: str
-    company: str
-    created_at: str
+    total_offers_count: int
 
 
 class AdminDashboardResponse(BaseModel):
     stats: AdminStatsOverviw
-    pending_offers: list[JobOfferSummary]
+    offer_per_contract_type: list[OfferPerContractOut]
 
 
 def get_current_admin_staff_user(
@@ -71,7 +65,7 @@ def get_current_admin_staff_user(
     return user
 
 
-@router.post("/dashboard/analytics", response_model=AdminDashboardResponse)
+@router.get("/dashboard/analytics", response_model=AdminDashboardResponse)
 def update_admin(
     user: User = Depends(get_current_admin_staff_user), db: Session = Depends(get_db)
 ):
@@ -86,17 +80,22 @@ def update_admin(
             "pending_job_offers": pending_offers_count,
             "total_offers_count": total_offers_count,
         },
+        "offer_per_contract_type" : get_offer_per_contract_type(db)
     }
 
-
-@router.get("/dashboard/analytics/offer-per-contract", response_model=OfferPerContractOut)
-def get_offer_per_contract_type(user: User = Depends(get_current_admin_staff_user),db: Session = Depends(get_db)):
-	contract = db.execute(select(ContractType.name.label("contract_type"),func.count(JobOffer.id).label("total"))
-    .join(ContractType, JobOffer.contract_type_id == ContractType.id)
-    .group_by(ContractType.name)
-	).all()
-	return contract
-
+def get_offer_per_contract_type(db: Session):
+    stmt = (select(
+            ContractType.id.label("contract_type_id"),
+            ContractType.name.label("contract_type"),
+            func.count(JobOffer.id).label("total"))
+        .select_from(JobOffer)
+        .where(
+            JobOffer.is_confirmed.is_(True),
+            JobOffer.active.is_(True))
+        .join(ContractType)
+        .group_by(ContractType.id, ContractType.name)
+    )
+    return [dict(row) for row in db.execute(stmt).mappings()]
 
 def get_pending_offer(db: Session, offer_id: int) -> JobOffer:
     offer = db.execute(select(JobOffer).where(JobOffer.id == offer_id).with_for_update()).scalar_one_or_none() #with pour eviter la concurrence

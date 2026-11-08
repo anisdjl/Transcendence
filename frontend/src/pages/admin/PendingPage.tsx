@@ -27,7 +27,7 @@ export default function PendingPage()
     const [pageSize, setPageSize] = useState(10);
     const [totalOffers, setTotalOffers] = useState(0);
     const [pageCount, setPageCount] = useState(1);
-    const [refresh, setRefresh] = useState(0)
+    const [refresh, setRefresh] = useState(1)
 
     useEffect(() =>
     {
@@ -60,7 +60,7 @@ export default function PendingPage()
         });
         if (!response.ok)
             throw new Error(`Impossible to ${action === "accept" ? "accept" : "reject"} the offer (${response.status})`);
-        setRefresh(refresh + 1)
+        setRefresh(refresh * -1)
     }
     function handleAccept(id: number)
     {

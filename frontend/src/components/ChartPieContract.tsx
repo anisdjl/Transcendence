@@ -1,38 +1,60 @@
-import { TrendingUp } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Cell, Label, Pie, PieChart, Tooltip } from "recharts";
+import type { OfferPerContract } from "../types/contract";
 
-const chartData = [
-  { name: "CDI", value: 0, color: "#2563eb" },
-  { name: "CDD", value: 0, color: "#16a34a" },
-  { name: "Stage", value: 0, color: "#f97316" },
-  { name: "alternance", value: 0, color: "#9333ea" },
-  { name: "Autres", value: 0, color: "#64748b" },
-];
+type ChartPieContractProps = {
+  data: OfferPerContract[];
+};
 
-export function ChartPieContract()
+const colors: Record<string, string> = {
+  cdi: "#78988c",
+  cdd: "#007c7e",
+  stage: "#b0c8bd",
+  alternance: "#00babc",
+  other: "#d4e1da",
+};
+
+export function ChartPieContract({ data }: ChartPieContractProps)
 {
-	// const chartData = ge
-	const totalVisitors = chartData.reduce((total, item) => total + item.value, 0);
-   
+  const { t, i18n } = useTranslation();
+  const chartData = data.map((row) => {
+    const contractType = row.contract_type.trim().toLowerCase();
+    return {
+      id: row.contract_type_id ?? row.contract_type,
+      name: t(`analyticsUi.contractTypes.${contractType}`, { defaultValue: row.contract_type }),
+      value: row.total,
+      color: Object.hasOwn(colors, contractType) ? colors[contractType] : colors.other,
+    };
+  });
+
+  const totalOffers = chartData.reduce((total, item) => total + item.value, 0);
   return (
     <section className="flex flex-col rounded-lg border border-outline bg-surface p-6">
       <header className="text-center">
-        <h1 className="text-xl font-semibold text-ink">Offers</h1>
-        {/*<p className="text-sm text-muted">Janvier - Juin 2024</p>*/}
-			</header>
+        <h1 className="text-xl font-semibold text-ink">{t("analyticsUi.activeOffers")}</h1>
+      </header>
       <div className="mx-auto h-[280px] w-full max-w-[360px]">
         <PieChart width={360} height={280}>
-          <Tooltip />
+          <Tooltip
+            formatter={(value) => typeof value === "number" ? value.toLocaleString(i18n.resolvedLanguage) : value}
+            contentStyle={{
+              backgroundColor: "var(--color-surface)",
+              borderColor: "var(--color-outline)",
+              color: "var(--color-ink)",
+            }}
+            itemStyle={{ color: "var(--color-ink)" }}
+          />
           <Pie
             data={chartData}
             dataKey="value"
             nameKey="name"
             innerRadius={70}
             outerRadius={105}
+            stroke="var(--color-surface)"
             strokeWidth={2}
           >
             {chartData.map((item) => (
-              <Cell key={item.name} fill={item.color} />
+              <Cell key={item.id} fill={item.color} />
             ))}
             <Label
               position="center"
@@ -43,10 +65,10 @@ export function ChartPieContract()
                 return (
                   <text x={viewBox.cx} y={viewBox.cy} textAnchor="middle">
                     <tspan x={viewBox.cx} dy="-0.2em" className="fill-ink text-2xl font-bold">
-                      {totalVisitors.toLocaleString()}
+                      {totalOffers.toLocaleString(i18n.resolvedLanguage)}
                     </tspan>
                     <tspan x={viewBox.cx} dy="1.5em" className="fill-muted text-xs">
-                      Visiteurs
+                      {t("analyticsUi.offers", { count: totalOffers })}
                     </tspan>
                   </text>
                 );
@@ -55,9 +77,6 @@ export function ChartPieContract()
           </Pie>
         </PieChart>
       </div>
-      <p className="flex items-center justify-center gap-2 text-sm font-medium text-ink">
-        En hausse de 5,2 % ce mois-ci <TrendingUp className="h-4 w-4" />
-      </p>
     </section>
   );
 }
