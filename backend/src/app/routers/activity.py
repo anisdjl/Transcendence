@@ -3,7 +3,7 @@ Websocket endpoints to register activity status.
 """
 
 
-# Charger les amis em memoire au moment de la connexion au websocket par un client -> run_in_threadpool
+# Charger les amis em memoire au moment de la connexion  au websocket par un client -> run_in_threadpool
 
 # Handshake avec cookie
 
@@ -14,11 +14,24 @@ Websocket endpoints to register activity status.
 # gerer les deconnexions dans des try/except
 
 # rate limiting et taille des message limites
+import uuid
+from datetime import datetime
+from typing import Annotated, Literal
 
-from typing import Annotated
+from fastapi import (
+    APIRouter,
+    Depends,
+    WebSocket,
+    WebSocketDisconnect,
+    WebSocketException,
+)
+from pydantic import BaseModel, Field
+from sqlalchemy import case, select, or_
 
-from fastapi import APIRouter, WebSocket, WebSocketDisconnect
-from app.dependencies import get_current_student_profile
+from app.database import session_local
+from app.dependencies import StudentIdWsDep, get_current_student_profile
+from app.models import Friendship
+
 router = APIRouter(prefix="/api/ws-secure", tags=["ws-secure"])
 
 
@@ -26,6 +39,13 @@ router = APIRouter(prefix="/api/ws-secure", tags=["ws-secure"])
 
 # Le ConnectionManager contient toutes les connexions en court
 # Un client peut avoir plusieurs connexions (plusieurs onglets)
+
+
+class FriendActivityStatus(BaseModel):
+    friend_id: int
+    message: Literal["offline", "online"]
+    timestamp: datetime = Field(default_factory=datetime.now)
+
 
 class ClientConnections:
     """Connections for one client"""
@@ -37,13 +57,14 @@ class ClientConnections:
         """
         Ajout d'un socket
         """
-        pass
+        await websocket.accept()
+        self.active_connections.append(websocket)
 
     async def disconnect(self, websocket: WebSocket):
         """
         suppression d un socket
         """
-        pass
+        self.active_connections.remove(websocket)
 
 
 
@@ -61,40 +82,87 @@ class ConnectionManager:
         Si le client est nouveau, ajout du client
         Insertion du websocket
         """
-        pass
+        if client_id not in self.clients:
+            self.clients[client_id] = ClientConnections(client_id)
+            await self.clients[client_id].connect(websocket)
+            self.broadcast(self, client_id, "online")
+        else:
+            await self.clients[client_id].connect(websocket)
 
     async def disconnect(self, client_id: int, websocket: WebSocket):
         """
         Suppression du websocket du client
         Si plus de connexions actives -> suppression du client
         """
-        pass
+        if client_id not in self.clients:
+            return
+        await self.clients[client_id].disconnect(websocket)
+        if not self.clients[client_id].active_connections:
+            del self.clients[client_id]
+            await self.broadcast(client_id, "offline")
 
     async def broadcast(self, client_id: int, message: str):
-        # Si le client est nouveau : diffusion a ses amis ONLINE
-        # si le client est supprime, diffusoin a ses amis OFFLINE
-        pass
+        """
+        Broadcasts the client activity status to its friends.
+    
+        Broadcasting occurs on first and last connection only.
+        """
+        # {"student_id": int, "message": "offline | online"}
+        # friends_ids -> list of the ids of the friends of client_id
+        friends_ids = [] # extract from db
+        for friend_id in friends_ids:
+            if friend_id in self.clients:
+                for connection in self.clients[friend_id].active_connections:
+                    data = await FriendActivityStatus(friend_id=client_id, message=message).model_dump_json()
+                    await connection.send_json(data)
+        
 
+def fetch_friend_ids(student_id: int) -> set[int]:
+    """
+    Loads the student ids of the friends of a student.
+    """
 
-# Chargement en db ? thread pool ?
+    with session_local() as db:
+        stmt = (
+            select(
+                case((Friendship.student_a_id == student_id, Friendship.student_b_id), else_=Friendship.student_a_id)
+            )
+            .where(
+                or_(
+                    Friendship.student_a_id == student_id,
+                    Friendship.student_b_id == student_id
+                )
+            )
+        )
+        return set(db.scalars(stmt))
+
 
 manager = ConnectionManager()
 
 @router.websocket("")
 async def websocket_endpoint(
     websocket: WebSocket,
-    profile: get_current_student_profile
+    student_id: StudentIdWsDep
 ) -> None | set[int]:
     """
     Websocket handler.
 
     - profile: get_current_student_profile depends on get_current_user which handles the access-token cookie verification. -> Handhake
     """
-    await manager.connect(profile.id, websocket)  # Quand une connexion arrive, le manager s execute
+
+    # verifier la connexion avant de l accepter
+    await manager.connect(student_id, websocket)  # Quand une connexion arrive, le manager s execute
 
     try:
-        data = await websocket.receive_text()  # should be a Heartbeat
-    except WebSocketDisconnect:
-        manager.disconnect(profile.id, websocket)
-        if manager.clients[profile.id] is None:
-            await manager.broadcast("Deconnexion du client")  # SI la deconnexion etait la derniere connexion du client ALORS
+        while True:
+            heartbeat = await websocket.receive_text()  # should be a Heartbeat
+            # analyser que le heartbeat est bien recu et tou timeout ?
+    finally:
+        await manager.disconnect(student_id, websocket)
+
+
+"""
+Problemes a corriger :
+- get_current_student_profile > get_current_user leve une HTTP Exception, pas adapte aux ws + ouvre une session via get_db qui reste ouverte toute la connexion. Il faut une variante de connexion pour les ws.
+- 
+"""

@@ -11,8 +11,17 @@ class Settings(BaseSettings):
     frontend_url: str
     postgres_db: str
     postgres_port: str
+    domain_name: str
+    https_port: int
 
     model_config = SettingsConfigDict(extra="ignore", secrets_dir="/run/secrets")
+
+    @property
+    def public_origin(self) -> str:
+        """Origin sent by browsers: the URL users open, exposed by nginx."""
+        if self.https_port == 443:
+            return f"https://{self.domain_name}"
+        return f"https://{self.domain_name}:{self.https_port}"
 
 
 settings = Settings()
