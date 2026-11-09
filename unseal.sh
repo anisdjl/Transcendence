@@ -22,8 +22,8 @@ TOKEN_SECRET_FILE="./secrets/vault_token.txt"
 if curl -sk https://127.0.0.1:8200/v1/sys/health | grep -q '"initialized":false'; then
     echo " [DEBUG] Unseal"
     echo " [DEBUG] Init clé"
-    # $VAULT operator init -address=https://127.0.0.1:8200 > "$OUTPUT" || true
-    # > "$KEYS_FILE"
+    $VAULT operator init -address=https://127.0.0.1:8200 > "$OUTPUT" || true
+    > "$KEYS_FILE"
 
     # Extraire les mdp :
     grep -oP 'Unseal Key [0-9]+: \K[a-zA-Z0-9+/=]+' "$OUTPUT" | sort -u >> "$KEYS_FILE"
@@ -31,7 +31,7 @@ if curl -sk https://127.0.0.1:8200/v1/sys/health | grep -q '"initialized":false'
 fi
 
 echo "[DEBUG] Mise a jour token"
-# tail -n 1 "$KEYS_FILE" | tr -d '\n\r ' > "$TOKEN_SECRET_FILE"
+tail -n 1 "$KEYS_FILE" | tr -d '\n\r ' > "$TOKEN_SECRET_FILE"
 
 # Entré les mdp :
 n=1

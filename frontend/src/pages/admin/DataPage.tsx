@@ -47,10 +47,11 @@ export default function DataPage()
    );
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <StatCard label={t("analyticsUi.totalOffers")} value={data.stats.total_offers_count} />
-        <StatCard label={t("analyticsUi.totalUsers")} value={data.stats.total_users} />
-        <StatCard label={t("pages.pendingOffers")} value={data.stats.pending_job_offers} />
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-4">
+        <StatCard title={t("analyticsUi.totalOffers")} value={data.stats.total_offers_count} />
+        <StatCard title={t("analyticsUi.totalUsers")} value={data.stats.total_users} />
+        <StatCard title={t("pages.pendingOffers")} value={data.stats.pending_job_offers} />
+        <StatCard title={t("analyticsUi.recentOffers")} value={data.stats.recent_offers_count} />
       </div>
       <ChartPieContract data={data.offer_per_contract_type} />
     </div>

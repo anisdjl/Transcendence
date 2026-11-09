@@ -10,6 +10,7 @@ export type AdminAnalytics = {
         total_users: number;
         pending_job_offers: number;
         total_offers_count: number;
+        recent_offers_count: number;
     };
     offer_per_contract_type: OfferPerContract[];
 };

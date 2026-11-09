@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   resources.ts                                       :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
+/*   By: ymoumene <ymoumene@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/09 18:40:10 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/05 14:02:06 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/09 11:59:26 by ymoumene         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -87,6 +87,7 @@ export const resources = {
         activeOffers: "Offres actives",
         totalOffers: "Total des offres",
         totalUsers: "Comptes utilisateurs",
+        recentOffers: "Offres récentes",
         offers_one: "Offre",
         offers_other: "Offres",
         loading: "Chargement des statistiques…",
@@ -220,6 +221,7 @@ export const resources = {
         activeOffers: "Active offers",
         totalOffers: "Total offers",
         totalUsers: "User accounts",
+        recwentOffers: "Recent offers",
         offers_one: "Offer",
         offers_other: "Offers",
         loading: "Loading statistics…",
@@ -353,6 +355,7 @@ export const resources = {
         activeOffers: "Ofertas activas",
         totalOffers: "Total de ofertas",
         totalUsers: "Cuentas de usuario",
+        recentOffers: "Ofertas recientes",
         offers_one: "Oferta",
         offers_other: "Ofertas",
         loading: "Cargando estadísticas…",

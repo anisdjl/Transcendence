@@ -7,7 +7,7 @@ from jwt.exceptions import PyJWTError
 from pydantic import BaseModel
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 
 from app.models import ContractType
 
@@ -74,11 +74,14 @@ def update_admin(
         select(func.count(JobOffer.id)).where(JobOffer.is_confirmed == False)
     )
     total_offers_count = db.scalar(select(func.count(JobOffer.id)))
+    recent_offers_count = db.scalar(select(func.count(JobOffer.id)).where(JobOffer.is_confirmed == True, JobOffer.active == True, JobOffer.created_at >= datetime.now(timezone.utc) - timedelta(days=7))
+    )
     return {
         "stats": {
             "total_users": total_users,
             "pending_job_offers": pending_offers_count,
             "total_offers_count": total_offers_count,
+            "recent_offers_count": recent_offers_count
         },
         "offer_per_contract_type" : get_offer_per_contract_type(db)
     }
