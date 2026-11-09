@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/14 15:56:31 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/09 18:19:20 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/09 18:32:33 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -562,11 +562,11 @@ export default function OfferDetailsPage()
                     <div className="flex flex-col gap-3 rounded-md border border-outline bg-surface p-5">
                         {applicationUrl ? (
                             <a href={applicationUrl} target="_blank" rel="noopener noreferrer"
-                                className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded bg-primary px-3 py-2 text-center text-sm font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
-                                {t("offerDetails.apply")}
+                                className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded bg-primary px-3 py-2 text-center text-sm font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
 								onClick={() => {
 									trackConsultation(offer.id, "site_visited_at");
-								}}
+								}}>
+                                {t("offerDetails.apply")}
                             </a>
                         ) : (
                             <p className="text-sm text-muted">
