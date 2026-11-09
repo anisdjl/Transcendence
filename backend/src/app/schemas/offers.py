@@ -15,6 +15,7 @@ from pydantic import (
     model_validator,
 )
 
+from app.schemas.company import CompanyOut
 from app.schemas.interaction import (
     StudentOfferInteractionOut,
 )
@@ -39,15 +40,6 @@ class ContractTypeOut(BaseModel):
 
     id: int
     name: str
-
-
-class CompanyOut(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    id: int
-    name: str
-    url_website: str | None = None
-    url_logo: str | None = None
 
 
 class LocationOut(BaseModel):

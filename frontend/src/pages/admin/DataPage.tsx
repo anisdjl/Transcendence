@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { AdminAnalytics } from "../../types/contract";
 import { ChartPieContract } from "../../components/ChartPieContract";
+import { OfferRankings } from "../../components/OfferRankings";
 import { StatCard } from "../../components/StatCard";
 
 export default function DataPage() 
@@ -54,6 +55,7 @@ export default function DataPage()
         <StatCard title={t("analyticsUi.recentOffers")} value={data.stats.recent_offers_count} />
       </div>
       <ChartPieContract data={data.offer_per_contract_type} />
+      <OfferRankings rankings={data.rankings} />
     </div>
   );
 
