@@ -53,7 +53,7 @@ def get_vault_secrets_sync() -> VaultSmtpSecrets:
 async def get_vault_secrets_async() -> VaultSmtpSecrets:
     token = get_token()
     try:
-        with httpx.AsyncClient(verify=VAULT_CRT) as client:
+        async with httpx.AsyncClient(verify=VAULT_CRT) as client:
             response = await client.get(f"{VAULT_ADDR}{SECRET_PATH}", headers={"X-Vault-Token": token}
                     , timeout=6.0)
             response.raise_for_status()
