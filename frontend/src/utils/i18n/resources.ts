@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/09 18:40:10 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/09 11:51:53 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/09 17:53:05 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -170,7 +170,9 @@ export const resources = {
         apply: "Postuler",
         noApplicationUrl: "Aucun lien de candidature disponible.",
         provenance: "Provenance",
-
+		similarTitle: "Offres similaires",
+		similarEmpty: "Aucune offre similaire disponible pour le moment.",
+		similarError: "Impossible de charger les offres similaires.",
       },
     },
   },
@@ -334,6 +336,9 @@ export const resources = {
         apply: "Apply",
         noApplicationUrl: "No application link available.",
         provenance: "Source",
+		similarTitle: "Similar offers",
+		similarEmpty: "No similar offers available at the moment.",
+		similarError: "Unable to load similar offers.",
       },
     },
   },
@@ -497,6 +502,9 @@ export const resources = {
         apply: "Postular",
         noApplicationUrl: "No hay ningún enlace de candidatura disponible.",
         provenance: "Procedencia",
+		similarTitle: "Ofertas similares",
+		similarEmpty: "No hay ofertas similares disponibles por el momento.",
+		similarError: "No se pudieron cargar las ofertas similares.",
       },
     },
   },

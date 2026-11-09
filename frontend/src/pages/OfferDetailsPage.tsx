@@ -6,15 +6,16 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/14 15:56:31 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/09 16:00:10 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/09 18:11:40 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
-
 import { useAuth } from "../contexts/AuthContext";
+
+import JobCard from "../components/JobCard";
 import type { JobOfferStudent } from "../types/jobOffer";
 
 type ConsultationField = | "clicked_at" | "viewed_10s_at" | "site_visited_at";
@@ -69,6 +70,14 @@ export default function OfferDetailsPage()
 
     const [saving, setSaving] = useState(false);
     const [saveFailed, setSaveFailed] = useState(false);
+
+	const [similarOffers, setSimilarOffers] = useState<JobOfferStudent[]>([])
+	const [similarLoading, setSimilarLoading] = useState(true);
+	const [similarFailed, setSimilarFailed] = useState(false);
+	const [similarReloadCount, setSimilarReloadCount] = useState(0);
+
+	const [similarSavingId, setSimilarSavingId] = useState<number | null>(null);
+	const [similarSaveFailed, setSimilarSaveFailed] = useState(false);
 
     const lastOpenedOfferId = useRef<number | null>(null);
 
@@ -208,6 +217,67 @@ export default function OfferDetailsPage()
 		}
 	}, [loadedOfferId, offerId]);
 
+	useEffect(() => {
+		setSimilarOffers([]);
+		setSimilarFailed(false);
+		setSimilarSaveFailed(false);
+		setSimilarLoading(true);
+
+		if (loadedOfferId === undefined || loadedOfferId !== Number(offerId)) return;
+
+		const id = loadedOfferId;
+		const controller = new AbortController();
+
+		async function loadSimilarOffers()
+		{
+			try {
+				const response = await fetch(`/api/offers/${id}/similar-offers`, {
+					credentials: "same-origin",
+					signal: controller.signal,
+				});
+
+				if (controller.signal.aborted) return;
+
+				if (response.status === 401)
+                {
+                    clearSession();
+                    navigate("/login", {
+                        replace: true,
+                        state: {from: `/offers/${id}`},
+                    });
+                    return ;
+                }
+
+                if (!response.ok)
+					throw new Error(`Similar offers: HTTP ${response.status}`)
+
+                const data: JobOfferStudent[] = await response.json();
+
+                if (controller.signal.aborted) return;
+
+                if (!Array.isArray(data) || data.some(item => typeof item.is_saved !== "boolean"))
+				{
+					throw new Error("Invalid similar offers response");
+				}
+					
+                setSimilarOffers(data);
+			}
+			catch {
+				if (!controller.signal.aborted)
+					setSimilarFailed(true);
+			}
+			finally {
+				if (!controller.signal.aborted)
+					setSimilarLoading(false);
+			}
+		}
+
+		loadSimilarOffers();
+		
+		return () => controller.abort();
+		
+	}, [loadedOfferId, offerId, similarReloadCount, clearSession, navigate]);
+
     async function handleToggleSaved()
     {
         if (!offer || saving) return;
@@ -250,6 +320,53 @@ export default function OfferDetailsPage()
             setSaving(false);
         }
     }
+
+	async function handleToggleSimilarSaved(id: number)
+	{
+		if (similarSavingId !== null || similarLoading) return ;
+
+		const selectedOffer = similarOffers.find(item => item.id === id);
+		if (!selectedOffer) return;
+
+		setSimilarSavingId(id);
+		setSimilarSaveFailed(false);
+
+		try {
+			const response = await patchInteraction(id, {
+				saved_at: selectedOffer.is_saved ? null : new Date().toISOString(),
+			});
+
+			if (response.status === 401)
+			{
+				clearSession();
+				navigate("/login", {
+					replace: true,
+					state: {from: `/offers/${offerId}`},
+				});
+				return;
+			}
+
+			if (!response.ok)
+				throw new Error("Unable to update saved offer");
+
+			const interaction: {
+				saved_at: string | null;
+			} = await response.json();
+
+			setSimilarOffers(current =>
+				current.map(item => item.id === id ? {
+					...item,
+					is_saved: interaction.saved_at !== null,
+				} : item)
+			);
+		}
+		catch {
+			setSimilarSaveFailed(true);
+		}
+		finally {
+			setSimilarSavingId(null);
+		}
+	}
 
     const changingOffer = offer !== null && offer.id !== Number(offerId);
 
@@ -492,6 +609,55 @@ export default function OfferDetailsPage()
                     )}
                 </aside>
             </div>
+
+			<section aria-labelledby="similar-offers-title"
+				className="mt-6 flex min-w-0 flex-col gap-4">
+				<h2 id="similar-offers-title"
+					className="text-[23px] font-semibold leading-[33px]"
+				>
+					{t("offerDetails.similarTitle")}	
+				</h2>
+
+				{similarSaveFailed && (
+					<p role="alert">
+						{t("offer.saveError")}
+					</p>
+				)}
+
+				{similarLoading ? (
+					<p role="status">
+						{t("offersUi.loading")}
+					</p>
+				) : similarFailed ? (
+					<div role="alert" className="flex flex-col items-start gap-3">
+						<p>{t("offerDetails.similarError")}</p>
+						<button type="button" className={buttonClass}
+							onClick={() => {
+								setSimilarLoading(true);
+								setSimilarReloadCount(count => count +1);
+							}}
+						>
+							{t("offersUi.retry")}
+						</button>
+					</div>
+				) : similarOffers.length === 0 ? (
+					<p className="rounded border border-outline bg-surface p-5 text-muted">
+						{t("offerDetails.similarEmpty")}
+					</p>
+				) : (
+					<ul className="flex min-w-0 flex-col gap-3">
+						{similarOffers.map(similarOffer => (
+							<li key={similarOffer.id}>
+								<JobCard offer={similarOffer} isSaved={similarOffer.is_saved}
+									isSaving={similarSavingId === similarOffer.id}
+									saveDisabled={similarSavingId !== null}
+									onToggleSaved={handleToggleSimilarSaved} />
+							</li>
+						))}
+					</ul>
+				)}
+
+			</section>
             
 
         </section>
