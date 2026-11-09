@@ -22,6 +22,8 @@ from app.dependencies import get_current_student_profile
 router = APIRouter(prefix="/api/ws-secure", tags=["ws-secure"])
 
 
+# Lecture en db asynchrone uniquement a la premiere et derniere connexion
+
 # Le ConnectionManager contient toutes les connexions en court
 # Un client peut avoir plusieurs connexions (plusieurs onglets)
 
