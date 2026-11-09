@@ -26,7 +26,7 @@ from fastapi import (
     WebSocketException,
 )
 from pydantic import BaseModel, Field
-from sqlalchemy import case, select, or_
+from sqlalchemy import case, or_, select
 
 from app.database import session_local
 from app.dependencies import StudentIdWsDep, get_current_student_profile
@@ -43,8 +43,9 @@ router = APIRouter(prefix="/api/ws-secure", tags=["ws-secure"])
 
 class FriendActivityStatus(BaseModel):
     friend_id: int
-    message: Literal["offline", "online"]
-    timestamp: datetime = Field(default_factory=datetime.now)
+    status: Literal["offline", "online"]
+    timestamp: datetime = Field(default_factory=datetime.now(datetime.timezone.utc))
+    type: Literal["status"] = "status"
 
 
 class ClientConnections:
@@ -75,7 +76,7 @@ class ConnectionManager:
     It stores active connections for each user and manage them with respect to their client_id.
     """
     def __init__(self):
-        self.clients: dict[int, ClientConnections] = {}
+        self.clients: dict[int, set[WebSocket]] = {}
 
     async def connect(self, client_id: int, websocket: WebSocket):
         """
