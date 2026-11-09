@@ -6,16 +6,54 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/14 15:56:31 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/09 12:27:59 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/09 12:43:33 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
 
 import { useAuth } from "../contexts/AuthContext";
 import type { JobOfferStudent } from "../types/jobOffer";
+
+type ConsultationField = | "clicked_at" | "viewed_10s_at" | "site_visited_at";
+type InteractionChanges = {
+    clicked_at?: string;
+    viewed_10s_at?:string;
+    site_visited_at?:string;
+    saved_at?: string | null;
+};
+
+function patchInteraction(offerId: number, changes: InteractionChanges,) : Promise<Response>
+{
+    return fetch("/api/interaction/", {
+        method: "PATCH",
+        credentials: "same-origin",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+            job_offer_id: offerId,
+            ...changes,
+        }),
+    });
+}
+
+async function trackConsultation(offerId: number, field: ConsultationField,) : Promise<void>
+{
+    try {
+        const response = await patchInteraction(offerId, {
+            [field]: new Date().toISOString(),
+        });
+
+        if (!response.ok)
+            throw new Error(`Interaction failed: HTTP ${response.status}`);
+    }
+    catch (error) {
+        console.warn(`Unable to record ${field}`, error);
+    }
+}
 
 export default function OfferDetailsPage()
 {
@@ -31,6 +69,8 @@ export default function OfferDetailsPage()
 
     const [saving, setSaving] = useState(false);
     const [saveFailed, setSaveFailed] = useState(false);
+
+    const lastOpenedOfferId = useRef<number | null>(null);
 
     useEffect(() => {
         const controller = new AbortController();
@@ -83,6 +123,12 @@ export default function OfferDetailsPage()
                     throw new Error("Invalid offer response");
 
                 setOffer(data);
+
+                if (lastOpenedOfferId.current !== id)
+                {
+                    lastOpenedOfferId.current = id;
+                    trackConsultation(id, "clicked_at");
+                }
             }
             catch {
                 if (!controller.signal.aborted)
@@ -109,16 +155,8 @@ export default function OfferDetailsPage()
         setSaveFailed(false);
 
         try {
-            const response = await fetch("/api/interaction/", {
-                method: "PATCH",
-                credentials: "same-origin",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify({
-                    job_offer_id: id,
-                    saved_at: offer.is_saved ? null : new Date().toISOString(),
-                }),
+            const response = await patchInteraction(id, {
+                saved_at: offer.is_saved ? null : new Date().toISOString(),
             });
 
             if (response.status === 401)
