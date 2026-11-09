@@ -13,10 +13,11 @@ TEST_DB := transcendance_test_db
 all: up
 
 up: secrets
+	@./unseal.sh &
 	$(COMPOSE) up --build -d
-	@$(COMPOSE) exec vault sh -c 'VAULT_ADDR="http://127.0.0.1:8200" VAULT_TOKEN=$$(cat /run/secrets/vault_token) vault read database/creds/fastapi-role'
 
 secrets:
+	sh hashicorp/tls_cert.sh
 	sh nginx/tools/secrets.sh
 
 down:
@@ -27,6 +28,9 @@ build:
 
 logs:
 	$(COMPOSE) logs -f
+
+adminer:
+	@podman compose exec vault sh -c 'VAULT_ADDR="https://127.0.0.1:8200" VAULT_SKIP_VERIFY=true vault login -method=userpass username=elf404 > /dev/null && VAULT_ADDR="https://127.0.0.1:8200" VAULT_SKIP_VERIFY=true vault read database/creds/fastapi-role'
 
 # Check lint
 lint:

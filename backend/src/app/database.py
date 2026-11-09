@@ -2,9 +2,11 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker
 
 from app.settings import settings
+from app.services.vault_client import get_vault_db_secrets
 
-DATABASE_URL = f"postgresql+psycopg://{settings.postgres_user}:\
-{settings.postgres_password}@postgresql:{settings.postgres_port}/{settings.postgres_db}"
+vault_secrets_db = get_vault_db_secrets()
+DATABASE_URL = f"postgresql+psycopg://{vault_secrets_db.username}:\
+{vault_secrets_db.password}@postgresql:{settings.postgres_port}/{settings.postgres_db}"
 
 engine = create_engine(DATABASE_URL)
 
