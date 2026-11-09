@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/14 15:56:31 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/09 12:43:33 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/09 16:00:10 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -144,6 +144,69 @@ export default function OfferDetailsPage()
 
         return () => controller.abort();
     }, [offerId, reloadCount, clearSession, navigate]);
+
+	const loadedOfferId = offer?.id;
+
+	useEffect(() => {
+		if (loadedOfferId === undefined || loadedOfferId !== Number(offerId)) return;
+
+		const id = loadedOfferId;
+
+		let remaining = 10_000;
+		let startedAt: number | null = null;
+		let timer : number | undefined;
+		let recorded = false;
+
+		function pauseTimer()
+		{
+			window.clearTimeout(timer);
+
+			if (startedAt !== null)
+			{
+				const elapsed = performance.now() - startedAt;
+				remaining = Math.max(0, remaining - elapsed);
+				startedAt = null;
+			}
+		}
+
+		function startTimer()
+		{
+			if (recorded || startedAt !== null || document.visibilityState !== "visible") return ;
+
+			startedAt = performance.now();
+
+			timer = window.setTimeout(() => {
+				if (document.visibilityState !== "visible") {
+					pauseTimer();
+					return ;
+				}
+				
+				recorded = true;
+
+				trackConsultation(id, "viewed_10s_at");
+			}, remaining);
+		}
+
+		function handleVisibilityChange()
+		{
+			if (document.visibilityState === "visible")
+			{
+				startTimer();
+			}
+			else
+			{
+				pauseTimer();
+			}
+		}
+
+		document.addEventListener("visibilitychange", handleVisibilityChange,);
+		startTimer();
+
+		return () => {
+			pauseTimer();
+			document.removeEventListener("visibilitychange", handleVisibilityChange,);
+		}
+	}, [loadedOfferId, offerId]);
 
     async function handleToggleSaved()
     {
