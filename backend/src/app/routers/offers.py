@@ -141,13 +141,15 @@ def get_offers(
 
 
 # GET - saved offers
-@router.get("/saved", response_model=list[JobOfferOut])
+@router.get("/saved", response_model=PageResponse[JobOfferOut])
 @limiter.limit("10/minute")
 def get_saved_offers(
     request: Request,
     db: Annotated[Session, Depends(get_db)],
     current_user: Annotated[User, Depends(get_current_user)],
-) -> list[JobOfferOut]:
+	page: int = Query(default=1, ge=1),
+	page_size: int = Query(default=1, ge=1, le=50),
+):
     """
     Returns saved offers of the current user.
     """
@@ -158,6 +160,23 @@ def get_saved_offers(
             detail="Non student users can not get saved offers.",
         )
 
+    base_query = (
+		select(JobOffer.id)
+		.join(
+			StudentOfferInteraction, JobOffer.id == StudentOfferInteraction.job_offer_id
+		)
+		.where(
+			StudentOfferInteraction.student_id == current_user.student_profile.id,
+            JobOffer.is_confirmed.is_(True),
+            StudentOfferInteraction.saved_at.is_not(None),
+            StudentOfferInteraction.masked_at.is_(None),
+		)
+	)
+
+    total_items = db.scalar(select(func.count()).select_from(base_query.subquery()))
+    total_pages = math.ceil(total_items / page_size) if total_items > 0 else 0
+    
+    offset = (page - 1) * page_size
     stmt = (
         select(JobOffer)
         .options(*job_offer_out_options())
@@ -172,50 +191,85 @@ def get_saved_offers(
             StudentOfferInteraction.masked_at.is_(None),
         )
         .order_by(StudentOfferInteraction.saved_at.desc())
+        .offset(offset)
+		.limit(page_size)
     )
 
     saved_job_offers = db.scalars(stmt).all()
 
-    return list(saved_job_offers)
+    return {
+		"items": saved_job_offers,
+		"page": page,
+		"page_size": page_size,
+		"total_items": total_items,
+		"total_pages": total_pages,
+	}
 
 
 # GET - applied offers
-@router.get("/applied", response_model=list[JobOfferOut])
+@router.get("/applied", response_model=PageResponse[JobOfferOut])
 @limiter.limit("10/minute")
 def get_applied_offers(
     request: Request,
     db: Annotated[Session, Depends(get_db)],
     current_user: Annotated[User, Depends(get_current_user)],
-) -> list[JobOfferOut]:
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=10, ge=1, le=50),
+):
     """
-    Returns applied offers of the current user.
+    Returns paginated applied offers of the current user.
     """
-
     if current_user.student_profile is None:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Non student users can not get applied offers.",
         )
 
+    student_id = current_user.student_profile.id
+
+    base_query = (
+        select(JobOffer.id)
+        .join(
+            StudentOfferInteraction, JobOffer.id == StudentOfferInteraction.job_offer_id
+        )
+        .where(
+            StudentOfferInteraction.student_id == student_id,
+            JobOffer.is_confirmed.is_(True),
+            StudentOfferInteraction.applied_at.is_not(None),
+            StudentOfferInteraction.masked_at.is_(None),
+        )
+    )
+
+    total_items = db.scalar(select(func.count()).select_from(base_query.subquery())) or 0
+    total_pages = math.ceil(total_items / page_size) if total_items > 0 else 0
+
+    offset = (page - 1) * page_size
     stmt = (
         select(JobOffer)
         .options(*job_offer_out_options())
         .join(
             StudentOfferInteraction, JobOffer.id == StudentOfferInteraction.job_offer_id
         )
-        .join(StudentProfile, StudentProfile.id == StudentOfferInteraction.student_id)
         .where(
-            StudentProfile.user_id == current_user.id,
+            StudentOfferInteraction.student_id == student_id,
             JobOffer.is_confirmed.is_(True),
             StudentOfferInteraction.applied_at.is_not(None),
             StudentOfferInteraction.masked_at.is_(None),
         )
         .order_by(StudentOfferInteraction.applied_at.desc())
+        .offset(offset)
+        .limit(page_size)
     )
 
-    applied_job_offers = db.scalars(stmt).all()
+    applied_job_offers = list(db.scalars(stmt).all())
 
-    return list(applied_job_offers)
+    return {
+        "items": applied_job_offers,
+        "page": page,
+        "page_size": page_size,
+        "total_items": total_items,
+        "total_pages": total_pages,
+    }
 
 
 # GET - recommended offers
@@ -248,14 +302,16 @@ def get_recommended_offers(
         "total_pages": total_pages,
     }
 
-@router.get("/{offer_id}/similar-offers", response_model=list[JobOfferOut])
+@router.get("/{offer_id}/similar-offers", response_model=PageResponse[JobOfferOut])
 @limiter.limit("10/minute")
 def get_similar_offers(
     request: Request,
     offer_id: int,
     db: Annotated[Session, Depends(get_db)],
     current_user: Annotated[User, Depends(get_current_user)],
-) -> list[JobOffer]:
+	page: int = Query(default=1, ge=1),
+	page_size: int = Query(default=1, ge=1, le=50),
+):
     """
     Returns offers similar to `offer_id`, excluding the ones the current
     student already saved or applied for.
@@ -273,9 +329,21 @@ def get_similar_offers(
             status_code=status.HTTP_404_NOT_FOUND, detail="Offer not found"
         )
 
-    return hooks.on_get_similar_jobOffers(
-        db, job_offer, current_user.student_profile.id, k=5
-    )
+    items, total_items, total_pages = hooks.on_get_similar_jobOffers(
+		db,
+		job_offer,
+		current_user.student_profile,
+		page=page,
+		page_size=page_size,
+	)
+
+    return {
+		"items": items,
+		"page": page,
+		"page_size": page_size,
+		"total_items": total_items,
+		"total_pages": total_pages,
+	}
 
 
 @router.get("/{offer_id}")

@@ -299,8 +299,9 @@ def on_jobOffer_delete(jobOffer: JobOffer, request: Request):
 
 
 def on_get_similar_jobOffers(
-    session: Session, jobOffer: JobOffer, student_id: int, k: int = 5
-) -> list[JobOffer]:
+    session: Session, jobOffer: JobOffer, student_id: int, page: int = 1, page_size: int = 5,
+	max_candidatures: int = 50
+) -> tuple[list[JobOffer], int, int]:
     """
     Returns the top k offers similar to jobOffer.
 
@@ -312,7 +313,7 @@ def on_get_similar_jobOffers(
     """
 
     if jobOffer.embedding is None:
-        return []
+        return [], 0, 0
 
     session.execute(text("SET LOCAL hnsw.iterative_scan = strict_order;"))
 
@@ -345,7 +346,7 @@ def on_get_similar_jobOffers(
             )
         )
         .order_by(distance_expr.asc())
-        .limit(k * 5)
+        .limit(max_candidatures)
         .subquery()
     )
 
@@ -359,15 +360,24 @@ def on_get_similar_jobOffers(
         + (1 - SIMILARITY_WEIGHT) * recency
     )
 
-    offers_alias = aliased(JobOffer, subquery_pool)
+    offers_alias = aliased(jobOffer, subquery_pool)
+
+    count_stmt = select(func.count()).select_from(subquery_pool)
+    total_items = session.scalar(count_stmt) or 0
+    total_pages = math.ceil(total_items / page_size) if total_items > 0 else 0
+
+    offset = (page - 1) * page_size
+
     stmt = (
         select(offers_alias)
         .options(*job_offer_out_options(offers_alias))
         .order_by(score.desc())
-        .limit(k)
+        .offset(offset)
+        .limit(page_size)
     )
 
-    return list(session.scalars(stmt).all())
+    items = list(session.scalars(stmt).all())
+    return items, total_items, total_pages
 
 
 def on_get_recommended_jobOffers(
