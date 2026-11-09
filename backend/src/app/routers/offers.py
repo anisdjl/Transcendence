@@ -256,36 +256,36 @@ def get_similar_offers(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Offer not found"
         )
-	
-	offers = hooks.on_get_similar_jobOffers(db, job_offer, current_user.student_profile.id, k=5)
+    
+    offers = hooks.on_get_similar_jobOffers(db, job_offer, current_user.student_profile.id, k=5)
 
-	if not offers:
-		return []
+    if not offers:
+        return []
 
-	saved_ids = set(
-		db.scalars(
-			select(StudentOfferInteraction.job_offer_id).where(
-				StudentOfferInteraction.student_id == current_user.student_profile.id,
-				StudentOfferInteraction.job_offer_id.in_(
-					[offer.id for offer in offers]
-				),
-				StudentOfferInteraction.saved_at.is_not(None),
-			)
-		).all()
-	)
+    saved_ids = set(
+        db.scalars(
+            select(StudentOfferInteraction.job_offer_id).where(
+                StudentOfferInteraction.student_id == current_user.student_profile.id,
+                StudentOfferInteraction.job_offer_id.in_(
+                    [offer.id for offer in offers]
+                ),
+                StudentOfferInteraction.saved_at.is_not(None),
+            )
+        ).all()
+    )
 
-	items = []
+    items = []
 
-	for offer in offers:
-		data = JobOfferOut.model_validate(offer).model_dump()
-		items.append(
-			JobOfferOutStudent(
-				**data,
-				is_saved = offer.id in saved_ids
-			)
-		)
+    for offer in offers:
+        data = JobOfferOut.model_validate(offer).model_dump()
+        items.append(
+            JobOfferOutStudent(
+                **data,
+                is_saved = offer.id in saved_ids
+            )
+        )
 
-	return items
+    return items
 
 
 @router.get("/{offer_id}")
