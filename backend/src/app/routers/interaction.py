@@ -16,7 +16,7 @@ from app.schemas.interaction import (
 )
 
 router = APIRouter(
-    prefix="/interaction",
+    prefix="/api/interaction",
     tags=["interaction"],
     responses={404: {"description": "Not found"}},
 )
