@@ -6,11 +6,11 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/14 15:56:31 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/09 12:19:46 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/09 12:27:59 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-import { use, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
 
@@ -221,7 +221,7 @@ export default function OfferDetailsPage()
     }
     else if (offer.salary_max !== null)
     {
-        salary = t("offerDetails.salaryFrom", {
+        salary = t("offerDetails.salaryUpTo", {
             amount: numberFormat.format(offer.salary_max),
         });
     }
