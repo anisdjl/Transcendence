@@ -17,11 +17,10 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(extra="ignore", secrets_dir="/run/secrets")
 
     @property
-    def public_origin(self) -> str:
-        """Origin sent by browsers: the URL users open, exposed by nginx."""
-        if self.https_port == 443:
-            return f"https://{self.domain_name}"
-        return f"https://{self.domain_name}:{self.https_port}"
+    def allowed_origins(self) -> set[str]:
+        """Origins browsers may send: the app is reached through nginx, by domain or localhost."""
+        port = "" if self.https_port == 443 else f":{self.https_port}"
+        return {f"https://{host}{port}" for host in (self.domain_name, "localhost")}
 
 
 settings = Settings()

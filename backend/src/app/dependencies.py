@@ -97,7 +97,7 @@ def get_current_student_id_ws(
 
     # Check the origin
     origin = websocket.headers.get("origin")
-    if settings.public_origin != origin:
+    if origin not in settings.allowed_origins:
         raise WebSocketException(
             code=status.WS_1008_POLICY_VIOLATION,
             reason="Origin not allowed"
