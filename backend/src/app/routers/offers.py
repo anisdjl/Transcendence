@@ -328,6 +328,8 @@ def get_similar_offers(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Offer not found"
         )
+    
+    offers = hooks.on_get_similar_jobOffers(db, job_offer, current_user.student_profile.id, k=5)
 
     items, total_items, total_pages = hooks.on_get_similar_jobOffers(
 		db,
@@ -345,6 +347,19 @@ def get_similar_offers(
 		"total_pages": total_pages,
 	}
 
+    items = []
+
+    for offer in offers:
+        data = JobOfferOut.model_validate(offer).model_dump()
+        items.append(
+            JobOfferOutStudent(
+                **data,
+                is_saved = offer.id in saved_ids
+            )
+        )
+
+    return items
+
 
 @router.get("/{offer_id}")
 @limiter.limit("10/minute")
@@ -353,7 +368,7 @@ def get_job_offer_by_id(
     offer_id: int,
     db: Annotated[Session, Depends(get_db)],
     current_user: Annotated[User, Depends(get_current_user)],
-) -> JobOfferOut:
+) -> JobOfferOutStudent:
     if current_user.student_profile is None:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -364,7 +379,20 @@ def get_job_offer_by_id(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Offer not found"
         )
-    return job_offer
+
+    saved_at = db.scalar(
+        select(StudentOfferInteraction.saved_at).where(
+            StudentOfferInteraction.student_id == current_user.student_profile.id,
+            StudentOfferInteraction.job_offer_id == offer_id,
+        )
+    )
+
+    data = JobOfferOut.model_validate(job_offer).model_dump()
+
+    return JobOfferOutStudent(
+        **data,
+        is_saved=saved_at is not None,
+    )
 
 
 # -------------------------------------------------------------- #
