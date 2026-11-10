@@ -2,19 +2,6 @@
 Websocket endpoints to register activity status.
 """
 
-
-# Charger les amis em memoire au moment de la connexion  au websocket par un client -> run_in_threadpool
-
-# Handshake avec cookie
-
-# CORS : verifier l origine
-
-# utiliser wss - websocket secure
-
-# gerer les deconnexions dans des try/except
-
-# rate limiting et taille des message limites
-import uuid
 from datetime import datetime, timezone
 from typing import Annotated, Literal
 
@@ -35,38 +22,11 @@ from app.models import Friendship
 router = APIRouter(prefix="/api/ws-secure", tags=["ws-secure"])
 
 
-# Lecture en db asynchrone uniquement a la premiere et derniere connexion
-
-# Le ConnectionManager contient toutes les connexions en court
-# Un client peut avoir plusieurs connexions (plusieurs onglets)
-
-
 class FriendActivityStatus(BaseModel):
     friend_id: int
     status: Literal["offline", "online"]
     timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.UTC))
     type: Literal["status"] = "status"
-
-
-class ClientConnections:
-    """Connections for one client"""
-    def __init__(self, client_id):
-        self.id = client_id
-        self.active_connections: list[WebSocket] = []
-
-    async def connect(self, websocket: WebSocket):
-        """
-        Ajout d'un socket
-        """
-        await websocket.accept()
-        self.active_connections.append(websocket)
-
-    async def disconnect(self, websocket: WebSocket):
-        """
-        suppression d un socket
-        """
-        self.active_connections.remove(websocket)
-
 
 
 class ConnectionManager:
@@ -78,43 +38,47 @@ class ConnectionManager:
     def __init__(self):
         self.clients: dict[int, set[WebSocket]] = {}
 
-    async def connect(self, client_id: int, websocket: WebSocket):
+    def register(self, client_id, websocket) -> bool:
         """
-        Si le client est nouveau, ajout du client
-        Insertion du websocket
-        """
-        if client_id not in self.clients:
-            self.clients[client_id] = ClientConnections(client_id)
-            await self.clients[client_id].connect(websocket)
-            self.broadcast(self, client_id, "online")
-        else:
-            await self.clients[client_id].connect(websocket)
-
-    async def disconnect(self, client_id: int, websocket: WebSocket):
-        """
-        Suppression du websocket du client
-        Si plus de connexions actives -> suppression du client
+        Register the websockets to the client's active connections.
+    
+        Returns True if the client is new.
         """
         if client_id not in self.clients:
-            return
-        await self.clients[client_id].disconnect(websocket)
-        if not self.clients[client_id].active_connections:
-            del self.clients[client_id]
-            await self.broadcast(client_id, "offline")
+            self.clients[client_id] = set(websocket)
+            return True
+        self.clients[client_id].append(websocket)
+        return False
 
-    async def broadcast(self, client_id: int, message: str):
+    async def unregister(self, client_id, websocket):
+        """
+        Unregisters the websocket from the client's connections.
+
+        Returns True if the unregistered ws was the client's last.
+        Delete the client if it has no more connection.
+        """
+        self.clients[client_id].discard(websocket)
+        if len(self.clients[client_id]) == 0:
+            del self.clients[client_id]  # KeyError ?
+            return True
+        return False
+
+    async def online_among(self, client_id: int) -> set[int]:
+        """
+        The client's friends connected in the ConnectionManager.
+        """
+        return await fetch_friend_ids(client_id)
+
+    async def broadcast(self, client_id: int, friends_ids: set[int], status: str):
         """
         Broadcasts the client activity status to its friends.
     
         Broadcasting occurs on first and last connection only.
         """
-        # {"student_id": int, "message": "offline | online"}
-        # friends_ids -> list of the ids of the friends of client_id
-        friends_ids = [] # extract from db
         for friend_id in friends_ids:
             if friend_id in self.clients:
                 for connection in self.clients[friend_id].active_connections:
-                    data = await FriendActivityStatus(friend_id=client_id, message=message).model_dump_json()
+                    data = await FriendActivityStatus(friend_id=client_id, message=status).model_dump_json()
                     await connection.send_json(data)
         
 
