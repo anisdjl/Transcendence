@@ -22,6 +22,7 @@ from app.schemas.student_skill import StudentSkillOut
 from app.schemas.student_work_experience import (
     WorkExperienceOut,
 )
+from app.schemas.game import StudentGamificationOut
 
 # -------------------------------------------------------------- #
 # Pydantic schemas: update
@@ -97,3 +98,4 @@ class StudentProfileOut(BaseModel):
     nb_interactions: int
     created_at: datetime
     updated_at: datetime
+    student_gamification: StudentGamificationOut | None = None
