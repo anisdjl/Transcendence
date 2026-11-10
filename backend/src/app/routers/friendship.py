@@ -10,8 +10,20 @@ from app.dependencies import DbDep, StudentDep
 from app.models.student import StudentProfile
 from app.models.student_friendship import Friendship
 from app.schemas.friendship import FriendshipOut, StudentFriendOut
+from app.services.presence import manager
 
 router = APIRouter(prefix="/api/friends", tags=["friends"])
+
+
+def _to_friend_out(friend: StudentProfile, online: bool) -> StudentFriendOut:
+    """
+    Builds the friend schema from the ORM profile, adding the presence status.
+
+    The status is a snapshot taken at request time; the websocket keeps it up to date.
+    """
+    return StudentFriendOut.model_validate(friend).model_copy(
+        update={"status": "online" if online else "offline"}
+    )
 
 # Student profile route to add: GET /student-profile/{id} -> seen by its friends and other students
 
@@ -40,7 +52,9 @@ def get_friends_list(
 
     friends = db.scalars(stmt).all()
 
-    return friends
+    online = manager.online_among({friend.id for friend in friends})
+
+    return [_to_friend_out(friend, friend.id in online) for friend in friends]
     
 
 # Pertinent ou alors get student profile et info differente si ami ou non ? 
@@ -70,7 +84,7 @@ def get_friend_by_id(
             detail="Not found."
         )
 
-    return friend_profile
+    return _to_friend_out(friend_profile, manager.is_online(friend_id))
 
 # POST /friends/{id} -> add a friendship with {id}
 @router.post("/{friend_id}", response_model=FriendshipOut, status_code=status.HTTP_201_CREATED)
