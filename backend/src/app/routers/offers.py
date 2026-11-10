@@ -22,6 +22,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response,
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.api.logo.logo import GetLogoUrl
 from app.dependencies import CurrentUserDep, DbDep, get_current_user, get_db
 from app.models import (
     Company,
@@ -38,7 +39,13 @@ from app.models import (
 )
 from app.reco import hooks
 from app.routers.filters import JobOffersFilters, PageResponse
-from app.schemas.offers import JobOfferIn, JobOfferOut, JobOfferOutStudent
+from app.schemas.offers import (
+    CompanyIn,
+    JobOfferIn,
+    JobOfferOut,
+    JobOfferOutStudent,
+    RefIn,
+)
 from app.services.offers import job_offer_out_options
 from app.services.profile import fetch_by_ids
 
@@ -326,14 +333,54 @@ def get_job_offer_by_id(
 # -------------------------------------------------------------- #
 
 # Relationship name on JobOffer, model, label for the error message.
+# `company` is handled apart by _resolve_company (it can be a new company).
 _OFFER_REFERENCES = (
-    ("company", Company, "company"),
     ("location", Location, "location"),
     ("job_role", JobRole, "job role"),
     ("contract_type", ContractType, "contract type"),
     ("experience", Experience, "experience"),
 )
-_REFERENCE_FIELDS = {field for field, _, _ in _OFFER_REFERENCES}
+_REFERENCE_FIELDS = {field for field, _, _ in _OFFER_REFERENCES} | {"company"}
+
+
+def _resolve_company(db: Session, company: RefIn | CompanyIn) -> Company:
+    """
+    Returns the company of the offer.
+
+    - RefIn: the existing company, 422 if it does not exist.
+    - CompanyIn: an existing company with the same siren (or the same name,
+      case-insensitive), otherwise a new company. The new company is not
+      added to the session: it is saved with the offer, in the same commit.
+    """
+
+    if isinstance(company, RefIn):
+        row = db.get(Company, company.id)
+        if row is None:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="Unknown company id",
+            )
+        return row
+
+    if company.siren is not None:
+        existing = db.scalar(select(Company).where(Company.siren == company.siren))
+    else:
+        existing = db.scalar(
+            select(Company)
+            .where(func.lower(Company.name) == company.name.lower())
+            .order_by(Company.id)
+            .limit(1)
+        )
+    if existing is not None:
+        return existing
+
+    website = str(company.url_website) if company.url_website else None
+    return Company(
+        name=company.name,
+        siren=company.siren,
+        url_website=website,
+        url_logo=GetLogoUrl(company.name, website),
+    )
 
 
 def _load_offer_references(db: Session, offer: JobOfferIn) -> dict:
@@ -358,7 +405,7 @@ def _load_offer_references(db: Session, offer: JobOfferIn) -> dict:
     return rows
 
 
-@router.post("/", response_model=JobOfferOut, status_code=status.HTTP_201_CREATED)
+@router.post("", response_model=JobOfferOut, status_code=status.HTTP_201_CREATED)
 def create_job_offer(
     offer: JobOfferIn,
     db: Annotated[Session, Depends(get_db)],
@@ -374,6 +421,7 @@ def create_job_offer(
     db_offer = JobOffer(
         **offer.model_dump(exclude=_REFERENCE_FIELDS | {"skills", "application_url"}),
         **_load_offer_references(db, offer),
+        company=_resolve_company(db, offer.company),
         application_url=str(offer.application_url),
         submitted_by_user_id=current_user.id,
         is_confirmed=False,
@@ -409,7 +457,7 @@ def create_job_offer(
 def _get_offer_as_staff(offer_id: int, db: Session, user: User) -> JobOffer:
     """Checks that the user is staff, then returns the offer or raises 404."""
 
-    if user.role != "staff" or user.role != "admin":
+    if user.role not in ("staff", "admin"):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Not allowed"
