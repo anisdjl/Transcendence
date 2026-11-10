@@ -11,7 +11,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 from typing import Annotated
 from ..database import get_db
-from ..models import JobOffer, User
+from ..models import ContractType, Experience, JobOffer, Location, Skill, User
 from .admin import get_current_admin_staff_user
 from .auth import get_current_user
 
@@ -58,46 +58,51 @@ class JobOffersFilters:
         self.page = page
         self.page_size = page_size
 
-
-@router.get("/offers", response_model=PageResponse)
-def get_offers(
-    filters: Annotated[JobOffersFilters, Depends()],
+@router.get("/offer-filter-options")
+def get_offer_filter_options(
     user: Annotated[User, Depends(get_current_user)],
     db: Annotated[Session, Depends(get_db)],
 ):
-    stmt = select(JobOffer).where(JobOffer.is_confirmed == True)
+    def options_for(model):
+        rows = db.scalars(select(model).order_by(model.name, model.id)).all()
 
-    if filters.q:
-        term = f"%{filters.q}"
-        stmt = stmt.where(JobOffer.title.ilike(term) | JobOffer.description.ilike(term))
-
-    if filters.company:
-        stmt = stmt.where(JobOffer.company.ilike(f"%{filters.company}"))
-
-    count_stmt = select(func.count()).select_from(stmt.subquery())
-    total_items = db.scalar(count_stmt) or 0
-
-    sort_column = getattr(JobOffer, filters.sort_by)
-    if filters.order == "desc":
-        stmt = stmt.order_by(sort_column.desc())
-    else:
-        stmt = stmt.order_by(sort_column.asc())
-
-    offset = (filters.page - 1) * filters.page_size
-    stmt = stmt.offset(offset).limit(filters.page_size)
-
-    offers = db.scalars(stmt).all()
-
-    total_pages = math.ceil(total_items / filters.page_size) if total_items > 0 else 1
+        return [
+            {
+                "value": str(row.id),
+                "label": row.name,
+            }
+            for row in rows
+        ]
 
     return {
-        "items": offers,
-        "total": total_items,
-        "page": filters.page,
-        "page_size": filters.page_size,
-        "total_pages": total_pages,
+        "contractOptions": options_for(ContractType),
+        "skillOptions": options_for(Skill),
+        "experienceOptions": options_for(Experience),
     }
 
+@router.get("/locations")
+def search_locations(
+    user: Annotated[User, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)],
+    q: str = Query(default="", max_length=100),
+):
+    query = q.strip()
+
+    if len(query) < 2:
+        return []
+
+    locations = db.scalars(select(Location).where(Location.name.ilike(f"{query}%") | Location.code_postal.ilike(f"{query}%")).order_by(Location.name, Location.id).limit(30)).all()
+
+    return [
+        {
+            "value": str(location.id),
+            "label": (
+                f"{location.name} — "
+                f"{location.code_postal or location.department_code}"
+            ),
+        }
+        for location in locations
+    ]
 
 @router.get("/offers-admin", response_model=PageResponse)
 def get_offers_admin(

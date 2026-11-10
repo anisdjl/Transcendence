@@ -26,8 +26,8 @@ if curl -sk https://127.0.0.1:8200/v1/sys/health | grep -q '"initialized":false'
     > "$KEYS_FILE"
 
     # Extraire les mdp :
-    grep -oP 'Unseal Key [0-9]+: \K[a-zA-Z0-9+/=]+' "$OUTPUT" | sort -u >> "$KEYS_FILE"
-    grep -oP 'Initial Root Token: \K(hvs\.[a-zA-Z0-9_-]+)' "$OUTPUT" | sort -u >> "$KEYS_FILE"
+    awk '/^Unseal Key [0-9]+:/ { print $4 }' "$OUTPUT" | sort -u >> "$KEYS_FILE"
+    awk '/^Initial Root Token:/ { print $4 }' "$OUTPUT" | sort -u >> "$KEYS_FILE"
 fi
 
 echo "[DEBUG] Mise a jour token"

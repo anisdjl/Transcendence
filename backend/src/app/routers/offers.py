@@ -15,9 +15,10 @@ References:
 from datetime import UTC, datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
-from pydantic import BaseModel
-from sqlalchemy import select
+import math
+
+from fastapi import APIRouter, Depends, HTTPException, Request, Query, status
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.dependencies import CurrentUserDep, get_current_user, get_db
@@ -35,7 +36,8 @@ from app.models import (
     User,
 )
 from app.reco import hooks
-from app.schemas.offers import JobOfferIn, JobOfferOut
+from app.schemas.offers import JobOfferIn, JobOfferOut, JobOfferOutStudent
+from app.routers.filters import JobOffersFilters, PageResponse
 from app.services.offers import job_offer_out_options
 from app.services.profile import fetch_by_ids
 
@@ -48,32 +50,89 @@ router = APIRouter(
 # User-filtered job offers' list (searching parameters)          #
 # -------------------------------------------------------------- #
 
+# GET - offers
 
-class SearchParamsIn(BaseModel):
-    """
-    SearchParams contains all the filters a student choose.
-
-    Add constraints.
-    """
-
-    search_bar: str
-    company_name: str
-    # remote_level_preferences: # 0, 1, 2, or None
-    # ...
-
-
-@router.get("/", response_model=list[JobOfferOut])
-def get_offers_by_filter(
-    db: Annotated[Session, Depends(get_db)],
+@router.get("", response_model=PageResponse[JobOfferOutStudent])
+def get_offers(
+    filters: Annotated[JobOffersFilters, Depends()],
     current_user: Annotated[User, Depends(get_current_user)],
-    search_params: SearchParamsIn,
-) -> list[JobOfferOut]:
-    """
-    Returns a list of job offers that match the filters required by the user.
+    db: Annotated[Session, Depends(get_db)],
+    contract_type_ids: list[int] | None = Query(default=None),
+    location_ids: list[int] | None = Query(default=None),
+    skill_ids: list[int] | None = Query(default=None),
+    experience_ids: list[int] | None = Query(default=None),
+):
+    stmt = select(JobOffer).join(Company).where(JobOffer.is_confirmed == True)
 
-    Question: should we add a search_param object ?
-    """
+    if filters.q and filters.q.strip():
+        term = f"%{filters.q.strip()}%"
+        stmt = stmt.where(JobOffer.title.ilike(term) | JobOffer.description.ilike(term) | Company.name.ilike(term) | JobOffer.skills.any(JobSkill.skill.has(Skill.name.ilike(term))))
 
+    if filters.title:
+        stmt = stmt.where(JobOffer.title.ilike(f"%{filters.title}%"))
+
+    if filters.company:
+        stmt = stmt.where(Company.name.ilike(f"%{filters.company}%"))
+
+    if contract_type_ids:
+        stmt = stmt.where(JobOffer.contract_type_id.in_(contract_type_ids))
+
+    if location_ids:
+        stmt = stmt.where(JobOffer.location_id.in_(location_ids))
+
+    if skill_ids:
+        stmt = stmt.where(JobOffer.skills.any(JobSkill.skill_id.in_(skill_ids)))
+
+    if experience_ids:
+        stmt = stmt.where(JobOffer.experience_id.in_(experience_ids))
+
+    count_stmt = select(func.count()).select_from(stmt.subquery())
+    total_items = db.scalar(count_stmt) or 0
+
+    if filters.sort_by == "company":
+        sort_column = Company.name
+    else:
+        sort_column = getattr(JobOffer, filters.sort_by)
+
+    if filters.order == "desc":
+        stmt = stmt.order_by(sort_column.desc())
+    else:
+        stmt = stmt.order_by(sort_column.asc())
+
+    stmt = stmt.order_by(JobOffer.id.asc())
+    offset = (filters.page - 1) * filters.page_size
+    stmt = stmt.offset(offset).limit(filters.page_size)
+
+    offers = db.scalars(stmt.options(*job_offer_out_options())).all()
+
+    saved_ids = set()
+
+    student = current_user.student_profile
+    if student is not None and offers:
+        saved_ids = set(
+            db.scalars(
+                select(StudentOfferInteraction.job_offer_id).where(
+                StudentOfferInteraction.student_id == student.id,
+                StudentOfferInteraction.job_offer_id.in_([offer.id for offer in offers]),
+                StudentOfferInteraction.saved_at.is_not(None),
+            )).all()
+        )
+
+    items = []
+
+    for offer in offers:
+        data = JobOfferOut.model_validate(offer).model_dump()
+        items.append(JobOfferOutStudent(**data, is_saved=offer.id in saved_ids))
+
+    total_pages = math.ceil(total_items / filters.page_size) if total_items > 0 else 1
+
+    return {
+        "items": items,
+        "total": total_items,
+        "page": filters.page,
+        "page_size": filters.page_size,
+        "total_pages": total_pages,
+    }
 
 # -------------------------------------------------------------- #
 # Pre-filtered job offers lists (saved, applied, recommended...) #
@@ -175,12 +234,12 @@ def get_recommended_offers(
     )
 
 
-@router.get("/{offer_id}/similar-offers", response_model=list[JobOfferOut])
+@router.get("/{offer_id}/similar-offers", response_model=list[JobOfferOutStudent])
 def get_similar_offers(
     offer_id: int,
     db: Annotated[Session, Depends(get_db)],
     current_user: Annotated[User, Depends(get_current_user)],
-) -> list[JobOffer]:
+) -> list[JobOfferOutStudent]:
     """
     Returns offers similar to `offer_id`, excluding the ones the current
     student already saved or applied for.
@@ -197,10 +256,36 @@ def get_similar_offers(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Offer not found"
         )
+    
+    offers = hooks.on_get_similar_jobOffers(db, job_offer, current_user.student_profile.id, k=5)
 
-    return hooks.on_get_similar_jobOffers(
-        db, job_offer, current_user.student_profile.id, k=5
+    if not offers:
+        return []
+
+    saved_ids = set(
+        db.scalars(
+            select(StudentOfferInteraction.job_offer_id).where(
+                StudentOfferInteraction.student_id == current_user.student_profile.id,
+                StudentOfferInteraction.job_offer_id.in_(
+                    [offer.id for offer in offers]
+                ),
+                StudentOfferInteraction.saved_at.is_not(None),
+            )
+        ).all()
     )
+
+    items = []
+
+    for offer in offers:
+        data = JobOfferOut.model_validate(offer).model_dump()
+        items.append(
+            JobOfferOutStudent(
+                **data,
+                is_saved = offer.id in saved_ids
+            )
+        )
+
+    return items
 
 
 @router.get("/{offer_id}")
@@ -208,7 +293,7 @@ def get_job_offer_by_id(
     offer_id: int,
     db: Annotated[Session, Depends(get_db)],
     current_user: Annotated[User, Depends(get_current_user)],
-) -> JobOfferOut:
+) -> JobOfferOutStudent:
     if current_user.student_profile is None:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -219,7 +304,20 @@ def get_job_offer_by_id(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Offer not found"
         )
-    return job_offer
+
+    saved_at = db.scalar(
+        select(StudentOfferInteraction.saved_at).where(
+            StudentOfferInteraction.student_id == current_user.student_profile.id,
+            StudentOfferInteraction.job_offer_id == offer_id,
+        )
+    )
+
+    data = JobOfferOut.model_validate(job_offer).model_dump()
+
+    return JobOfferOutStudent(
+        **data,
+        is_saved=saved_at is not None,
+    )
 
 
 # -------------------------------------------------------------- #
