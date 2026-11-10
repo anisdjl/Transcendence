@@ -7,21 +7,22 @@ Routes for job offers.
 - GET /offers/recommended               -> list of job offers
 - GET /offers/{offer_id}/similar-offers -> list of job offers
 - POST /offers/                         -> one created offer
+- PATCH /offers/{offer_id}              -> confirmed offer (or 204 if rejected)
+- DELETE /offers/{offer_id}             -> 204
 
 References:
 - https://fastapi.tiangolo.com/tutorial/bigger-applications/#another-module-with-apirouter
 """
 
+import math
 from datetime import UTC, datetime
 from typing import Annotated
 
-import math
-
-from fastapi import APIRouter, Depends, HTTPException, Request, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.dependencies import CurrentUserDep, get_current_user, get_db
+from app.dependencies import CurrentUserDep, DbDep, get_current_user, get_db
 from app.models import (
     Company,
     ContractType,
@@ -36,8 +37,8 @@ from app.models import (
     User,
 )
 from app.reco import hooks
-from app.schemas.offers import JobOfferIn, JobOfferOut, JobOfferOutStudent
 from app.routers.filters import JobOffersFilters, PageResponse
+from app.schemas.offers import JobOfferIn, JobOfferOut, JobOfferOutStudent
 from app.services.offers import job_offer_out_options
 from app.services.profile import fetch_by_ids
 
@@ -402,5 +403,92 @@ def create_job_offer(
 
 
 # -------------------------------------------------------------- #
+# Staff-only helpers                                             #
+# -------------------------------------------------------------- #
+
+def _get_offer_as_staff(offer_id: int, db: Session, user: User) -> JobOffer:
+    """Checks that the user is staff, then returns the offer or raises 404."""
+
+    if user.role != "staff" or user.role != "admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not allowed"
+        )
+
+    offer = db.get(JobOffer, offer_id)
+    if offer is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Offer not found"
+        )
+    return offer
+
+
+def _delete_offer(offer: JobOffer, db: Session, request: Request) -> Response:
+    db.delete(offer)
+    db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+# -------------------------------------------------------------- #
+# Patch a job offer (staff only)                                 #
+# -------------------------------------------------------------- #
+
+@router.patch(
+    "/{offer_id}",
+    response_model=JobOfferOut,
+    responses={204: {"description": "Offer rejected and deleted"}},
+)
+def validate_offer(
+    offer_id: int,
+    is_confirmed: Annotated[bool, Query()],
+    request: Request,
+    db: DbDep,
+    user: CurrentUserDep,
+):
+    """
+    Validates (is_confirmed=true) or rejects (is_confirmed=false) a pending offer.
+
+    A rejected offer is deleted. Only a staff member can do it.
+    """
+
+    offer = _get_offer_as_staff(offer_id, db, user)
+
+    if offer.is_confirmed:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Offer already confirmed"
+        )
+
+    if not is_confirmed:
+        return _delete_offer(offer, db, request)
+
+    offer.is_confirmed = True
+    db.commit()
+
+    return db.scalars(
+        select(JobOffer)
+        .where(JobOffer.id == offer_id)
+        .options(*job_offer_out_options())
+    ).one()
+
+
+# -------------------------------------------------------------- #
 # Deletion of a job offer (staff only)                           #
 # -------------------------------------------------------------- #
+
+@router.delete("/{offer_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_offer(
+    offer_id: int,
+    request: Request,
+    db: DbDep,
+    user: CurrentUserDep,
+) -> Response:
+    """
+    Deletes an offer (confirmed or not).
+
+    Only staff members can delete an offer.
+    """
+
+    offer = _get_offer_as_staff(offer_id, db, user)
+    return _delete_offer(offer, db, request)
