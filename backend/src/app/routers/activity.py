@@ -1,7 +1,8 @@
 """
 Websocket endpoints to register activity status.
 """
-
+import asyncio
+import json
 import logging
 from datetime import datetime, timezone
 from typing import Literal
@@ -9,13 +10,18 @@ from typing import Literal
 from fastapi import (
     APIRouter,
     WebSocket,
+    WebSocketDisconnect,
+    status,
 )
+from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
 from sqlalchemy import case, or_, select
 
 from app.database import session_local
 from app.dependencies import StudentIdWsDep
 from app.models import Friendship
+
+HEARTBEAT_TIMEOUT = 35
 
 logger = logging.getLogger(__name__)
 
@@ -27,6 +33,10 @@ class FriendActivityStatus(BaseModel):
     status: Literal["offline", "online"]
     timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     type: Literal["status"] = "status"
+
+class FriendsSnapshot(BaseModel):
+    type: Literal["snapshot"] = "snapshot"
+    online: list[int]
 
 
 class ConnectionManager:
@@ -115,30 +125,50 @@ def fetch_friend_ids(student_id: int) -> set[int]:
 
 manager = ConnectionManager()
 
+async def safe_close(websocket: WebSocket, code: int, reason: str) -> None:
+    try:
+        await websocket.close(code=code, reason=reason)
+    except Exception:
+        logger.warning(
+            "Could not close the websocket of a student", exc_info=True,
+        )
+
+
 @router.websocket("")
 async def websocket_endpoint(
     websocket: WebSocket,
     student_id: StudentIdWsDep
-) -> None | set[int]:
+) -> None:
     """
     Websocket handler.
-
-    - profile: get_current_student_profile depends on get_current_user which handles the access-token cookie verification. -> Handhake
     """
 
-    # verifier la connexion avant de l accepter
-    await manager.connect(student_id, websocket)  # Quand une connexion arrive, le manager s execute
+    await websocket.accept()
 
+    first = manager.register(student_id, websocket)
     try:
+        friends_ids = await run_in_threadpool(fetch_friend_ids, student_id)
+        if first and student_id in manager.clients:
+            await manager.broadcast(student_id, friends_ids, "online")
+
+        snapshot = FriendsSnapshot(online=sorted(manager.online_among(friends_ids)))
+        await websocket.send_text(snapshot.model_dump_json())
+
         while True:
-            heartbeat = await websocket.receive_text()  # should be a Heartbeat
-            # analyser que le heartbeat est bien recu et tou timeout ?
+            raw = await asyncio.wait_for(websocket.receive_text(), timeout=HEARTBEAT_TIMEOUT)
+            heartbeat = json.loads(raw)
+            if not isinstance(heartbeat, dict) or heartbeat.get("type") != "ping":
+                await safe_close(websocket, status.WS_1008_POLICY_VIOLATION, "Heartbeat protocol violation")
+                return
+            await websocket.send_json({"type": "pong"})
+    except WebSocketDisconnect:
+        pass
+    except TimeoutError:
+        await safe_close(websocket, 4000, "Heartbeat timeout")
+    except json.JSONDecodeError:
+        await safe_close(websocket, status.WS_1008_POLICY_VIOLATION, "Invalid json")
     finally:
-        await manager.disconnect(student_id, websocket)
-
-
-"""
-Problemes a corriger :
-- get_current_student_profile > get_current_user leve une HTTP Exception, pas adapte aux ws + ouvre une session via get_db qui reste ouverte toute la connexion. Il faut une variante de connexion pour les ws.
-- 
-"""
+        if manager.unregister(student_id, websocket):
+            friends_ids = await run_in_threadpool(fetch_friend_ids, student_id)
+            if student_id not in manager.clients:
+                await manager.broadcast(student_id, friends_ids, "offline")
