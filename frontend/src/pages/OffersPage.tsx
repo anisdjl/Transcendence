@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/06 12:40:25 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/06 21:40:43 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/09 18:28:19 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -384,11 +384,27 @@ export default function OffersPage()
 
                 <button type="button" aria-pressed={request.mode === "recommended"}
                     onClick={() => changeMode("recommended")}
-                    className={`${buttonClass} ${request.mode === "recommended" ? "!border-accent !bg-tint !text-accent" : ""}`}
+                    className={`${buttonClass} inline-flex items-center justify-center gap-2
+					${request.mode === "recommended" ? "!border-accent !bg-tint !text-accent" : ""}`}
                 >
-                    {t("offersUi.recommended", {
+					{t("offersUi.recommended", {
                         defaultValue: "Recommendations",
                     })}
+					 <svg
+						xmlns="http://www.w3.org/2000/svg"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						strokeWidth={1.7}
+						strokeLinecap="round"
+						strokeLinejoin="round"
+						className="size-4 shrink-0"
+						aria-hidden="true"
+						focusable="false"
+					>
+						<path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z" />
+						<path d="M20 2v4M18 4h4" />
+					</svg>
                 </button>
             </div>
 
