@@ -46,5 +46,6 @@ class StudentFriendOut(BaseModel):
     bio: str | None = None
     level: Decimal
     campus: str
-    status: Literal["online", "offline"]
+    # Not stored in db: filled by the route from the presence registry.
+    status: Literal["online", "offline"] = "offline"
     # Infos about the badges, xp for the leaderboard
