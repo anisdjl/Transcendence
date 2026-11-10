@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/14 15:56:31 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/09 18:32:33 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/10 18:35:41 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,7 +16,7 @@ import { useTranslation } from "react-i18next";
 import { useAuth } from "../contexts/AuthContext";
 
 import JobCard from "../components/JobCard";
-import type { JobOfferStudent } from "../types/jobOffer";
+import type { JobOfferStudent, JobOfferStudentDetail } from "../types/jobOffer";
 
 type ConsultationField = | "clicked_at" | "viewed_10s_at" | "site_visited_at";
 type InteractionChanges = {
@@ -63,7 +63,7 @@ export default function OfferDetailsPage()
     const navigate = useNavigate();
     const { clearSession } = useAuth();
 
-    const [offer, setOffer] = useState<JobOfferStudent | null>(null);
+    const [offer, setOffer] = useState<JobOfferStudentDetail | null>(null);
     const [loading, setLoading] = useState(true);
     const [errorStatus, setErrorStatus] = useState<number | null>(null);
     const [reloadCount, setReloadCount] = useState(0);
@@ -124,11 +124,11 @@ export default function OfferDetailsPage()
                     return ;
                 }
 
-                const data: JobOfferStudent = await response.json();
+                const data: JobOfferStudentDetail = await response.json();
 
                 if (controller.signal.aborted) return;
 
-                if (data.id !== id || typeof data.is_saved !== "boolean")
+                if (data.id !== id || typeof data.is_saved !== "boolean" || typeof data.applied_at !== "string")
                     throw new Error("Invalid offer response");
 
                 setOffer(data);

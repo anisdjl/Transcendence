@@ -36,7 +36,7 @@ from app.models import (
     User,
 )
 from app.reco import hooks
-from app.schemas.offers import JobOfferIn, JobOfferOut, JobOfferOutStudent
+from app.schemas.offers import JobOfferIn, JobOfferOut, JobOfferOutStudent, JobOfferOutStudentDetails
 from app.routers.filters import JobOffersFilters, PageResponse
 from app.services.offers import job_offer_out_options
 from app.services.profile import fetch_by_ids
@@ -293,7 +293,7 @@ def get_job_offer_by_id(
     offer_id: int,
     db: Annotated[Session, Depends(get_db)],
     current_user: Annotated[User, Depends(get_current_user)],
-) -> JobOfferOutStudent:
+) -> JobOfferOutStudentDetails:
     if current_user.student_profile is None:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -305,18 +305,26 @@ def get_job_offer_by_id(
             status_code=status.HTTP_404_NOT_FOUND, detail="Offer not found"
         )
 
-    saved_at = db.scalar(
-        select(StudentOfferInteraction.saved_at).where(
+    interaction = db.scalar(
+        select(StudentOfferInteraction).where(
             StudentOfferInteraction.student_id == current_user.student_profile.id,
             StudentOfferInteraction.job_offer_id == offer_id,
         )
     )
 
+	is_saved = false
+	applied_at = None
+
+	if interaction is not None:
+		is_saved = interaction.saved_at is not None
+		applied_at = interaction.applied_at
+
     data = JobOfferOut.model_validate(job_offer).model_dump()
 
-    return JobOfferOutStudent(
+    return JobOfferOutStudentDetails(
         **data,
-        is_saved=saved_at is not None,
+        is_saved=is_saved,
+		applied_at=applied_at,
     )
 
 
