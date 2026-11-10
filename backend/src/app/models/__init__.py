@@ -15,6 +15,7 @@ from app.models.student_friendship import Friendship
 from app.models.student_location import StudentLocationPreference
 from app.models.student_work_experience import WorkExperience
 from app.models.user import User
+from app.models.game import StudentGamification, StudentBadge
 
 _import_models = import_module("app.models.import")
 JobOfferImport = _import_models.JobOfferImport
@@ -44,4 +45,6 @@ __all__ = (
     "StudentSkill",
     "User",
     "WorkExperience",
+	"StudentGamification",
+	"StudentBadge"
 )
