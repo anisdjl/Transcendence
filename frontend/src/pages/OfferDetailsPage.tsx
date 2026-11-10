@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/14 15:56:31 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/10 18:35:41 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/10 20:22:09 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,6 +16,7 @@ import { useTranslation } from "react-i18next";
 import { useAuth } from "../contexts/AuthContext";
 
 import JobCard from "../components/JobCard";
+import ApplicationConfirmModal from "../components/ApplicationConfirmModal";
 import type { JobOfferStudent, JobOfferStudentDetail } from "../types/jobOffer";
 
 type ConsultationField = | "clicked_at" | "viewed_10s_at" | "site_visited_at";
@@ -24,9 +25,10 @@ type InteractionChanges = {
     viewed_10s_at?:string;
     site_visited_at?:string;
     saved_at?: string | null;
+	applied_at?: string;
 };
 
-function patchInteraction(offerId: number, changes: InteractionChanges,) : Promise<Response>
+function patchInteraction(offerId: number, changes: InteractionChanges, signal?: AbortSignal) : Promise<Response>
 {
     return fetch("/api/interaction/", {
         method: "PATCH",
@@ -38,6 +40,7 @@ function patchInteraction(offerId: number, changes: InteractionChanges,) : Promi
             job_offer_id: offerId,
             ...changes,
         }),
+		signal,
     });
 }
 
@@ -80,6 +83,25 @@ export default function OfferDetailsPage()
 	const [similarSaveFailed, setSimilarSaveFailed] = useState(false);
 
     const lastOpenedOfferId = useRef<number | null>(null);
+
+	const [showApplicationConfirm, setShowApplicationConfirm] = useState(false);
+	const [applying, setApplying] = useState(false);
+	const [applicationFailed, setApplicationFailed] = useState(false);
+
+	const applicationRequest = useRef<AbortController | null>(null);
+	const applicationDate = useRef<string | null>(null);
+
+	useEffect(() => {
+		setShowApplicationConfirm(false);
+		setApplying(false);
+		setApplicationFailed(false);
+		applicationDate.current = null;
+
+		return () => {
+			applicationRequest.current?.abort();
+			applicationRequest.current = null;
+		};
+	}, [offerId, reloadCount])
 
     useEffect(() => {
         const controller = new AbortController();
@@ -128,7 +150,7 @@ export default function OfferDetailsPage()
 
                 if (controller.signal.aborted) return;
 
-                if (data.id !== id || typeof data.is_saved !== "boolean" || typeof data.applied_at !== "string")
+                if (!data || data.id !== id || typeof data.is_saved !== "boolean" || (data.applied_at !== null && typeof data.applied_at !== "string"))
                     throw new Error("Invalid offer response");
 
                 setOffer(data);
@@ -368,6 +390,73 @@ export default function OfferDetailsPage()
 		}
 	}
 
+	async function handleConfirmApplication()
+	{
+		if (!offer || offer.id !== Number(offerId) || offer.applied_at !== null || !showApplicationConfirm || applicationRequest.current !== null) return;
+
+		const id = offer.id;
+		const controller = new AbortController();
+
+		applicationRequest.current = controller;
+
+		if (applicationDate.current === null)
+			applicationDate.current = new Date().toISOString();
+		
+		setApplying(true);
+		setApplicationFailed(false);
+
+		try {
+			const response = await patchInteraction(
+				id,
+				{ applied_at: applicationDate.current },
+				controller.signal,
+			);
+
+			if (controller.signal.aborted) return;
+
+			if (response.status === 401)
+			{
+				clearSession();
+				navigate("/login", {
+					replace:true,
+					state: { from: `/offers/${id}`},
+				});
+				return ;
+			}
+
+			if (!response.ok)
+				throw new Error("Unable to record application");
+
+			const interaction: {job_offer_id: number; applied_at: string | null;} = await response.json();
+
+			if (controller.signal.aborted) return;
+
+			if (!interaction || interaction.job_offer_id !== id || typeof interaction.applied_at !== "string"
+					|| Number.isNaN(Date.parse(interaction.applied_at)))
+			{
+				throw new Error("Invalid application response");
+			}
+
+			setOffer(current => current?.id === id ? {
+				...current,
+				applied_at: interaction.applied_at,
+			} : current);
+
+			setShowApplicationConfirm(false);
+		}
+		catch {
+			if (!controller.signal.aborted)
+				setApplicationFailed(true);
+		}
+		finally {
+			if (applicationRequest.current === controller)
+			{
+				applicationRequest.current = null;
+				setApplying(false);
+			}
+		}
+	}
+
     const changingOffer = offer !== null && offer.id !== Number(offerId);
 
     const buttonClass = `inline-flex min-h-10 items-center justify-center gap-2 rounded     border border-outline bg-surface px-3 py-2 text-sm font-medium text-ink
@@ -565,6 +654,9 @@ export default function OfferDetailsPage()
                                 className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded bg-primary px-3 py-2 text-center text-sm font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
 								onClick={() => {
 									trackConsultation(offer.id, "site_visited_at");
+
+									if (offer.applied_at === null)
+										setShowApplicationConfirm(true);
 								}}>
                                 {t("offerDetails.apply")}
                             </a>
@@ -573,6 +665,40 @@ export default function OfferDetailsPage()
                                 {t("offerDetails.noApplicationUrl")}
                             </p>
                         )}
+
+						{offer.applied_at !== null ? (
+							<p role="status" className="w-full text-center text-sm font-medium text-accent">
+								{t("offerDetails.applicationRecorded")}
+							</p>
+						) : (
+							<button type="button"
+								onClick={() => setShowApplicationConfirm(true)}
+								disabled={applying}
+								 className="inline-flex min-h-10 w-full items-center justify-center
+									gap-2 rounded border border-outline bg-subtle px-3 py-2
+									text-sm font-medium text-muted
+									transition-colors enabled:hover:bg-surface enabled:hover:text-ink
+									focus-visible:outline-2 focus-visible:outline-offset-2
+									focus-visible:outline-accent
+									disabled:cursor-wait disabled:opacity-60"
+							>
+								 <svg
+									aria-hidden="true"
+									viewBox="0 0 24 24"
+									fill="none"
+									stroke="currentColor"
+									strokeWidth={1.8}
+									strokeLinecap="round"
+									strokeLinejoin="round"
+									className="size-4 shrink-0"
+								>
+									<circle cx="12" cy="12" r="9" />
+									<path d="M9.5 9a2.5 2.5 0 0 1 5 .5c0 1.5-2.5 2-2.5 3.5" />
+									<path d="M12 16.5h.01" />
+								</svg>
+								{t("offerDetails.declareApplication")}
+							</button>
+						)}
 
                         <button type="button" disabled={saving} aria-pressed={offer.is_saved} aria-busy={saving} aria-label={t(offer.is_saved ? "offer.unsaveLabel" : "offer.saveLabel", {title: offer.title},)}
                             onClick={handleToggleSaved}
@@ -662,7 +788,17 @@ export default function OfferDetailsPage()
 
 			</section>
             
-
+			{showApplicationConfirm && offer.applied_at === null && (
+				<ApplicationConfirmModal
+					applying={applying} failed={applicationFailed}
+					onConfirm={handleConfirmApplication}
+					onClose={() => {
+						setShowApplicationConfirm(false);
+						setApplicationFailed(false);
+					}}
+				/>
+			)}
+			
         </section>
     );
 }

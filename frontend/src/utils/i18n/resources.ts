@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/09 18:40:10 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/09 17:53:05 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/10 20:07:51 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -173,6 +173,14 @@ export const resources = {
 		similarTitle: "Offres similaires",
 		similarEmpty: "Aucune offre similaire disponible pour le moment.",
 		similarError: "Impossible de charger les offres similaires.",
+		declareApplication: "J’ai postulé",
+		applicationConfirm: "As-tu envoyé ta candidature ?",
+		applicationConfirmYes: "Oui",
+		applicationCancel: "Plus tard",
+		applicationClose: "Fermer",
+		applicationSaving: "Enregistrement…",
+		applicationRecorded: "Candidature déclarée",
+		applicationError: "Impossible de confirmer l’enregistrement. Réessaie ou actualise la page pour vérifier.",
       },
     },
   },
@@ -339,6 +347,14 @@ export const resources = {
 		similarTitle: "Similar offers",
 		similarEmpty: "No similar offers available at the moment.",
 		similarError: "Unable to load similar offers.",
+		declareApplication: "I’ve applied",
+		applicationConfirm: "Have you submitted your application?",
+		applicationConfirmYes: "Yes",
+		applicationCancel: "Later",
+		applicationClose: "Close",
+		applicationSaving: "Saving…",
+		applicationRecorded: "Application recorded",
+		applicationError: "Could not confirm that your application was saved. Try again or refresh the page to check.",
       },
     },
   },
@@ -505,6 +521,14 @@ export const resources = {
 		similarTitle: "Ofertas similares",
 		similarEmpty: "No hay ofertas similares disponibles por el momento.",
 		similarError: "No se pudieron cargar las ofertas similares.",
+		declareApplication: "He enviado mi candidatura",
+		applicationConfirm: "¿Has enviado tu candidatura?",
+		applicationConfirmYes: "Sí",
+		applicationCancel: "Más tarde",
+		applicationClose: "Cerrar",
+		applicationSaving: "Guardando…",
+		applicationRecorded: "Candidatura registrada",
+		applicationError: "No se pudo confirmar el registro. Inténtalo de nuevo o actualiza la página para comprobarlo.",
       },
     },
   },
