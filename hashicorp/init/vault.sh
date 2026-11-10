@@ -6,6 +6,22 @@ echo " [DEBUG] Start"
 export VAULT_ADDR='https://vault:8200'
 export VAULT_CACERT='/vault/certs/vault.crt'
 
+mkdir -p /shared
+
+echo "[DEBUG] Vérification du fichier de token Vault..."
+if [ -d /vault/certs/vault_token.txt ]; then
+    echo "[ERROR] /vault/certs/vault_token.txt est un dossier au lieu d'un fichier" >&2
+    rm -rf /vault/certs/vault_token.txt
+fi
+
+if [ ! -f /vault/certs/vault_token.txt ]; then
+    touch /vault/certs/vault_token.txt
+fi
+
+if [ ! -f /shared/vault_token ] && [ -f /vault/certs/vault_token.txt ]; then
+    cp /vault/certs/vault_token.txt /shared/vault_token
+fi
+
 sleep 8
 echo "[DEBUG] Attente du déverrouillage manuel de Vault..."
 until curl -sk --cacert $VAULT_CACERT $VAULT_ADDR/v1/sys/health | grep -q '"sealed":false'; do
@@ -15,10 +31,14 @@ done
 DB_ROOT_PASSWORD=$(cat /run/secrets/postgres_password)
 
 echo "[DEBUG] Attente d'unseal.sh..."
-until [ -s /vault/certs/vault_token.txt ]; do
+until [ -f /vault/certs/vault_token.txt ] && [ -s /vault/certs/vault_token.txt ]; do
     sleep 1
 done
-export VAULT_TOKEN=$(cat /vault/certs/vault_token.txt | tr -d '\n\r ')
+export VAULT_TOKEN=$(tr -d '\n\r ' < /vault/certs/vault_token.txt)
+
+if [ ! -f /shared/vault_token ] || [ ! -s /shared/vault_token ]; then
+    cp /vault/certs/vault_token.txt /shared/vault_token
+fi
 
 # Check
 if ! vault secrets list | grep -q "^database/"; then

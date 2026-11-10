@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { AdminAnalytics } from "../../types/contract";
-import { ChartPieContract } from "../../components/ChartPieContract";
-import { OfferRankings } from "../../components/OfferRankings";
-import { StatCard } from "../../components/StatCard";
+import ChartPieContract from "../../components/analytics/ChartPieContract";
+import OffersRankings from "../../components/analytics/OffersRankings";
+import StatCard from "../../components/analytics/StatCard";
 
 export default function DataPage() 
 {
@@ -55,7 +55,7 @@ export default function DataPage()
         <StatCard title={t("analyticsUi.recentOffers")} value={data.stats.recent_offers_count} />
       </div>
       <ChartPieContract data={data.offer_per_contract_type} />
-      <OfferRankings rankings={data.rankings} />
+      <OffersRankings rankings={data.rankings} />
     </div>
   );
 

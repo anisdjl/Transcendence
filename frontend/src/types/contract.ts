@@ -11,6 +11,7 @@ type RankedOffer = {
     company_name: string;
     url_logo: string | null;
     contract_type: string | null;
+    count: number;
 };
 
 type RankedCompany = {
@@ -22,8 +23,8 @@ type RankedCompany = {
 };
 
 export type AnalyticsRankings = {
-    viewed_offers: (RankedOffer & { viewers: number })[];
-    saved_offers: (RankedOffer & { saves: number })[];
+    viewed_offers: RankedOffer[];
+    saved_offers: RankedOffer[];
     companies: RankedCompany[];
 };
 

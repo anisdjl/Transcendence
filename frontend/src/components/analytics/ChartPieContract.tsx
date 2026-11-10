@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Cell, Label, Pie, PieChart, Tooltip } from "recharts";
-import type { OfferPerContract } from "../types/contract";
+import type { OfferPerContract } from "../../types/contract";
 
 type ChartPieContractProps = {
   data: OfferPerContract[];
@@ -14,7 +14,7 @@ const colors: Record<string, string> = {
   other: "#d4e1da",
 };
 
-export function ChartPieContract({ data }: ChartPieContractProps)
+export default function ChartPieContract({ data }: ChartPieContractProps)
 {
   const { t, i18n } = useTranslation();
   const chartData = data.map((row) => {

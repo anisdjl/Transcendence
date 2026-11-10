@@ -133,7 +133,7 @@ def get_top_viewed_offers(db: Session):
             Company.name.label("company_name"),
             Company.url_logo,
             ContractType.name.label("contract_type"),
-            viewers)
+            viewers.label("count"))
         .select_from(JobOffer)
         .join(Company)
         .outerjoin(ContractType)
@@ -144,7 +144,6 @@ def get_top_viewed_offers(db: Session):
             StudentOfferInteraction.clicked_at.is_not(None))
         .group_by(JobOffer.id, JobOffer.title, Company.name, Company.url_logo, ContractType.name)
         .order_by(viewers.desc(), JobOffer.id)
-        .limit(5)
     )
     return [dict(row) for row in db.execute(stmt).mappings()]
 
@@ -153,7 +152,7 @@ def get_top_saved_offers(db: Session):
     saves = func.count().label("saves")
     stmt = (select(JobOffer.id, JobOffer.title,
             Company.name.label("company_name"), Company.url_logo,
-            ContractType.name.label("contract_type"), saves)
+            ContractType.name.label("contract_type"), saves.label("count"))
         .select_from(JobOffer)
         .join(Company)
         .outerjoin(ContractType)
@@ -164,7 +163,6 @@ def get_top_saved_offers(db: Session):
             StudentOfferInteraction.saved_at.is_not(None))
         .group_by(JobOffer.id, JobOffer.title, Company.name, Company.url_logo, ContractType.name)
         .order_by(saves.desc(), JobOffer.id)
-        .limit(5)
     )
     return [dict(row) for row in db.execute(stmt).mappings()]
 
@@ -176,7 +174,6 @@ def get_top_companies(db: Session):
         .where(JobOffer.is_confirmed.is_(True), JobOffer.active.is_(True))
         .group_by(Company.id, Company.name, Company.url_website, Company.url_logo)
         .order_by(offer_count.desc(), Company.id)
-        .limit(5)
     )
     return [dict(row) for row in db.execute(stmt).mappings()]
 

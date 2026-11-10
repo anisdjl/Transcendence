@@ -6,7 +6,7 @@
 /*   By: ymoumene <ymoumene@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/09 18:40:10 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/09 11:59:26 by ymoumene         ###   ########.fr       */
+/*   Updated: 2026/11/09 23:05:00 by ymoumene         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -94,6 +94,11 @@ export const resources = {
         loadError: "Impossible de charger les statistiques.",
         rankings: {
           title: "Classements",
+          view: "Classement affiché",
+          limit: "Résultats",
+          all: "Tous",
+          rank: "Rang",
+          shownRows: "Lignes affichées",
           viewed_offers: "Offres les plus consultées",
           saved_offers: "Offres les plus sauvegardées",
           companies: "Entreprises avec le plus d’offres",
@@ -233,13 +238,18 @@ export const resources = {
         activeOffers: "Active offers",
         totalOffers: "Total offers",
         totalUsers: "User accounts",
-        recwentOffers: "Recent offers",
+        recentOffers: "Recent offers",
         offers_one: "Offer",
         offers_other: "Offers",
         loading: "Loading statistics…",
         loadError: "Unable to load statistics.",
         rankings: {
           title: "Rankings",
+          view: "Ranking shown",
+          limit: "Results",
+          all: "All",
+          rank: "Rank",
+          shownRows: "Rows shown",
           viewed_offers: "Most viewed offers",
           saved_offers: "Most saved offers",
           companies: "Companies with the most offers",
@@ -386,6 +396,11 @@ export const resources = {
         loadError: "No se pudieron cargar las estadísticas.",
         rankings: {
           title: "Clasificaciones",
+          view: "Clasificación mostrada",
+          limit: "Resultados",
+          all: "Todos",
+          rank: "Puesto",
+          shownRows: "Filas visibles",
           viewed_offers: "Ofertas más consultadas",
           saved_offers: "Ofertas más guardadas",
           companies: "Empresas con más ofertas",
