@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Cell, Label, Pie, PieChart, Tooltip } from "recharts";
+import { Cell, Label, Legend, Pie, PieChart, Tooltip } from "recharts";
 import type { OfferPerContract } from "../../types/contract";
 
 type ChartPieContractProps = {
@@ -33,7 +33,7 @@ export default function ChartPieContract({ data }: ChartPieContractProps)
       <header className="text-center">
         <h1 className="text-xl font-semibold text-ink">{t("analyticsUi.activeOffers")}</h1>
       </header>
-      <div className="mx-auto h-[280px] w-full max-w-[360px]">
+      <div className="mx-auto h-[340px] w-full max-w-[360px]">
         <PieChart width={360} height={280}>
           <Tooltip
             formatter={(value) => typeof value === "number" ? value.toLocaleString(i18n.resolvedLanguage) : value}
@@ -75,6 +75,16 @@ export default function ChartPieContract({ data }: ChartPieContractProps)
               }}
             />
           </Pie>
+            <Legend
+    verticalAlign="bottom"
+    align="center"
+    iconType="circle"
+    iconSize={10}
+    wrapperStyle={{
+      fontSize: "12px",
+      paddingTop: "16px",
+    }}
+  />
         </PieChart>
       </div>
     </section>

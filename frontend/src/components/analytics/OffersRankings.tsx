@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { AnalyticsRankings } from "../../types/contract";
 import  DropMenu  from "./DropMenu";
+
 import  TableOffersRankings  from "./TableOffersRankings";
 
 type OfferRankingsProps = {
@@ -52,7 +53,7 @@ export default function OfferRankings({ rankings }: OfferRankingsProps)
         </div>
       </header>
       
-      {/* <TableOffersRankings view={view} rows={rows} scrollRef={tableRef} /> */}
+      <TableOffersRankings view={view} rows={rows} scrollRef={tableRef} />
     
     </section>
   );

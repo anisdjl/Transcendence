@@ -4,6 +4,7 @@ import type { AdminAnalytics } from "../../types/contract";
 import ChartPieContract from "../../components/analytics/ChartPieContract";
 import OffersRankings from "../../components/analytics/OffersRankings";
 import StatCard from "../../components/analytics/StatCard";
+import SimpleBarChart from "../../components/analytics/barChart";
 
 export default function DataPage() 
 {
@@ -47,16 +48,35 @@ export default function DataPage()
     </main>
    );
   return (
-    <div className="flex flex-col gap-4">
+    <>
+      <header className="flex min-h-12 flex-wrap items-center justify-between gap-4 mb-10">
+          <h1 className="text-[32px] leading-[45px] font-semibold">
+            {t("pages.AdminDashboard")}
+            </h1>
+             <button type="button" className="inline-flex min-h-15 w-full items-center justify-center rounded bg-primary px-3 py-2 text-sm leading-5 font-medium text-white
+                            focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:w-[250px]">
+                    {t("analyticsUi.exportData")}
+                    {/* ON FERA ICI LE FETCH POUR LES RECHERCHES SAUVEGARDEES */}
+                </button>
+      </header>  
+    <div className="flex flex-col gap-4 mb-8">
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-4">
         <StatCard title={t("analyticsUi.totalOffers")} value={data.stats.total_offers_count} />
         <StatCard title={t("analyticsUi.totalUsers")} value={data.stats.total_users} />
         <StatCard title={t("pages.pendingOffers")} value={data.stats.pending_job_offers} />
         <StatCard title={t("analyticsUi.recentOffers")} value={data.stats.recent_offers_count} />
       </div>
-      <ChartPieContract data={data.offer_per_contract_type} />
+     <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 mb-8">
+        <div className="min-w-0 lg:col-span-2">
+         <SimpleBarChart />
+        </div>
+        <div className="min-w-0 lg:col-span-1">
+        <ChartPieContract data={data.offer_per_contract_type} />
+        </div>
+      </div>
       <OffersRankings rankings={data.rankings} />
     </div>
+    </>
   );
 
 }
