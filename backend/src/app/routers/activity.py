@@ -15,7 +15,7 @@ Websocket endpoints to register activity status.
 
 # rate limiting et taille des message limites
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Annotated, Literal
 
 from fastapi import (
@@ -44,7 +44,7 @@ router = APIRouter(prefix="/api/ws-secure", tags=["ws-secure"])
 class FriendActivityStatus(BaseModel):
     friend_id: int
     status: Literal["offline", "online"]
-    timestamp: datetime = Field(default_factory=datetime.now(datetime.timezone.utc))
+    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.UTC))
     type: Literal["status"] = "status"
 
 
