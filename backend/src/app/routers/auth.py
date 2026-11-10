@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session
 
 from app.dependencies import get_current_user, get_db
 from app.settings import settings
+from src.app.routers.admin import get_current_admin_staff_user
 
 from ..models import StudentProfile, User
 from ..ratelimiting import limiter
@@ -197,6 +198,7 @@ def register_staff(
     user: Register_staff,
     request: Request,
     response: Response,
+    current_user: Annotated[User, Depends(get_current_admin_staff_user)],
     db: Annotated[Session, Depends(get_db)],
 ):
     """Register the new user, check if the email, login is not already used /\
