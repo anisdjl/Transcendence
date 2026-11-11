@@ -80,7 +80,7 @@ async def lifespan(app: FastAPI):
 
     # app.state.ml_model = SentenceTransformer(_MODEL_NAME)
     yield
-    del app.state.ml_model
+    # del app.state.ml_model
 
 
 app = FastAPI(redirect_slashes=True, lifespan=lifespan)
