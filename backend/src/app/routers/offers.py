@@ -177,11 +177,11 @@ def get_saved_offers(
 
 
 # GET - applied offers
-@router.get("/applied", response_model=list[JobOfferOut])
+@router.get("/applied", response_model=list[JobOfferOutStudentDetails])
 def get_applied_offers(
     db: Annotated[Session, Depends(get_db)],
     current_user: Annotated[User, Depends(get_current_user)],
-) -> list[JobOfferOut]:
+) -> list[JobOfferOutStudentDetails]:
     """
     Returns applied offers of the current user.
     """
@@ -193,24 +193,39 @@ def get_applied_offers(
         )
 
     stmt = (
-        select(JobOffer)
+        select(JobOffer, StudentOfferInteraction)
         .options(*job_offer_out_options())
         .join(
             StudentOfferInteraction, JobOffer.id == StudentOfferInteraction.job_offer_id
         )
         .join(StudentProfile, StudentProfile.id == StudentOfferInteraction.student_id)
         .where(
-            StudentProfile.user_id == current_user.id,
-            JobOffer.is_confirmed.is_(True),
+            StudentOfferInteraction.student_id == current_user.student_profile.id,
             StudentOfferInteraction.applied_at.is_not(None),
             StudentOfferInteraction.masked_at.is_(None),
+            JobOffer.is_confirmed.is_(True),
         )
-        .order_by(StudentOfferInteraction.applied_at.desc())
+        .order_by(
+            StudentOfferInteraction.applied_at.desc(),
+            JobOffer.id.desc(),
+        )
     )
 
-    applied_job_offers = db.scalars(stmt).all()
+    rows = db.execute(stmt).all()
 
-    return list(applied_job_offers)
+    items = []
+
+    for offer, interaction in rows:
+        data = JobOfferOut.model_validate(offer).model_dump()
+        items.append(
+            JobOfferOutStudentDetails(
+                **data,
+                is_saved=interaction.saved_at is not None,
+                applied_at=interaction.applied_at,
+            )
+        )
+
+    return items
 
 
 # GET - recommended offers
