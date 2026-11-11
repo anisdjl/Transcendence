@@ -92,6 +92,14 @@ export const resources = {
         offers_other: "Offres",
         loading: "Chargement des statistiques…",
         loadError: "Impossible de charger les statistiques.",
+        filters: {
+          period: "Période",
+          campus: "Campus",
+          allPeriods: "Toute la période",
+          allCampuses: "Tous les campus",
+          allContracts: "Tous les contrats",
+          lastDays: "{{count}} derniers jours",
+        },
         rankings: {
           title: "Classements",
           view: "Classement affiché",
@@ -243,6 +251,14 @@ export const resources = {
         offers_other: "Offers",
         loading: "Loading statistics…",
         loadError: "Unable to load statistics.",
+        filters: {
+          period: "Period",
+          campus: "Campus",
+          allPeriods: "All time",
+          allCampuses: "All campuses",
+          allContracts: "All contracts",
+          lastDays: "Last {{count}} days",
+        },
         rankings: {
           title: "Rankings",
           view: "Ranking shown",
@@ -394,6 +410,14 @@ export const resources = {
         offers_other: "Ofertas",
         loading: "Cargando estadísticas…",
         loadError: "No se pudieron cargar las estadísticas.",
+        filters: {
+          period: "Período",
+          campus: "Campus",
+          allPeriods: "Todo el período",
+          allCampuses: "Todos los campus",
+          allContracts: "Todos los contratos",
+          lastDays: "Últimos {{count}} días",
+        },
         rankings: {
           title: "Clasificaciones",
           view: "Clasificación mostrada",

@@ -5,11 +5,19 @@ import ChartPieContract from "../../components/analytics/ChartPieContract";
 import OffersRankings from "../../components/analytics/OffersRankings";
 import StatCard from "../../components/analytics/StatCard";
 import SimpleBarChart from "../../components/analytics/barChart";
+import FilterBar from "../../components/analytics/FilterBar";
+import type { FilterOption } from "../../components/SearchBar";
 
 export default function DataPage() 
 {
   const { t } = useTranslation();
   const [data, setData] = useState<AdminAnalytics | null>(null);
+  const [filters, setFilters] = useState({
+    days: 0,
+    campus: "",
+    contractTypeId: "",
+  });
+  const [contractOptions, setContractOptions] = useState<FilterOption[]>([]);
   const [loadFailed, setLoadFailed] = useState(false);
 
   useEffect(() =>
@@ -57,7 +65,8 @@ export default function DataPage()
                             focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:w-[250px]">
                     {t("analyticsUi.exportData")}
                     {/* ON FERA ICI LE FETCH POUR LES RECHERCHES SAUVEGARDEES */}
-                </button>
+            </button>
+        <FilterBar filters={filters} contractOptions={contractOptions} campuses={[]} trigger={setFilters} ></FilterBar>
       </header>  
     <div className="flex flex-col gap-4 mb-8">
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-4">

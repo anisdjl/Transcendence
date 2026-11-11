@@ -86,9 +86,7 @@ def get_current_admin_staff_user(
 
 
 @router.get("/dashboard/analytics", response_model=AdminDashboardResponse)
-def update_admin(
-    user: User = Depends(get_current_admin_staff_user), db: Session = Depends(get_db)
-):
+def update_admin(periods: int = 0, campus: str | None = None, contract_type: str | None = None,user: User = Depends(get_current_admin_staff_user), db: Session = Depends(get_db)):
     total_users = db.scalar(select(func.count(User.id)))
     pending_offers_count = db.scalar(
         select(func.count(JobOffer.id)).where(JobOffer.is_confirmed == False)
