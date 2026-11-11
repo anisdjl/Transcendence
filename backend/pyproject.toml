@@ -35,6 +35,7 @@ dependencies = [
     "pydantic-extra-types>=2.11.1",
     "phonenumbers>=9.0.42",
     "asyncpg>=0.32.0",
+    "websockets>=17.4",
 ]
 
 [build-system]

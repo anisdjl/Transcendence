@@ -7,21 +7,25 @@ Routes for job offers.
 - GET /offers/recommended               -> list of job offers
 - GET /offers/{offer_id}/similar-offers -> list of job offers
 - POST /offers/                         -> one created offer
+- PATCH /offers/{offer_id}              -> confirmed offer (or 204 if rejected)
+- DELETE /offers/{offer_id}             -> 204
 
 References:
 - https://fastapi.tiangolo.com/tutorial/bigger-applications/#another-module-with-apirouter
 """
 
+import math
 from datetime import UTC, datetime
 from typing import Annotated
 
-import math
-
-from fastapi import APIRouter, Depends, HTTPException, Request, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
+from ..ratelimiting import limiter
 
-from app.dependencies import CurrentUserDep, get_current_user, get_db
+from app.api.logo.logo import GetLogoUrl
+from app.dependencies import CurrentUserDep, DbDep, get_current_user, get_db
+
 from app.models import (
     Company,
     ContractType,
@@ -36,10 +40,17 @@ from app.models import (
     User,
 )
 from app.reco import hooks
-from app.schemas.offers import JobOfferIn, JobOfferOut, JobOfferOutStudent
 from app.routers.filters import JobOffersFilters, PageResponse
+from app.schemas.offers import (
+    CompanyIn,
+    JobOfferIn,
+    JobOfferOut,
+    JobOfferOutStudent,
+    RefIn,
+)
 from app.services.offers import job_offer_out_options
 from app.services.profile import fetch_by_ids
+from .filters import PageResponse
 
 router = APIRouter(
     prefix="/api/offers", tags=["offers"], responses={404: {"description": "Not found"}}
@@ -140,11 +151,15 @@ def get_offers(
 
 
 # GET - saved offers
-@router.get("/saved", response_model=list[JobOfferOut])
+@router.get("/saved", response_model=PageResponse[JobOfferOut])
+@limiter.limit("10/minute")
 def get_saved_offers(
+    request: Request,
     db: Annotated[Session, Depends(get_db)],
     current_user: Annotated[User, Depends(get_current_user)],
-) -> list[JobOfferOut]:
+	page: int = Query(default=1, ge=1),
+	page_size: int = Query(default=1, ge=1, le=50),
+):
     """
     Returns saved offers of the current user.
     """
@@ -155,6 +170,23 @@ def get_saved_offers(
             detail="Non student users can not get saved offers.",
         )
 
+    base_query = (
+		select(JobOffer.id)
+		.join(
+			StudentOfferInteraction, JobOffer.id == StudentOfferInteraction.job_offer_id
+		)
+		.where(
+			StudentOfferInteraction.student_id == current_user.student_profile.id,
+            JobOffer.is_confirmed.is_(True),
+            StudentOfferInteraction.saved_at.is_not(None),
+            StudentOfferInteraction.masked_at.is_(None),
+		)
+	)
+
+    total_items = db.scalar(select(func.count()).select_from(base_query.subquery()))
+    total_pages = math.ceil(total_items / page_size) if total_items > 0 else 0
+    
+    offset = (page - 1) * page_size
     stmt = (
         select(JobOffer)
         .options(*job_offer_out_options())
@@ -169,56 +201,97 @@ def get_saved_offers(
             StudentOfferInteraction.masked_at.is_(None),
         )
         .order_by(StudentOfferInteraction.saved_at.desc())
+        .offset(offset)
+		.limit(page_size)
     )
 
     saved_job_offers = db.scalars(stmt).all()
 
-    return list(saved_job_offers)
+    return {
+		"items": saved_job_offers,
+		"page": page,
+		"page_size": page_size,
+		"total_items": total_items,
+		"total_pages": total_pages,
+	}
 
 
 # GET - applied offers
-@router.get("/applied", response_model=list[JobOfferOut])
+@router.get("/applied", response_model=PageResponse[JobOfferOut])
+@limiter.limit("10/minute")
 def get_applied_offers(
+    request: Request,
     db: Annotated[Session, Depends(get_db)],
     current_user: Annotated[User, Depends(get_current_user)],
-) -> list[JobOfferOut]:
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=10, ge=1, le=50),
+):
     """
-    Returns applied offers of the current user.
+    Returns paginated applied offers of the current user.
     """
-
     if current_user.student_profile is None:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Non student users can not get applied offers.",
         )
 
+    student_id = current_user.student_profile.id
+
+    base_query = (
+        select(JobOffer.id)
+        .join(
+            StudentOfferInteraction, JobOffer.id == StudentOfferInteraction.job_offer_id
+        )
+        .where(
+            StudentOfferInteraction.student_id == student_id,
+            JobOffer.is_confirmed.is_(True),
+            StudentOfferInteraction.applied_at.is_not(None),
+            StudentOfferInteraction.masked_at.is_(None),
+        )
+    )
+
+    total_items = db.scalar(select(func.count()).select_from(base_query.subquery())) or 0
+    total_pages = math.ceil(total_items / page_size) if total_items > 0 else 0
+
+    offset = (page - 1) * page_size
     stmt = (
         select(JobOffer)
         .options(*job_offer_out_options())
         .join(
             StudentOfferInteraction, JobOffer.id == StudentOfferInteraction.job_offer_id
         )
-        .join(StudentProfile, StudentProfile.id == StudentOfferInteraction.student_id)
         .where(
-            StudentProfile.user_id == current_user.id,
+            StudentOfferInteraction.student_id == student_id,
             JobOffer.is_confirmed.is_(True),
             StudentOfferInteraction.applied_at.is_not(None),
             StudentOfferInteraction.masked_at.is_(None),
         )
         .order_by(StudentOfferInteraction.applied_at.desc())
+        .offset(offset)
+        .limit(page_size)
     )
 
-    applied_job_offers = db.scalars(stmt).all()
+    applied_job_offers = list(db.scalars(stmt).all())
 
-    return list(applied_job_offers)
+    return {
+        "items": applied_job_offers,
+        "page": page,
+        "page_size": page_size,
+        "total_items": total_items,
+        "total_pages": total_pages,
+    }
 
 
 # GET - recommended offers
-@router.get("/recommended", response_model=list[JobOfferOut])
+@router.get("/recommended", response_model=PageResponse[JobOfferOut])
+@limiter.limit("10/minute")
 def get_recommended_offers(
+    request: Request,
     db: Annotated[Session, Depends(get_db)],
     current_user: Annotated[User, Depends(get_current_user)],
-) -> list[JobOfferOut]:
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=10, ge=1, le=50),
+):
     """
     Returns recommended offers of the current user.
     """
@@ -229,17 +302,26 @@ def get_recommended_offers(
             detail="Non student users can not get recommended offers.",
         )
 
-    return hooks.on_get_recommended_jobOffers(
-        db, current_user.student_profile, k=20
-    )
+    items, total_items, total_pages = hooks.on_get_recommended_jobOffers(db, current_user.student_profile, page=page, page_size=page_size)
 
+    return {
+        "items": items,
+        "page": page,
+        "page_size": page_size,
+        "total_itepms": total_items,
+        "total_pages": total_pages,
+    }
 
-@router.get("/{offer_id}/similar-offers", response_model=list[JobOfferOut])
+@router.get("/{offer_id}/similar-offers", response_model=PageResponse[JobOfferOut])
+@limiter.limit("10/minute")
 def get_similar_offers(
+    request: Request,
     offer_id: int,
     db: Annotated[Session, Depends(get_db)],
     current_user: Annotated[User, Depends(get_current_user)],
-) -> list[JobOffer]:
+	page: int = Query(default=1, ge=1),
+	page_size: int = Query(default=1, ge=1, le=50),
+):
     """
     Returns offers similar to `offer_id`, excluding the ones the current
     student already saved or applied for.
@@ -256,18 +338,47 @@ def get_similar_offers(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Offer not found"
         )
+    
+    offers = hooks.on_get_similar_jobOffers(db, job_offer, current_user.student_profile.id, k=5)
 
-    return hooks.on_get_similar_jobOffers(
-        db, job_offer, current_user.student_profile.id, k=5
-    )
+    items, total_items, total_pages = hooks.on_get_similar_jobOffers(
+		db,
+		job_offer,
+		current_user.student_profile,
+		page=page,
+		page_size=page_size,
+	)
+
+    return {
+		"items": items,
+		"page": page,
+		"page_size": page_size,
+		"total_items": total_items,
+		"total_pages": total_pages,
+	}
+
+    items = []
+
+    for offer in offers:
+        data = JobOfferOut.model_validate(offer).model_dump()
+        items.append(
+            JobOfferOutStudent(
+                **data,
+                is_saved = offer.id in saved_ids
+            )
+        )
+
+    return items
 
 
 @router.get("/{offer_id}")
+@limiter.limit("10/minute")
 def get_job_offer_by_id(
+    request: Request,
     offer_id: int,
     db: Annotated[Session, Depends(get_db)],
     current_user: Annotated[User, Depends(get_current_user)],
-) -> JobOfferOut:
+) -> JobOfferOutStudent:
     if current_user.student_profile is None:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -278,7 +389,20 @@ def get_job_offer_by_id(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Offer not found"
         )
-    return job_offer
+
+    saved_at = db.scalar(
+        select(StudentOfferInteraction.saved_at).where(
+            StudentOfferInteraction.student_id == current_user.student_profile.id,
+            StudentOfferInteraction.job_offer_id == offer_id,
+        )
+    )
+
+    data = JobOfferOut.model_validate(job_offer).model_dump()
+
+    return JobOfferOutStudent(
+        **data,
+        is_saved=saved_at is not None,
+    )
 
 
 # -------------------------------------------------------------- #
@@ -286,14 +410,54 @@ def get_job_offer_by_id(
 # -------------------------------------------------------------- #
 
 # Relationship name on JobOffer, model, label for the error message.
+# `company` is handled apart by _resolve_company (it can be a new company).
 _OFFER_REFERENCES = (
-    ("company", Company, "company"),
     ("location", Location, "location"),
     ("job_role", JobRole, "job role"),
     ("contract_type", ContractType, "contract type"),
     ("experience", Experience, "experience"),
 )
-_REFERENCE_FIELDS = {field for field, _, _ in _OFFER_REFERENCES}
+_REFERENCE_FIELDS = {field for field, _, _ in _OFFER_REFERENCES} | {"company"}
+
+
+def _resolve_company(db: Session, company: RefIn | CompanyIn) -> Company:
+    """
+    Returns the company of the offer.
+
+    - RefIn: the existing company, 422 if it does not exist.
+    - CompanyIn: an existing company with the same siren (or the same name,
+      case-insensitive), otherwise a new company. The new company is not
+      added to the session: it is saved with the offer, in the same commit.
+    """
+
+    if isinstance(company, RefIn):
+        row = db.get(Company, company.id)
+        if row is None:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="Unknown company id",
+            )
+        return row
+
+    if company.siren is not None:
+        existing = db.scalar(select(Company).where(Company.siren == company.siren))
+    else:
+        existing = db.scalar(
+            select(Company)
+            .where(func.lower(Company.name) == company.name.lower())
+            .order_by(Company.id)
+            .limit(1)
+        )
+    if existing is not None:
+        return existing
+
+    website = str(company.url_website) if company.url_website else None
+    return Company(
+        name=company.name,
+        siren=company.siren,
+        url_website=website,
+        url_logo=GetLogoUrl(company.name, website),
+    )
 
 
 def _load_offer_references(db: Session, offer: JobOfferIn) -> dict:
@@ -319,6 +483,7 @@ def _load_offer_references(db: Session, offer: JobOfferIn) -> dict:
 
 
 @router.post("/", response_model=JobOfferOut, status_code=status.HTTP_201_CREATED)
+@limiter.limit("10/minute")
 def create_job_offer(
     offer: JobOfferIn,
     db: Annotated[Session, Depends(get_db)],
@@ -334,6 +499,7 @@ def create_job_offer(
     db_offer = JobOffer(
         **offer.model_dump(exclude=_REFERENCE_FIELDS | {"skills", "application_url"}),
         **_load_offer_references(db, offer),
+        company=_resolve_company(db, offer.company),
         application_url=str(offer.application_url),
         submitted_by_user_id=current_user.id,
         is_confirmed=False,
@@ -363,5 +529,92 @@ def create_job_offer(
 
 
 # -------------------------------------------------------------- #
+# Staff-only helpers                                             #
+# -------------------------------------------------------------- #
+
+def _get_offer_as_staff(offer_id: int, db: Session, user: User) -> JobOffer:
+    """Checks that the user is staff, then returns the offer or raises 404."""
+
+    if user.role not in ("staff", "admin"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not allowed"
+        )
+
+    offer = db.get(JobOffer, offer_id)
+    if offer is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Offer not found"
+        )
+    return offer
+
+
+def _delete_offer(offer: JobOffer, db: Session, request: Request) -> Response:
+    db.delete(offer)
+    db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+# -------------------------------------------------------------- #
+# Patch a job offer (staff only)                                 #
+# -------------------------------------------------------------- #
+
+@router.patch(
+    "/{offer_id}",
+    response_model=JobOfferOut,
+    responses={204: {"description": "Offer rejected and deleted"}},
+)
+def validate_offer(
+    offer_id: int,
+    is_confirmed: Annotated[bool, Query()],
+    request: Request,
+    db: DbDep,
+    user: CurrentUserDep,
+):
+    """
+    Validates (is_confirmed=true) or rejects (is_confirmed=false) a pending offer.
+
+    A rejected offer is deleted. Only a staff member can do it.
+    """
+
+    offer = _get_offer_as_staff(offer_id, db, user)
+
+    if offer.is_confirmed:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Offer already confirmed"
+        )
+
+    if not is_confirmed:
+        return _delete_offer(offer, db, request)
+
+    offer.is_confirmed = True
+    db.commit()
+
+    return db.scalars(
+        select(JobOffer)
+        .where(JobOffer.id == offer_id)
+        .options(*job_offer_out_options())
+    ).one()
+
+
+# -------------------------------------------------------------- #
 # Deletion of a job offer (staff only)                           #
 # -------------------------------------------------------------- #
+
+@router.delete("/{offer_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_offer(
+    offer_id: int,
+    request: Request,
+    db: DbDep,
+    user: CurrentUserDep,
+) -> Response:
+    """
+    Deletes an offer (confirmed or not).
+
+    Only staff members can delete an offer.
+    """
+
+    offer = _get_offer_as_staff(offer_id, db, user)
+    return _delete_offer(offer, db, request)

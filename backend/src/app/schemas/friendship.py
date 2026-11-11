@@ -3,6 +3,7 @@ Pydantic schemas for friendship.
 """
 from datetime import datetime
 from decimal import Decimal
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
@@ -45,5 +46,6 @@ class StudentFriendOut(BaseModel):
     bio: str | None = None
     level: Decimal
     campus: str
-    # online status
+    # Not stored in db: filled by the route from the presence registry.
+    status: Literal["online", "offline"] = "offline"
     # Infos about the badges, xp for the leaderboard
