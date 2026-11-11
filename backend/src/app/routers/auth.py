@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session
 
 from app.dependencies import get_current_user, get_db
 from app.settings import settings
+from src.app.routers.admin import get_current_admin_staff_user
 
 from ..models import StudentProfile, User
 from ..ratelimiting import limiter
@@ -197,6 +198,7 @@ def register_staff(
     user: Register_staff,
     request: Request,
     response: Response,
+    current_user: Annotated[User, Depends(get_current_admin_staff_user)],
     db: Annotated[Session, Depends(get_db)],
 ):
     """Register the new user, check if the email, login is not already used /\
@@ -573,6 +575,36 @@ def enable_2af(
 
     return {"message": "2fa enabled successfully"}
 
+@router.post("/2fa/disable")
+@limiter.limit("10/minute")
+def disable_2af(
+    payload: Verfiy2FARequest,
+    request: Request,
+    db: Annotated[Session, Depends(get_db)],
+    user: Annotated[User, Depends(get_current_user)],
+):
+    if not user.a2f:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="No pending 2fa configuration",
+        )
+
+    if user.is_a2f_enabled == False:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="2fa is already disable",
+        )
+
+    totp = pyotp.TOTP(user.a2f)
+
+    if not totp.verify(payload.code, valid_window=1):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid or expired token",
+        )
+    user.is_a2f_enabled = False
+    db.commit()
+    return {"message": "2fa disable successfully"}
 
 @router.post("/logout")
 @limiter.limit("10/minute")
