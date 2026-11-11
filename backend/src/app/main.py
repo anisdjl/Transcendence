@@ -17,6 +17,7 @@ from app.ratelimiting import limiter
 
 from .ratelimiting import limiter
 from .routers import (
+    activity,
     admin,
     auth,
     filters,
@@ -57,7 +58,7 @@ app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=["https://localhost:2443"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -73,3 +74,4 @@ app.include_router(profile.router)
 app.include_router(offers.router)
 app.include_router(filters.router)
 app.include_router(friendship.router)
+app.include_router(activity.router)

@@ -11,10 +11,16 @@ _This project has been created as part of the 42 curriculum by adjelili, aroulan
 ```shell
 cp .env.example .env \
 && mkdir -p secrets \
+&& cp smtp.env.example secrets/smtp.env \
+&& chmod 644 secrets/smtp.env \
 && openssl rand -hex 32 > secrets/postgres_password.txt \
 && chmod 644 secrets/postgres_password.txt \
 && openssl rand -hex 32 > secrets/vault_token.txt \
-&& chmod 644 secrets/vault_token.txt
+&& chmod 644 secrets/vault_token.txt \
+&& openssl rand -hex 32 > secrets/vault_admin.txt \
+&& chmod 644 secrets/vault_admin.txt \
+&& openssl rand -hex 32 > secrets/init_role_id.txt \
+&& chmod 644 secrets/init_role_id.txt
 ```
 
 To put the db password already in the volume:

@@ -11,6 +11,7 @@ from fastapi import (
     HTTPException,
     Response,
     status,
+    Request,
 )
 from fastapi.encoders import jsonable_encoder
 from jwt.exceptions import PyJWTError
@@ -18,7 +19,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-
+from ..ratelimiting import limiter
 from ..dependencies import get_current_user
 from ..models import StudentProfile, User
 from ..services.email import (
@@ -32,7 +33,9 @@ router = APIRouter(prefix="/api/gdpr", tags=["rgpd"])
 
 
 @router.get("/export")
+@limiter.limit("10/minute")
 def export_data(
+    request: Request,
     user: Annotated[User, Depends(get_current_user)],
     background_tasks: BackgroundTasks,
     db: Annotated[Session, Depends(get_db)],
@@ -103,8 +106,9 @@ def create_token_delete(user: User) -> str:
 
 
 @router.post("/delete-data")
+@limiter.limit("10/minute")
 def delete_user_data(
-    user: Annotated[User, Depends(get_current_user)], background_tasks: BackgroundTasks
+    request: Request, user: Annotated[User, Depends(get_current_user)], background_tasks: BackgroundTasks
 ):
     token = create_token_delete(user)
     background_tasks.add_task(send_email_delete, user.email, token)
@@ -113,7 +117,9 @@ def delete_user_data(
 
 
 @router.post("/confirm-delete-data")
+@limiter.limit("10/minute")
 def confirm_delete(
+    request: Request,
     response: Response,
     payload: str,
     user: Annotated[User, Depends(get_current_user)],
