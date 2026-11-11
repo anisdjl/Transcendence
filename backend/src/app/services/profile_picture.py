@@ -1,15 +1,26 @@
 """
 Profile picture storage helpers: reading uploads, validating and re-encoding
-images, and removing files from disk.
+images, saving them for a user, importing the 42 avatar, and removing files.
 """
 
+import logging
 from io import BytesIO
 from pathlib import Path
+from urllib.parse import urlparse
+from uuid import uuid4
 
+import httpx
 from fastapi import HTTPException, UploadFile, status
 from PIL import Image, ImageOps, UnidentifiedImageError
+from sqlalchemy.orm import Session
+from starlette.concurrency import run_in_threadpool
+
+from app.models import User
+
+logger = logging.getLogger(__name__)
 
 PATH_PROFILE_PICTURE = Path("/app/downloads/profile-picture")
+FORTY_TWO_AVATAR_HOST_SUFFIX = ".intra.42.fr"
 
 MAX_SIZE = 5 * 1024 * 1024
 MAX_DIMENSION = 512
@@ -99,3 +110,80 @@ def remove_profile_picture_file(filename: str | None) -> None:
         (PATH_PROFILE_PICTURE / filename).unlink(missing_ok=True)
     except OSError:
         pass
+
+
+def save_profile_picture(user: User, data: bytes, db: Session) -> None:
+    """
+    Validate and re-encode `data`, store it as the user's new profile picture
+    and delete the previous file.
+
+    If anything fails before the commit, the new file is cleaned up and the
+    user keeps their previous picture.
+    """
+    image_bytes, ext = process_image(data)
+
+    filename = f"{uuid4()}{ext}"
+    dest = PATH_PROFILE_PICTURE / filename
+    old_filename = user.profile_picture
+
+    try:
+        dest.write_bytes(image_bytes)
+        user.profile_picture = filename
+        db.commit()
+    except Exception:
+        db.rollback()
+        dest.unlink(missing_ok=True)
+        raise
+    remove_profile_picture_file(old_filename)
+
+
+def _forty_two_avatar_url(profile: dict) -> str | None:
+    """Pick the avatar URL from a /v2/me payload, only if it is a 42 HTTPS URL."""
+    image = profile.get("image") or {}
+    url = (image.get("versions") or {}).get("large") or image.get("link")
+    if not isinstance(url, str):
+        return None
+
+    parsed = urlparse(url)
+    host = parsed.hostname or ""
+    if parsed.scheme != "https" or not host.endswith(FORTY_TWO_AVATAR_HOST_SUFFIX):
+        return None
+    return url
+
+
+async def _download_limited(
+    client: httpx.AsyncClient, url: str, max_size: int = MAX_SIZE
+) -> bytes | None:
+    """Stream a download and give up as soon as it exceeds `max_size`."""
+    async with client.stream("GET", url, timeout=5.0) as res:
+        if res.status_code != 200:
+            return None
+        buffer = bytearray()
+        async for chunk in res.aiter_bytes():
+            buffer += chunk
+            if len(buffer) > max_size:
+                return None
+        return bytes(buffer)
+
+
+async def import_42_profile_picture(
+    client: httpx.AsyncClient, profile: dict, user: User, db: Session
+) -> None:
+    """
+    Best-effort import of the 42 avatar as the user's profile picture.
+    Never raises: a failure here must not block the login.
+    """
+    if user.profile_picture is not None:
+        return
+    url = _forty_two_avatar_url(profile)
+    if url is None:
+        return
+
+    try:
+        data = await _download_limited(client, url)
+        if data is None:
+            logger.warning("42 avatar download refused or failed for user %s", user.id)
+            return
+        await run_in_threadpool(save_profile_picture, user, data, db)
+    except Exception:
+        logger.warning("could not import 42 avatar for user %s", user.id, exc_info=True)

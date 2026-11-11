@@ -2,8 +2,6 @@
 Endpoints related to the user's profile picture.
 """
 
-from uuid import uuid4
-
 from fastapi import APIRouter, HTTPException, UploadFile, status
 from fastapi.responses import FileResponse
 
@@ -11,15 +9,15 @@ from app.dependencies import CurrentUserDep, DbDep
 from app.services.profile_picture import (
     EXT_TO_MIME,
     PATH_PROFILE_PICTURE,
-    process_image,
     read_upload_limited,
     remove_profile_picture_file,
+    save_profile_picture,
 )
 
 router = APIRouter(prefix="/api/profile-picture", tags=["files"])
 
 
-@router.patch("", status_code=status.HTTP_204_NO_CONTENT)
+@router.put("", status_code=status.HTTP_204_NO_CONTENT)
 def upload_profile_picture(
     file: UploadFile,
     user: CurrentUserDep,
@@ -29,21 +27,7 @@ def upload_profile_picture(
     Uploads a new profile picture (replaces the previous one).
     """
     raw = read_upload_limited(file)
-    image_bytes, ext = process_image(raw)
-
-    filename = f"{uuid4()}{ext}"
-    dest = PATH_PROFILE_PICTURE / filename
-    old_filename = user.profile_picture
-
-    try:
-        dest.write_bytes(image_bytes)
-        user.profile_picture = filename
-        db.commit()
-    except Exception:
-        db.rollback()
-        dest.unlink(missing_ok=True)
-        raise
-    remove_profile_picture_file(old_filename)
+    save_profile_picture(user, raw, db)
 
 
 # Ajouter la pp a tous les endpoints qui renvoie un profil utilisateur ou student ?

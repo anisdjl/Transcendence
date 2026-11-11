@@ -21,6 +21,7 @@ from app.settings import settings
 
 from ..models import StudentProfile, User
 from ..ratelimiting import limiter
+from ..services.profile_picture import import_42_profile_picture
 
 FORTY_TWO_URL_ME = "https://api.intra.42.fr/v2/me"
 FORTY_TWO_TOKEN_URL = "https://api.intra.42.fr/oauth/token"
@@ -471,6 +472,8 @@ async def login_with_42(
             db.add(user)
             db.commit()
             db.refresh(user)
+
+            await import_42_profile_picture(client, data, user, db)
 
         if user.is_a2f_enabled:
             tmp_token = create_access_token(
