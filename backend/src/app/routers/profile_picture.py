@@ -2,26 +2,22 @@
 Endpoints related to the user's profile picture.
 """
 
-from pathlib import Path
 from uuid import uuid4
-from fastapi import APIRouter, File, UploadFile, HTTPException, status, Response
+
+from fastapi import APIRouter, HTTPException, UploadFile, status
 from fastapi.responses import FileResponse
 
 from app.dependencies import CurrentUserDep, DbDep
+from app.services.profile_picture import (
+    EXT_TO_MIME,
+    PATH_PROFILE_PICTURE,
+    process_image,
+    read_upload_limited,
+    remove_profile_picture_file,
+)
 
-router=APIRouter(prefix="/api/profile-picture", tags=["files"])
+router = APIRouter(prefix="/api/profile-picture", tags=["files"])
 
-PATH_PROFILE_PICTURE = Path("/app/downloads/profile-picture")
-MAX_SIZE = 5000000
-extension: dict = {
-     "image/png" : ".png",
-     "image/jpeg" : ".jpeg"
-}
-
-r_extension: dict[str, str] = {
-    ".png": "image/png",
-    ".jpeg": "image/jpeg",
-}
 
 @router.patch("")
 def upload_profile_picture(
@@ -30,39 +26,24 @@ def upload_profile_picture(
     db: DbDep
 ) -> None:
     """
-    Uploads a new profile picture.
-
-    Question: should we make POST and PATCH or just PATCH ?
+    Uploads a new profile picture (replaces the previous one).
     """
+    raw = read_upload_limited(file)
+    image_bytes, ext = process_image(raw)
 
-    if file.content_type not in (extension):
-        raise HTTPException(
-            status_code=415,
-            detail="unsupported media type"
-        )
-    elif file.size is not None and file.size > MAX_SIZE:
-        raise HTTPException(
-            status_code=413,
-            detail=f"the file must not exceed {MAX_SIZE / 1000000}MB"
-        )
-
-    file.filename = f"{uuid4()}{extension[file.content_type]}"
-    dest = PATH_PROFILE_PICTURE / file.filename
-    old_profile_picture = None
-    if user.profile_picture:
-        old_profile_picture = PATH_PROFILE_PICTURE / user.profile_picture
+    filename = f"{uuid4()}{ext}"
+    dest = PATH_PROFILE_PICTURE / filename
+    old_filename = user.profile_picture
 
     try:
-        with open(dest, "wb") as cout:
-            cout.write(file.file.read())
-        user.profile_picture = file.filename
+        dest.write_bytes(image_bytes)
+        user.profile_picture = filename
         db.commit()
     except Exception:
         db.rollback()
         dest.unlink(missing_ok=True)
         raise
-    if old_profile_picture is not None:
-        old_profile_picture.unlink(missing_ok=True)
+    remove_profile_picture_file(old_filename)
 
 
 # Ajouter la pp a tous les endpoints qui renvoie un profil utilisateur ou student ?
@@ -71,24 +52,23 @@ def upload_profile_picture(
 
 
 @router.get("")
-def get_cv(
+def get_profile_picture(
     user: CurrentUserDep,
-) -> FileResponse | Response:
+) -> FileResponse:
+    not_found = HTTPException(
+        status_code=status.HTTP_404_NOT_FOUND,
+        detail="the user does not have a profile picture",
+    )
     if user.profile_picture is None:
-        return Response(
-            status_code=status.HTTP_204_NO_CONTENT,
-            detail="the user does not have a profile picture")
+        raise not_found
 
     dest = PATH_PROFILE_PICTURE / user.profile_picture
     if not dest.is_file():
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,  # Is this the right code?
-            detail="not found"
-        )
+        raise not_found
     picture_extension = dest.suffix.lower()
     return FileResponse(
         path=dest,
-        media_type=f"{r_extension[picture_extension]}",
+        media_type=EXT_TO_MIME[picture_extension],
         filename=f"profile_picture{picture_extension}")
 
 
@@ -96,13 +76,12 @@ def get_cv(
 def delete_profile_picture(
     user: CurrentUserDep,
     db: DbDep
-) -> Response:
+) -> None:
     if user.profile_picture is None:
-        return None
+        return
 
-    dest = PATH_PROFILE_PICTURE / user.profile_picture
-    dest.unlink(missing_ok=True)
+    old_filename = user.profile_picture
     user.profile_picture = None
     db.commit()
-    return None
-
+    remove_profile_picture_file(old_filename)
+    return

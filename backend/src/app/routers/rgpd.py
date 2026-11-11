@@ -26,6 +26,7 @@ from ..services.email import (
     send_email_delete,
     send_email_export,
 )
+from ..services.profile_picture import remove_profile_picture_file
 from .auth import settings
 
 router = APIRouter(prefix="/api/gdpr", tags=["rgpd"])
@@ -143,6 +144,7 @@ def confirm_delete(
     )
 
     tmp_eamil = user.email
+    profile_picture = user.profile_picture
 
     db.execute(delete(User).where(User.id == user.id))
     db.commit()
@@ -152,6 +154,8 @@ def confirm_delete(
             os.remove(cv_path)
         except OSError:
             pass            
+
+    remove_profile_picture_file(profile_picture)
 
     background_tasks.add_task(send_email_confirm_delete, tmp_eamil)
 

@@ -18,7 +18,7 @@ class User(Base):
 
     login: Mapped[str] = mapped_column(unique=True, index=True)
     email: Mapped[str] = mapped_column(unique=True, index=True)
-    profile_picture: Mapped[str | None] = mapped_column(unique=True, index=True)
+    profile_picture: Mapped[str | None] = mapped_column()
     role: Mapped[str] = mapped_column(index=True)
     password_hash: Mapped[str | None] = mapped_column()
     a2f: Mapped[str | None] = mapped_column()
