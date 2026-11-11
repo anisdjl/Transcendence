@@ -294,10 +294,6 @@ def on_jobOffer_update(jobOffer: JobOffer, request: Request):
     create_offer_embedding(jobOffer, request)
 
 
-def on_jobOffer_delete(jobOffer: JobOffer, request: Request):
-    pass
-
-
 def on_get_similar_jobOffers(
     session: Session, jobOffer: JobOffer, student_id: int, page: int = 1, page_size: int = 5,
 	max_candidatures: int = 50

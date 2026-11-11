@@ -17,6 +17,7 @@ from app.ratelimiting import limiter
 
 from .ratelimiting import limiter
 from .routers import (
+    activity,
     admin,
     auth,
     filters,
@@ -73,3 +74,4 @@ app.include_router(profile.router)
 app.include_router(offers.router)
 app.include_router(filters.router)
 app.include_router(friendship.router)
+app.include_router(activity.router)
