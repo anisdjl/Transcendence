@@ -19,7 +19,7 @@ from app.services.profile_picture import (
 router = APIRouter(prefix="/api/profile-picture", tags=["files"])
 
 
-@router.patch("")
+@router.patch("", status_code=status.HTTP_204_NO_CONTENT)
 def upload_profile_picture(
     file: UploadFile,
     user: CurrentUserDep,
@@ -84,4 +84,3 @@ def delete_profile_picture(
     user.profile_picture = None
     db.commit()
     remove_profile_picture_file(old_filename)
-    return
