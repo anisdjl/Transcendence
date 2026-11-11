@@ -93,6 +93,21 @@ class RefIn(BaseModel):
     id: int
 
 
+class CompanyIn(BaseModel):
+    """
+    A company that may not exist yet (no `id`).
+
+    The server reuses an existing company with the same siren (or the same
+    name, case-insensitive), otherwise it creates a new one.
+    """
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    name: Annotated[str, Field(min_length=1, max_length=120)]
+    url_website: HttpUrl | None = None
+    siren: Annotated[str | None, Field(pattern=r"^[0-9]{9}$")] = None
+
+
 class JobSkillIn(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
@@ -105,7 +120,8 @@ class JobOfferIn(BaseModel):
     Data that a user (student or staff) sends to submit a new offer.
 
     Relationships use the same shape as JobOfferOut: the server reads only
-    their `id` and loads the rows from the database.
+    their `id` and loads the rows from the database. `company` can also be
+    a new company (CompanyIn, without `id`).
 
     The server sets: submitted_by_user_id, is_confirmed, active,
     published_at, closed_at, created_at, updated_at.
@@ -113,7 +129,9 @@ class JobOfferIn(BaseModel):
 
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
-    company: RefIn
+    # RefIn first: a payload with an `id` is a reference (extra fields
+    # ignored), a payload without `id` is a new company.
+    company: RefIn | CompanyIn
     location: RefIn | None = None
     job_role: RefIn | None = None
     contract_type: RefIn | None = None
@@ -209,4 +227,5 @@ class JobOfferOutStudent(JobOfferOut):
     schema describes data already in the DB, so a stricter rule here could
     only turn an existing row into a 500 error.
     """
-    is_saved: bool
+
+    is_saved:bool

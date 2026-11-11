@@ -186,6 +186,7 @@ def test_get_offer(student_client, make_offer, company):
         "id": company.id,
         "name": company.name,
         "url_website": company.url_website,
+        "url_logo": company.url_logo,
     }
 
 

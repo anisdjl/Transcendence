@@ -17,6 +17,19 @@ from app.ratelimiting import limiter
 
 from .routers import admin,auth, files, filters, friendship, interaction, offers, password, users, profile, rgpd
 from .ratelimiting import limiter
+from .routers import (
+    activity,
+    admin,
+    auth,
+    filters,
+    friendship,
+    interaction,
+    offers,
+    password,
+    profile,
+    rgpd,
+    users,
+)
 
 _MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 
@@ -62,3 +75,4 @@ app.include_router(profile.router)
 app.include_router(offers.router)
 app.include_router(filters.router)
 app.include_router(friendship.router)
+app.include_router(activity.router)

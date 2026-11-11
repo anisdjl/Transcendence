@@ -59,15 +59,17 @@ export default function DataPage()
     <>
       <header className="flex min-h-12 flex-wrap items-center justify-between gap-4 mb-10">
           <h1 className="text-[32px] leading-[45px] font-semibold">
-            {t("pages.AdminDashboard")}
-            </h1>
+            {t("pages.analytics")}
+        </h1>
+        
              <button type="button" className="inline-flex min-h-15 w-full items-center justify-center rounded bg-primary px-3 py-2 text-sm leading-5 font-medium text-white
                             focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:w-[250px]">
                     {t("analyticsUi.exportData")}
                     {/* ON FERA ICI LE FETCH POUR LES RECHERCHES SAUVEGARDEES */}
             </button>
-        <FilterBar filters={filters} contractOptions={contractOptions} campuses={[]} trigger={setFilters} ></FilterBar>
       </header>  
+      <FilterBar filters={filters} contractOptions={contractOptions} campuses={[]} trigger={setFilters} ></FilterBar>
+      
     <div className="flex flex-col gap-4 mb-8">
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-4">
         <StatCard title={t("analyticsUi.totalOffers")} value={data.stats.total_offers_count} />

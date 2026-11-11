@@ -6,7 +6,7 @@
 /*   By: ymoumene <ymoumene@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/09 12:01:19 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/04 15:03:38 by ymoumene         ###   ########.fr       */
+/*   Updated: 2026/11/07 12:29:57 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,6 +24,7 @@ import AuthCallbackPage from "../pages/AuthCallbackPage";
 import PendingPage from "../pages/admin/PendingPage";
 import DataPage from "../pages/admin/DataPage";
 
+import SavedOffersPage from "../pages/SavedOffersPage";
 
 
 type PagePlaceholderProps = {
@@ -64,11 +65,6 @@ export const router = createBrowserRouter([
                 handle: pageHandle("pages.offers"),
             },
             {
-                path: "offers/:offerId",
-                element: <OfferDetailsPage />,
-                handle: pageHandle("pages.offers"),
-            },
-            {
                 path: "login",
                 element: <LoginPage />,
                 handle: pageHandle("pages.login"),
@@ -87,8 +83,13 @@ export const router = createBrowserRouter([
                 element: <RequireAuth />,
                 children: [
                     {
+                        path: "offers/:offerId",
+                        element: <OfferDetailsPage />,
+                        handle: pageHandle("pages.offers"),
+                    },
+                    {
                         path: "saved",
-                        element: <PagePlaceholder titleKey="pages.saved" />,
+                        element: <SavedOffersPage />,
                         handle: pageHandle("pages.saved"),
                     },
                     {
