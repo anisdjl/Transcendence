@@ -26,6 +26,7 @@ from .routers import (
     offers,
     password,
     profile,
+    profile_picture,
     rgpd,
     users,
 )
@@ -75,3 +76,4 @@ app.include_router(offers.router)
 app.include_router(filters.router)
 app.include_router(friendship.router)
 app.include_router(activity.router)
+app.include_router(profile_picture.router)

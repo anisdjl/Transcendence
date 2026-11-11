@@ -49,6 +49,7 @@ services:
       - ./backend/alembic:/app/alembic
       - ./backend/alembic.ini:/app/alembic.ini
       - cv_files_volume:/app/downloads/cv
+      - profile_pictures_volume:/app/downloads/profile-picture
       - vault_agora:/shared
       - ./secrets:/vault/certs:ro
     depends_on:

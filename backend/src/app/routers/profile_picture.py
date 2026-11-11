@@ -89,7 +89,7 @@ def get_cv(
     return FileResponse(
         path=dest,
         media_type=f"{r_extension[picture_extension]}",
-        filename=f"profile_picture_{user.first_name + picture_extension}")
+        filename=f"profile_picture{picture_extension}")
 
 
 @router.delete("", status_code=status.HTTP_204_NO_CONTENT)
@@ -98,14 +98,11 @@ def delete_profile_picture(
     db: DbDep
 ) -> Response:
     if user.profile_picture is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="no profile picture found"
-        )
+        return None
 
     dest = PATH_PROFILE_PICTURE / user.profile_picture
     dest.unlink(missing_ok=True)
     user.profile_picture = None
     db.commit()
-    return Response(status_code=status.HTTP_204_NO_CONTENT, detail="no content")
+    return None
 
