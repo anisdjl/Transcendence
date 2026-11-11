@@ -312,19 +312,19 @@ def get_job_offer_by_id(
         )
     )
 
-	is_saved = false
-	applied_at = None
+    is_saved = False
+    applied_at = None
 
-	if interaction is not None:
-		is_saved = interaction.saved_at is not None
-		applied_at = interaction.applied_at
+    if interaction is not None:
+        is_saved = interaction.saved_at is not None
+        applied_at = interaction.applied_at
 
     data = JobOfferOut.model_validate(job_offer).model_dump()
 
     return JobOfferOutStudentDetails(
         **data,
         is_saved=is_saved,
-		applied_at=applied_at,
+        applied_at=applied_at,
     )
 
 
