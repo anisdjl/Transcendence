@@ -323,7 +323,11 @@ def verify_2fa_code(
         data={"sub": str(user.id)},
     )
     response.delete_cookie(key="temp_auth_token")
-
+    
+    if getattr(user, "student_profile", None):
+        update_daily_presence(db, user.student_profile.id)
+        db.commit()
+    
     response.set_cookie(
         key="access_token",
         value=access_token,
