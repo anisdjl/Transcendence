@@ -14,6 +14,7 @@ from app.schemas.interaction import (
     StudentOfferInteractionOut,
     StudentOfferInteractionUpdate,
 )
+from app.services.game import add_xp, create_award_if_not_present
 
 router = APIRouter(
     prefix="/api/interaction",
@@ -52,7 +53,11 @@ def patch_interaction(
         job_offer,
         interaction.model_dump(exclude_unset=True, exclude={"job_offer_id"}),
     )
-
+    
+    if db_interaction.applied_at is not None:
+        add_xp(db, current_user.student_profile.id, 50)
+        create_award_if_not_present(db, current_user.student_profile.id, "FIRST_APPLY")
+    
     db.commit()
     db.refresh(db_interaction)
 

@@ -12,6 +12,7 @@ class VaultSmtpSecrets(BaseModel):
     smtp_password: str
     uid_api_42: str
     secrets_key_42: str
+    admin_password: str
 
 class VaultDbSecrets(BaseModel):
     username: str

@@ -100,7 +100,8 @@ else
             smtp_user="$SMTP_USER" \
             smtp_password="$SMTP_PASSWORD" \
             uid_api_42="$UID_API_42" \
-            secrets_key_42="$SECRETS_KEY_42"
+            secrets_key_42="$SECRETS_KEY_42" \
+            admin_password="$(cat /run/secrets/vault_admin)"
 
         echo "[DEBUG] Envoie reussis"
     else
