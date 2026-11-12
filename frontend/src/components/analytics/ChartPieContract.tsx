@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Cell, Label, Legend, Pie, PieChart, Tooltip } from "recharts";
-import type { OfferPerContract } from "../../types/contract";
+import type { OfferPerContract } from "../../types/dashBoard";
 
 type ChartPieContractProps = {
   data: OfferPerContract[];

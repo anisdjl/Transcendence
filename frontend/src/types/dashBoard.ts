@@ -44,4 +44,5 @@ export type AdminAnalytics = {
     offer_per_contract_type: OfferPerContract[];
     rankings: AnalyticsRankings;
     daily_visit: DailyVisit[];
+    all_campuses: string[];
 };

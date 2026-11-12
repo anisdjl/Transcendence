@@ -78,7 +78,7 @@ export default function PendingPage()
     }
     return (
         <>        
-            <header className="flex min-h-12 flex-wrap items-center justify-between gap-4">
+            <header className="flex min-h-12 flex-wrap items-center justify-between gap-4 mb-4">
                 <h1 className="text-[32px] leading-[45px] font-semibold">
                     {t("pages.pendingOffers")}
                 </h1>

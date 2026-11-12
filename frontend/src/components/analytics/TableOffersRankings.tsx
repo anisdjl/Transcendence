@@ -1,6 +1,6 @@
 import type { Ref } from "react";
 import { useTranslation } from "react-i18next";
-import type { AnalyticsRankings } from "../../types/contract";
+import type { AnalyticsRankings } from "../../types/dashBoard";
 import Logo from "../Logo";
 
 type TableOffersRankingsProps = {

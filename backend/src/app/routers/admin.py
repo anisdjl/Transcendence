@@ -1,8 +1,9 @@
 from app.models.job import ContractType
 from app.schemas.student_contract_type import OfferPerContractOut
 
+from app.models.student import StudentProfile
 import jwt
-from fastapi import APIRouter, Cookie, Depends, HTTPException, status
+from fastapi import APIRouter, Cookie, Depends, HTTPException, status, Query
 from jwt.exceptions import PyJWTError
 from pydantic import BaseModel
 from sqlalchemy import func, select
@@ -18,7 +19,6 @@ from ..schemas.company import CompanyOut
 from ..settings import settings
 
 router = APIRouter(prefix="/api/admin", tags=["admin"])
-
 
 class AdminStatsOverviw(BaseModel):
     total_users: int
@@ -52,6 +52,7 @@ class AdminDashboardResponse(BaseModel):
     offer_per_contract_type: list[OfferPerContractOut]
     rankings: AnalyticsRankingsOut
     daily_visit : list[DailyVisitOut]
+    all_campuses: list[str]
 
 
 def get_current_admin_staff_user(
@@ -89,12 +90,11 @@ def get_current_admin_staff_user(
 
     return user
 
-# periods: int = 0, campus: str | None = None, contract_type: str | None = None,
 @router.get("/dashboard/analytics", response_model=AdminDashboardResponse)
-def update_admin( user: User = Depends(get_current_admin_staff_user), db: Session = Depends(get_db)):
+def update_admin(periods: int = 0, campuses: list[str] | None = Query(default=None), contract_types: list[str] | None = Query(default=None), user: User = Depends(get_current_admin_staff_user), db: Session = Depends(get_db)):
     total_users = db.scalar(select(func.count(User.id)))
     pending_offers_count = db.scalar(
-        select(func.count(JobOffer.id)).where(JobOffer.is_confirmed == False)
+        select(func.count(JobOffer.id)).where(JobOffer.is_confirmed == False )
     )
     total_offers_count = db.scalar(select(func.count(JobOffer.id)))
     recent_offers_count = db.scalar(select(func.count(JobOffer.id)).where(JobOffer.is_confirmed == True, JobOffer.active == True, JobOffer.created_at >= datetime.now(timezone.utc) - timedelta(days=7))
@@ -106,16 +106,22 @@ def update_admin( user: User = Depends(get_current_admin_staff_user), db: Sessio
             "total_offers_count": total_offers_count,
             "recent_offers_count": recent_offers_count
         },
-        "offer_per_contract_type" : get_offer_per_contract_type(db),
+        "offer_per_contract_type" : get_offer_per_contract_type(db, contract_types),
         "rankings": {
-            "viewed_offers": get_top_viewed_offers(db),
-            "saved_offers": get_top_saved_offers(db),
-            "companies": get_top_companies(db)
+            "viewed_offers": get_top_viewed_offers(db, periods, campuses, contract_types),
+            "saved_offers": get_top_saved_offers(db, campuses),
+            "companies": get_top_companies(db, periods)
         },
-        "daily_visit": get_daily_visit(db)
+        "daily_visit": get_daily_visit(db, periods, campuses),
+        "all_campuses": get_all_campuses(db)
     }
 
-def get_daily_visit(db: Session):
+def get_all_campuses(db: Session) -> list[str]:
+    
+    return (db.scalars(select(StudentDaily.campus).distinct().order_by(StudentDaily.campus)).all())
+
+def get_daily_visit(db: Session, periods : int, campuses: list[str] | None = None):
+    
     by_campus= ((select(StudentDaily.day,StudentDaily.campus,func.count().label("visits"))
             .group_by(StudentDaily.day, StudentDaily.campus)
             .subquery()))
@@ -124,9 +130,14 @@ def get_daily_visit(db: Session):
             func.json_object_agg(by_campus.c.campus,by_campus.c.visits).label("per_campus"))
         .group_by(by_campus.c.day)
         .order_by(by_campus.c.day))
+    if periods > 0:
+        stmt = stmt.where(by_campus.c.day >= date.today() - timedelta(days=periods))
+    if campuses:
+        stmt = stmt.where(by_campus.c.campus.in_(campuses))
+
     return [dict(row) for row in db.execute(stmt).mappings()]
     
-def get_offer_per_contract_type(db: Session):
+def get_offer_per_contract_type(db: Session, contract_types: list[str] | None = None):
     stmt = (select(
             JobOffer.contract_type_id,
             ContractType.name.label("contract_type"),
@@ -138,9 +149,11 @@ def get_offer_per_contract_type(db: Session):
         .join(ContractType)
         .group_by(JobOffer.contract_type_id, ContractType.name)
     )
+    if contract_types:
+        stmt = stmt.where(ContractType.name.in_(contract_types))
     return [dict(row) for row in db.execute(stmt).mappings()]
 
-def get_top_viewed_offers(db: Session):
+def get_top_viewed_offers(db: Session, periods : int, campuses: list[str] | None = None, contract_types: list[str] | None = None):
     viewers = func.count().label("viewers")
     stmt = (select(
             JobOffer.id,
@@ -160,10 +173,19 @@ def get_top_viewed_offers(db: Session):
         .group_by(JobOffer.id, JobOffer.title, Company.name, Company.url_logo, ContractType.name)
         .order_by(viewers.desc(), JobOffer.id)
     )
+    if periods > 0:
+        stmt = stmt.where(StudentOfferInteraction.clicked_at >= datetime.now(timezone.utc) - timedelta(days=periods))
+    if campuses:
+        stmt = stmt.join(
+            StudentProfile,
+            StudentProfile.id == StudentOfferInteraction.student_id,
+        ).where(StudentProfile.campus.in_(campuses))
+        if contract_types:
+            stmt = stmt.where(ContractType.name.in_(contract_types))
     return [dict(row) for row in db.execute(stmt).mappings()]
 
 
-def get_top_saved_offers(db: Session):
+def get_top_saved_offers(db: Session, campuses: list[str] | None = None):
     saves = func.count().label("saves")
     stmt = (select(JobOffer.id, JobOffer.title,
             Company.name.label("company_name"), Company.url_logo,
@@ -179,9 +201,14 @@ def get_top_saved_offers(db: Session):
         .group_by(JobOffer.id, JobOffer.title, Company.name, Company.url_logo, ContractType.name)
         .order_by(saves.desc(), JobOffer.id)
     )
+    if campuses:
+        stmt = stmt.join(
+            StudentProfile,
+            StudentProfile.id == StudentOfferInteraction.student_id,
+        ).where(StudentProfile.campus.in_(campuses))
     return [dict(row) for row in db.execute(stmt).mappings()]
 
-def get_top_companies(db: Session):
+def get_top_companies(db: Session, periods : int):
     offer_count = func.count(JobOffer.id).label("offer_count")
     stmt = (select(Company.id,Company.name,Company.url_website,Company.url_logo,offer_count)
         .select_from(JobOffer)
@@ -190,6 +217,8 @@ def get_top_companies(db: Session):
         .group_by(Company.id, Company.name, Company.url_website, Company.url_logo)
         .order_by(offer_count.desc(), Company.id)
     )
+    if periods > 0:
+        stmt = stmt.where(JobOffer.created_at >= datetime.now(timezone.utc) - timedelta(days=periods))
     return [dict(row) for row in db.execute(stmt).mappings()]
 
 

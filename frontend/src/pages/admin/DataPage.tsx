@@ -1,33 +1,40 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { AdminAnalytics } from "../../types/contract";
+import type { AdminAnalytics } from "../../types/dashBoard";
 import ChartPieContract from "../../components/analytics/ChartPieContract";
 import OffersRankings from "../../components/analytics/OffersRankings";
 import StatCard from "../../components/analytics/StatCard";
 import DailyBarChart from "../../components/analytics/DailybarChart";
 import FilterBar from "../../components/analytics/FilterBar";
 import type { FilterOption } from "../../components/SearchBar";
+import type { AnalyticsFilters } from "../../components/analytics/FilterBar"
 
 export default function DataPage() 
 {
   const { t } = useTranslation();
   const [data, setData] = useState<AdminAnalytics | null>(null);
-  const [filters, setFilters] = useState({
+  const [filters, setFilters] = useState<AnalyticsFilters>({
     days: 0,
-    campus: "",
-    contractTypeId: "",
+    campus: [],
+    contractTypes: [],
   });
-  const [contractOptions, setContractOptions] = useState<FilterOption[]>([]);
   const [loadFailed, setLoadFailed] = useState(false);
-
+  
   useEffect(() =>
   {
     async function getData() 
     {
-      const response = await fetch(`/api/admin/dashboard/analytics`,
+      const params = new URLSearchParams();
+      if (filters.days > 0)
+        params.append("periods", filters.days.toString());
+      if (filters.campus.length > 0)
+        filters.campus.forEach((campus) => params.append("campuses", campus));
+      if (filters.contractTypes.length > 0)
+        filters.contractTypes.forEach((contractType) => params.append("contract_types", contractType));
+      const response = await fetch(`/api/admin/dashboard/analytics?${params.toString()}`,
       {
         method: "GET",
-        credentials: "same-origin" 
+        credentials: "same-origin"
       }
       );
       if (!response.ok)
@@ -36,15 +43,14 @@ export default function DataPage()
       return data;
     }
     getData().then((data) => 
-      {
-        setData(data);
-      })
-      .catch((error) => 
-      {
-        console.error("Data not found", error);
-        setLoadFailed(true);
-      });
-  }, []);
+    {
+      setData(data);
+    }).catch((error) => 
+    {
+      console.error("Data not found", error);
+      setLoadFailed(true);
+    });
+  }, [filters]);
   if (loadFailed) 
     return (<main>
         <p role="alert">{t("analyticsUi.loadError")}</p>;
@@ -57,7 +63,7 @@ export default function DataPage()
    );
   return (
     <>
-      <header className="flex min-h-12 flex-wrap items-center justify-between gap-4 mb-10">
+      <header className="flex min-h-12 flex-wrap items-center justify-between gap-4 mb-4">
           <h1 className="text-[32px] leading-[45px] font-semibold">
             {t("pages.analytics")}
         </h1>
@@ -68,7 +74,7 @@ export default function DataPage()
                     {/* ON FERA ICI LE FETCH POUR LES RECHERCHES SAUVEGARDEES */}
             </button>
       </header>  
-      
+    <FilterBar filters={filters} campuses={data.all_campuses} trigger={setFilters} ></FilterBar>
     <div className="flex flex-col gap-4 mb-8">
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-4">
         <StatCard title={t("analyticsUi.totalOffers")} value={data.stats.total_offers_count} />

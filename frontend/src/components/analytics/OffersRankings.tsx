@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { AnalyticsRankings } from "../../types/contract";
+import type { AnalyticsRankings } from "../../types/dashBoard";
 import  DropMenu  from "./DropMenu";
 import  TableOffersRankings  from "./TableOffersRankings";
 

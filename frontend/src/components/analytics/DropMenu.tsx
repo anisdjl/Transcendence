@@ -47,7 +47,7 @@ export default function DropMenu<Value extends string | number>({value, options,
             closeMenu();
           }}}>
 
-        <summary ref={triggerRef} aria-label={selectedName} className={`flex min-h-10 cursor-pointer list-none items-center justify-between gap-2 rounded-md border border-outline bg-surface px-3 py-2 text-sm text-ink hover:bg-subtle [&::-webkit-details-marker]:hidden `}>
+        <summary ref={triggerRef} aria-label={selectedName} className={`flex min-h-10 cursor-pointer list-none items-center justify-between gap-2 rounded border border-outline bg-surface px-3 py-2 text-sm text-ink hover:bg-subtle [&::-webkit-details-marker]:hidden `}>
           <span>{selectedName}</span>
           <ChevronDown className="size-4 shrink-0 text-muted group-open:rotate-180" />
         </summary>

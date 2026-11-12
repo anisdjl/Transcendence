@@ -1,24 +1,32 @@
 import { useTranslation } from "react-i18next";
 import type { FilterOption } from "../SearchBar";
 import DropMenu from "./DropMenu";
+import { MultiSelectFilter } from "../SearchBar"
 
-type AnalyticsFilters = {
+export type AnalyticsFilters = {
   days: number;
-  campus: string;
-  contractTypeId: string;
+  campus: string[];
+  contractTypes: string[];
 };
 
 type FilterBarProps = {
   filters: AnalyticsFilters;
   campuses: string[];
-  contractOptions: FilterOption[];
   trigger: (filters: AnalyticsFilters) => void;
 };
 
-export default function FilterBar({filters, campuses, contractOptions, trigger}: FilterBarProps)
+export default function FilterBar({filters, campuses, trigger}: FilterBarProps)
 {
   const { t } = useTranslation();
   const periods = [7, 30, 90];
+
+  const contractOptions: FilterOption[] = [
+  { value: "CDI", label: "CDI" },
+  { value: "CDD", label: "CDD" },
+  { value: "STAGE", label: "STAGE" },
+  { value: "ALTERNANCE", label: "ALTERNANCE" },
+  { value: "AUTRE", label: "AUTRE" },
+  ];
 
   const periodOptions = [
     { value: 0, name: t("analyticsUi.filters.allPeriods") },
@@ -28,23 +36,14 @@ export default function FilterBar({filters, campuses, contractOptions, trigger}:
     })),
   ];
 
-  const campusOptions = [
-    { value: "", name: t("analyticsUi.filters.allCampuses") },
-    ...campuses.map((campus) => ({ value: campus, name: campus })),
-  ];
-
-  const contracts = [
-    { value: "", name: t("analyticsUi.filters.allContracts") },
-    ...contractOptions.map(({ value, label }) => ({
-      value,
-      name: t(`analyticsUi.contractTypes.${label.trim().toLowerCase()}`, { defaultValue: label }),
-    })),
+  const campusOptions: FilterOption[] = [
+    ...campuses.map((campus) => ({ value: campus, label: campus })),
   ];
 
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-2">
       <fieldset className="w-full min-w-0 lg:w-[180px] lg:shrink-0">
-        <legend className="mb-1 text-xs font-medium text-muted">{t("analyticsUi.filters.period")}</legend>
+        {/*<legend className="mb-1 text-xs font-medium text-muted">{t("analyticsUi.filters.period")}</legend>*/}
         <DropMenu
           value={filters.days}
           options={periodOptions}
@@ -52,19 +51,21 @@ export default function FilterBar({filters, campuses, contractOptions, trigger}:
         />
       </fieldset>
       <fieldset className="w-full min-w-0 lg:w-[180px] lg:shrink-0">
-        <legend className="mb-1 text-xs font-medium text-muted">{t("analyticsUi.filters.campus")}</legend>
-        <DropMenu
-          value={filters.campus}
+        {/*<legend className="mb-1 text-xs font-medium text-muted">{t("analyticsUi.filters.campus")}</legend>*/}
+        <MultiSelectFilter
+          label={t("analyticsUi.filters.campus")}
           options={campusOptions}
-          Trigger={(campus) => trigger({ ...filters, campus })}
+          selectedValues={filters.campus}
+          onChange={(campus) => trigger({ ...filters, campus})}
         />
       </fieldset>
       <fieldset className="w-full min-w-0 lg:w-[180px] lg:shrink-0">
-        <legend className="mb-1 text-xs font-medium text-muted">{t("offersUi.contract")}</legend>
-        <DropMenu
-          value={filters.contractTypeId}
-          options={contracts}
-          Trigger={(contractTypeId) => trigger({ ...filters, contractTypeId })}
+        {/*<legend className="mb-1 text-xs font-medium text-muted">{t("offersUi.contract")}</legend>*/}
+        <MultiSelectFilter
+          label={t("offersUi.contract")}
+          options={contractOptions}
+          selectedValues={filters.contractTypes}
+          onChange={(contractTypes) => trigger({ ...filters, contractTypes })}
         />
       </fieldset>
     </div>
