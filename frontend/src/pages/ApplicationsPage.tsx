@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/11 12:04:53 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/11 14:28:43 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/11 18:09:42 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,10 +18,20 @@ import JobCard from "../components/JobCard";
 import { useAuth } from "../contexts/AuthContext";
 import type { JobOfferStudentDetail } from "../types/jobOffer";
 
+type ApplicationResponse = {
+    items: JobOfferStudentDetail[];
+    total: number;
+    page: number;
+    page_size: number;
+    total_pages: number;
+}
+
+const PAGE_SIZE = 10;
+
 const buttonClass = `inline-flex min-h-10 items-center justify-center rounded 
         border border-outline bg-surface px-4 py-2 text-sm font-medium text-ink
         focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`;
-
+        
 export default function ApplicationsPage()
 {
     const { t, i18n } = useTranslation();
@@ -33,6 +43,10 @@ export default function ApplicationsPage()
     const [errorStatus, setErrorStatus] = useState<number | null>(null);
     const [reloadCount, setReloadCount] = useState(0);
 
+    const [page, setPage] = useState(1);
+    const [total, setTotal] = useState(0);
+    const [totalPages, setTotalPages] = useState(0);
+
     useEffect(() => {
         const controller = new AbortController();
 
@@ -42,7 +56,12 @@ export default function ApplicationsPage()
         async function loadApplications()
         {
             try {
-                const response = await fetch("/api/offers/applied", {
+                const params = new URLSearchParams({
+                    page: String(page),
+                    page_size: String(PAGE_SIZE),
+                });
+
+                const response = await fetch(`/api/offers/applied?${params}`, {
                     credentials: "same-origin",
                     signal: controller.signal,
                 });
@@ -63,18 +82,20 @@ export default function ApplicationsPage()
                 if (!response.ok)
                 {
                     setErrorStatus(response.status);
+                    setLoading(false);
                     return ;
                 }
 
-                const data: JobOfferStudentDetail[] = await response.json();
+                const data: ApplicationResponse = await response.json();
                 
                 if (controller.signal.aborted) return;
 
-                if (!Array.isArray(data)) {
+                if (!data || !Array.isArray(data.items) || !Number.isInteger(data.total)
+                    || data.total < 0 || !Number.isInteger(data.total_pages) || data.total_pages < 0) {
                     throw new Error("Invalid applications response");
                 }
 
-                const invalidDate = data.some(
+                const invalidDate = data.items.some(
                     offer => 
                         typeof offer.applied_at !== "string" ||
                         Number.isNaN(Date.parse(offer.applied_at)),
@@ -83,17 +104,23 @@ export default function ApplicationsPage()
                 if (invalidDate)
                     throw new Error("Missing or invalid application date");
 
-                setOffers(data);
+                const lastPage = Math.max(1, data.total_pages);
+
+                if (page > lastPage) 
+                {
+                    setPage(lastPage);
+                    return ;
+                }
+
+                setOffers(data.items);
+                setTotal(data.total);
+                setTotalPages(data.total_pages);
+                setLoading(false);
             }
             catch {
                 if (!controller.signal.aborted)
                 {
                     setErrorStatus(0);
-                }
-            }
-            finally {
-                if (!controller.signal.aborted)
-                {
                     setLoading(false);
                 }
             }
@@ -102,7 +129,15 @@ export default function ApplicationsPage()
         loadApplications();
 
         return () => controller.abort();
-    }, [reloadCount, clearSession, navigate]);
+    }, [page, reloadCount, clearSession, navigate]);
+
+    function changePage(nextPage: number)
+    {
+        if (loading || nextPage === page || nextPage < 1 || nextPage > totalPages) return;
+
+        setLoading(true);
+        setPage(nextPage);
+    }
 
     const dateFormat = new Intl.DateTimeFormat(
         i18n.resolvedLanguage,
@@ -150,7 +185,7 @@ export default function ApplicationsPage()
                 <>
                 <p role="status" className="text-sm font-medium">
                     {t("applicationsUi.count", {
-                        count: offers.length,
+                        count: total,
                     })}
                 </p>
 
@@ -176,6 +211,31 @@ export default function ApplicationsPage()
                         ))
                     }
                 </ul>
+
+                {totalPages > 1 && (
+                    <nav aria-label={t("offersUi.pagination")} className="flex flex-wrap items-center justify-center gap-3 border-t border-outline pt-4 sm:justify-end">
+                        <button type="button" className={buttonClass} 
+                            disabled={loading || page <= 1}
+                            onClick={() => changePage(page - 1)}
+                        >
+                            {t("offersUi.previous")}
+                        </button>
+
+                        <span className="text-sm text-muted">
+                            {t("offersUi.page", {
+                                current: page,
+                                total: totalPages,
+                            })}
+                        </span>
+
+                        <button type="button" className={buttonClass} disabled={loading || page >= totalPages}
+                            onClick={() => changePage(page + 1)}
+                        >
+                            {t("offersUi.next")}
+                        </button>
+                    </nav>
+                    )
+                }
                 </>
             )}
         </section>

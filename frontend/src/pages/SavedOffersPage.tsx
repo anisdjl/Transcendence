@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/06 22:12:13 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/07 10:36:53 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/12 11:08:59 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,6 +17,14 @@ import { useAuth } from "../contexts/AuthContext";
 
 import JobCard from "../components/JobCard";
 import type { JobOffer } from "../types/jobOffer";
+
+type SavedOffersResponse = {
+    items: JobOffer[];
+    total: number;
+    page: number;
+    page_size: number;
+    total_pages: number;
+}
 
 const buttonClass = `inline-flex min-h-10 items-center justify-center rounded border border-outline bg-surface px-4 py-2
                     text-sm font-medium text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`
@@ -34,6 +42,12 @@ export default function SavedOffersPage()
     const [removingId, setRemovingId] = useState<number | null>(null);
     const [removeFailed, setRemoveFailed] = useState(false);
 
+    const [page, setPage] = useState(1);
+    const [total, setTotal] = useState(0);
+    const [totalPages, setTotalPages] = useState(0);
+
+    const PAGE_SIZE = 10;
+
     useEffect(() => {
         const controller = new AbortController();
 
@@ -43,7 +57,12 @@ export default function SavedOffersPage()
         async function loadSavedOffers()
         {
             try {
-                const response = await fetch("/api/offers/saved", {
+                const params = new URLSearchParams({
+                    page: String(page),
+                    page_size: String(PAGE_SIZE),
+                });
+
+                const response = await fetch(`/api/offers/saved?${params}`, {
                     credentials: "same-origin",
                     signal: controller.signal,
                 });
@@ -63,36 +82,62 @@ export default function SavedOffersPage()
                 if (!response.ok)
                 {
                     setErrorStatus(response.status);
+                    setLoading(false);
                     return;
                 }
 
-                const data: JobOffer[] = await response.json();
+                const data: SavedOffersResponse = await response.json();
 
-                if (!Array.isArray(data))
+                if (controller.signal.aborted) return;
+
+                if (!data || !Array.isArray(data.items) || !Number.isInteger(data.total) 
+                    || data.total < 0 || !Number.isInteger(data.total_pages) || data.total_pages < 0)
+                {
                     throw new Error("Invalid saved offers response");
+                }
 
-                if (!controller.signal.aborted)
-                    setOffers(data);
+                const lastPage = Math.max(1, data.total_pages);
+
+                if (page > lastPage)
+                {
+                    setOffers([]);
+                    setPage(lastPage);
+                    return ; 
+                }
+
+                setOffers(data.items);
+                setTotal(data.total);
+                setTotalPages(data.total_pages);
+                setLoading(false);
             }
             catch {
                 if (!controller.signal.aborted)
+                {
                     setErrorStatus(0);
-            }
-            finally {
-                if (!controller.signal.aborted)
                     setLoading(false);
+                }
             }
         }
 
         loadSavedOffers();
 
         return () => controller.abort();
-    }, [navigate, reloadCount, clearSession]);
+    }, [page, navigate, reloadCount, clearSession]);
+
+    function changePage(nextPage: number)
+    {
+        if (loading || removingId !== null || nextPage === page || nextPage < 1 || nextPage > totalPages) return;
+
+        setOffers([]);
+        setLoading(true);
+        setRemoveFailed(false);
+        setPage(nextPage);
+    }
 
 
     async function handleRemoveSaved(id: number)
     {
-        if (removingId !== null) return;
+        if (removingId !== null || loading) return;
 
         setRemovingId(id);
         setRemoveFailed(false);
@@ -124,6 +169,16 @@ export default function SavedOffersPage()
                 throw new Error("Unable to remove saved offer");
 
             setOffers(current => current.filter(offer => offer.id !== id));
+            setTotal(current => Math.max(0, current - 1));
+            setLoading(true);
+
+            if (offers.length === 1 && page > 1)
+            {
+                setPage(page - 1);
+            }
+            else {
+                setReloadCount(count => count + 1);
+            }
         }
         catch {
             setRemoveFailed(true);
@@ -151,7 +206,7 @@ export default function SavedOffersPage()
                 </p>
             )}
 
-            {loading ? (
+            {loading && offers.length === 0 ? (
                 <p role="status">
                     {t("savedOffers.loading")}
                 </p>
@@ -177,17 +232,43 @@ export default function SavedOffersPage()
                 <section className="flex min-w-0 flex-col gap-4">
                     <p role="status" className="text-sm font-medium">
                         {t("savedOffers.count", {
-                            count: offers.length,
+                            count: total,
                         })}
                     </p>
 
                     <ul className="flex min-w-0 flex-col gap-3">
                         {offers.map(offer => (
                             <li key={offer.id}>
-                                <JobCard offer={offer} isSaved={true} isSaving={removingId === offer.id} saveDisabled={removingId !== null} onToggleSaved={handleRemoveSaved} />
+                                <JobCard offer={offer} isSaved={true} isSaving={removingId === offer.id} saveDisabled={loading || removingId !== null} onToggleSaved={handleRemoveSaved} />
                             </li>
                         ))}
                     </ul>
+
+                    {totalPages > 1 && (
+                    <nav aria-label={t("offersUi.pagination")} className="flex flex-wrap items-center justify-center gap-3 border-t border-outline pt-4 sm:justify-end">
+                        <button type="button" className={buttonClass} 
+                            disabled={loading || removingId !== null || page <= 1}
+                            onClick={() => changePage(page - 1)}
+                        >
+                            {t("offersUi.previous")}
+                        </button>
+
+                        <span className="text-sm text-muted">
+                            {t("offersUi.page", {
+                                current: page,
+                                total: totalPages,
+                            })}
+                        </span>
+
+                        <button type="button" className={buttonClass} disabled={loading || removingId !== null || page >= totalPages}
+                            onClick={() => changePage(page + 1)}
+                        >
+                            {t("offersUi.next")}
+                        </button>
+                    </nav>
+                    )
+                }
+
                 </section>
             )}
         </>
