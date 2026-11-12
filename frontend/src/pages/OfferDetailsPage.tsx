@@ -127,7 +127,7 @@ export default function OfferDetailsPage()
             setLoading(false);
             return ;
         }
-        
+
         async function loadOffer()
         {
             try {
@@ -219,7 +219,7 @@ export default function OfferDetailsPage()
 					pauseTimer();
 					return ;
 				}
-				
+
 				recorded = true;
 
 				trackConsultation(id, "viewed_10s_at");
@@ -289,7 +289,7 @@ export default function OfferDetailsPage()
 				{
 					throw new Error("Invalid similar offers response");
 				}
-					
+
                 setSimilarOffers(data.items);
 			}
 			catch {
@@ -303,9 +303,9 @@ export default function OfferDetailsPage()
 		}
 
 		loadSimilarOffers();
-		
+
 		return () => controller.abort();
-		
+
 	}, [loadedOfferId, offerId, similarReloadCount, clearSession, navigate]);
 
     async function handleToggleSaved()
@@ -409,7 +409,7 @@ export default function OfferDetailsPage()
 
 		if (applicationDate.current === null)
 			applicationDate.current = new Date().toISOString();
-		
+
 		setApplying(true);
 		setApplicationFailed(false);
 
@@ -555,8 +555,8 @@ export default function OfferDetailsPage()
 
     return (
         <section className="flex min-w-0 flex-col gap-4">
-            
-            <header className="flex min-h-12 flex-col gap-3 
+
+            <header className="flex min-h-12 flex-col gap-3
                 sm:flex-row sm:items-center sm:justify-between"
             >
                 <h1 className="min-w-0 text-[28px] font-semibold leading-tight [overflow-wrap:anywhere] sm:text-[32px] sm:leading-[45px]">
@@ -567,11 +567,11 @@ export default function OfferDetailsPage()
 
             <div className="flex min-w-0 items-center gap-3">
                 {offer.company.url_logo ? (
-                    <img src={offer.company.url_logo} alt="" className="size-7 shrink-0 rounded object-contain"/>                    
+                    <img src={offer.company.url_logo} alt="" className="size-7 shrink-0 rounded object-contain"/>
                 ) : (
                     <span aria-hidden="true"
                         className="flex size-7 shrink-0 items-center justify-center rounded bg-tint text-xs font-medium text-accent">
-                        {offer.company.name.trim().slice(0,1)}    
+                        {offer.company.name.trim().slice(0,1)}
                     </span>
                 )
                 }
@@ -585,7 +585,7 @@ export default function OfferDetailsPage()
                 <dl className="grid min-w-0 grid-cols-1 gap-x-6 gap-y-4
                     sm:grid-cols-2 xl:grid-cols-4"
                 >
-                    
+
                     <div className="min-w-0">
                         <dt className="text-xs leading-[17px] text-muted">
                             {t("offerDetails.contract")}
@@ -594,7 +594,7 @@ export default function OfferDetailsPage()
                             {offer.contract_type?.name ?? t("offerDetails.unspecified")}
                         </dd>
                     </div>
-                    
+
                     <div className="min-w-0">
                         <dt className="text-xs leading-[17px] text-muted">
                             {t("offerDetails.duration")}
@@ -603,7 +603,7 @@ export default function OfferDetailsPage()
                             {t("offerDetails.unspecified")}
                         </dd>
                     </div>
-                    
+
                     <div className="min-w-0">
                         <dt className="text-xs leading-[17px] text-muted">
                             {t("offerDetails.location")}
@@ -612,7 +612,7 @@ export default function OfferDetailsPage()
                             {offer.location?.name ?? t("offerDetails.unspecified")}
                         </dd>
                     </div>
-                    
+
                     <div className="min-w-0">
                         <dt className="text-xs leading-[17px] text-muted">
                             {t("offerDetails.remote")}
@@ -752,7 +752,7 @@ export default function OfferDetailsPage()
 				<h2 id="similar-offers-title"
 					className="text-[23px] font-semibold leading-[33px]"
 				>
-					{t("offerDetails.similarTitle")}	
+					{t("offerDetails.similarTitle")}
 				</h2>
 
 				{similarSaveFailed && (
@@ -795,7 +795,7 @@ export default function OfferDetailsPage()
 				)}
 
 			</section>
-            
+
 			{showApplicationConfirm && offer.applied_at === null && (
 				<ApplicationConfirmModal
 					applying={applying} failed={applicationFailed}
@@ -806,7 +806,7 @@ export default function OfferDetailsPage()
 					}}
 				/>
 			)}
-			
+
         </section>
     );
 }
