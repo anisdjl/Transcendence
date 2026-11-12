@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/14 15:56:31 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/10 20:22:09 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/12 11:59:08 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,6 +27,14 @@ type InteractionChanges = {
     saved_at?: string | null;
 	applied_at?: string;
 };
+
+type SimilarOffersResponse = {
+    items: JobOfferStudent[];
+    total: number;
+    page: number;
+    page_size: number;
+    total_pages: number;
+}
 
 function patchInteraction(offerId: number, changes: InteractionChanges, signal?: AbortSignal) : Promise<Response>
 {
@@ -253,7 +261,7 @@ export default function OfferDetailsPage()
 		async function loadSimilarOffers()
 		{
 			try {
-				const response = await fetch(`/api/offers/${id}/similar-offers`, {
+				const response = await fetch(`/api/offers/${id}/similar-offers?page=1&page_size=5`, {
 					credentials: "same-origin",
 					signal: controller.signal,
 				});
@@ -273,16 +281,16 @@ export default function OfferDetailsPage()
                 if (!response.ok)
 					throw new Error(`Similar offers: HTTP ${response.status}`)
 
-                const data: JobOfferStudent[] = await response.json();
+                const data: SimilarOffersResponse = await response.json();
 
                 if (controller.signal.aborted) return;
 
-                if (!Array.isArray(data) || data.some(item => typeof item.is_saved !== "boolean"))
+                if (!data || !Array.isArray(data.items) || data.items.some(item => typeof item.is_saved !== "boolean"))
 				{
 					throw new Error("Invalid similar offers response");
 				}
 					
-                setSimilarOffers(data);
+                setSimilarOffers(data.items);
 			}
 			catch {
 				if (!controller.signal.aborted)
