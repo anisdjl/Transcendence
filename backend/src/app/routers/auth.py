@@ -19,6 +19,7 @@ from sqlalchemy.orm import Session
 
 from app.dependencies import get_current_user, get_db
 from app.settings import settings
+from app.services.game import get_or_create_gamification, create_award_if_not_present, add_xp, update_daily_presence
 from src.app.routers.admin import get_current_admin_staff_user
 from src.app.services.email import send_email_staff_acc
 
@@ -256,6 +257,8 @@ def get_user_by_login_or_email(db: Session, identifier: str) -> User | None:
 
 def authentificate_user(username: str, password: str, db: Session):
     user = get_user_by_login_or_email(db, username)
+    if not user or not user.password_hash:
+        return False
 
     if user:
         is_valid = password_hash.verify(password, user.password_hash)
@@ -315,7 +318,11 @@ def verify_2fa_code(
         data={"sub": str(user.id)},
     )
     response.delete_cookie(key="temp_auth_token")
-
+    
+    if getattr(user, "student_profile", None):
+        update_daily_presence(db, user.student_profile.id)
+        db.commit()
+    
     response.set_cookie(
         key="access_token",
         value=access_token,
@@ -367,6 +374,10 @@ def login_path(
         return {"require_2fa": True}
 
     access_token = create_access_token(data={"sub": str(user.id), "role": user.role})
+
+    if getattr(user, "student_profile", None):
+        update_daily_presence(db, user.student_profile.id)
+        db.commit()
 
     response.set_cookie(
         key="access_token",

@@ -24,12 +24,12 @@ def get_or_create_gamification(session: Session, student_id: int) -> StudentGami
 			student_id=student_id,
 			xp=0,
 			level=1,
-			current_strek=0,
+			current_streak=0,
 			longest_streak=0,
 			last_activity=None,
 		)
 		session.add(gamif)
-		session.flush
+		session.flush()
 	return gamif
 
 def create_award_if_not_present(session: Session, student_id: int, badge_code: str) -> bool:
@@ -39,7 +39,7 @@ def create_award_if_not_present(session: Session, student_id: int, badge_code: s
 	)
 
 	if session.scalar(stmt) is None:
-		badge = StudentBadge(student_id, badge_code)
+		badge = StudentBadge(student_id=student_id, badge_code=badge_code)
 		session.add(badge)
 		return True
 	return False
@@ -54,6 +54,9 @@ def update_daily_presence(session: Session, student_id: int) -> None:
 
 	gamif = get_or_create_gamification(session, student_id)
 	today = date.today()
+
+	if gamif.last_activity == today:
+		return
 
 	yesterday = today - timedelta(days=1)
 	if gamif.last_activity == yesterday:
