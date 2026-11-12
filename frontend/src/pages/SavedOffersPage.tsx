@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/06 22:12:13 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/12 11:08:59 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/12 12:04:01 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -90,7 +90,7 @@ export default function SavedOffersPage()
 
                 if (controller.signal.aborted) return;
 
-                if (!data || !Array.isArray(data.items) || !Number.isInteger(data.total) 
+                if (!data || !Array.isArray(data.items) || !Number.isInteger(data.total)
                     || data.total < 0 || !Number.isInteger(data.total_pages) || data.total_pages < 0)
                 {
                     throw new Error("Invalid saved offers response");
@@ -102,7 +102,7 @@ export default function SavedOffersPage()
                 {
                     setOffers([]);
                     setPage(lastPage);
-                    return ; 
+                    return ;
                 }
 
                 setOffers(data.items);
@@ -188,6 +188,9 @@ export default function SavedOffersPage()
         }
     }
 
+    const first = offers.length ? (page - 1) * PAGE_SIZE + 1 : 0;
+    const last = offers.length ? first + offers.length - 1 : 0;
+
     return (
         <>
             <header className="flex flex-wrap items-center justify-between gap-4">
@@ -244,30 +247,38 @@ export default function SavedOffersPage()
                         ))}
                     </ul>
 
-                    {totalPages > 1 && (
-                    <nav aria-label={t("offersUi.pagination")} className="flex flex-wrap items-center justify-center gap-3 border-t border-outline pt-4 sm:justify-end">
-                        <button type="button" className={buttonClass} 
-                            disabled={loading || removingId !== null || page <= 1}
-                            onClick={() => changePage(page - 1)}
-                        >
-                            {t("offersUi.previous")}
-                        </button>
+                    {total > 0 && (
+                        <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-outline pt-4">
+                            <p className="text-sm text-muted">
+                                {t("offersUi.range", {first, last, total})}
+                            </p>
 
-                        <span className="text-sm text-muted">
-                            {t("offersUi.page", {
-                                current: page,
-                                total: totalPages,
-                            })}
-                        </span>
+                            {totalPages > 1 && (
+                                <nav aria-label={t("offersUi.pagination")} className="flex flex-wrap items-center justify-center gap-3 pt-4 sm:justify-end">
+                                    <button type="button" className={buttonClass}
+                                        disabled={loading || removingId !== null || page <= 1}
+                                        onClick={() => changePage(page - 1)}
+                                    >
+                                        {t("offersUi.previous")}
+                                    </button>
 
-                        <button type="button" className={buttonClass} disabled={loading || removingId !== null || page >= totalPages}
-                            onClick={() => changePage(page + 1)}
-                        >
-                            {t("offersUi.next")}
-                        </button>
-                    </nav>
-                    )
-                }
+                                    <span className="text-sm text-muted">
+                                        {t("offersUi.page", {
+                                            current: page,
+                                            total: totalPages,
+                                        })}
+                                    </span>
+
+                                    <button type="button" className={buttonClass} disabled={loading || removingId !== null || page >= totalPages}
+                                        onClick={() => changePage(page + 1)}
+                                    >
+                                        {t("offersUi.next")}
+                                    </button>
+                                </nav>
+                            )}
+                        </footer>
+                        )
+                    }
 
                 </section>
             )}

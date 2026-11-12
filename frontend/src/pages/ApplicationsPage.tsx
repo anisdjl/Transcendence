@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/11 12:04:53 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/11 18:09:42 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/12 12:06:22 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,10 +28,10 @@ type ApplicationResponse = {
 
 const PAGE_SIZE = 10;
 
-const buttonClass = `inline-flex min-h-10 items-center justify-center rounded 
+const buttonClass = `inline-flex min-h-10 items-center justify-center rounded
         border border-outline bg-surface px-4 py-2 text-sm font-medium text-ink
         focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`;
-        
+
 export default function ApplicationsPage()
 {
     const { t, i18n } = useTranslation();
@@ -87,7 +87,7 @@ export default function ApplicationsPage()
                 }
 
                 const data: ApplicationResponse = await response.json();
-                
+
                 if (controller.signal.aborted) return;
 
                 if (!data || !Array.isArray(data.items) || !Number.isInteger(data.total)
@@ -96,7 +96,7 @@ export default function ApplicationsPage()
                 }
 
                 const invalidDate = data.items.some(
-                    offer => 
+                    offer =>
                         typeof offer.applied_at !== "string" ||
                         Number.isNaN(Date.parse(offer.applied_at)),
                 );
@@ -106,7 +106,7 @@ export default function ApplicationsPage()
 
                 const lastPage = Math.max(1, data.total_pages);
 
-                if (page > lastPage) 
+                if (page > lastPage)
                 {
                     setPage(lastPage);
                     return ;
@@ -143,6 +143,9 @@ export default function ApplicationsPage()
         i18n.resolvedLanguage,
         { dateStyle: "medium" },
     );
+
+    const first = offers.length ? (page - 1) * PAGE_SIZE + 1 : 0;
+    const last = offers.length ? first + offers.length - 1: 0;
 
     return (
         <section className="flex min-w-0 flex-col gap-5">
@@ -193,7 +196,7 @@ export default function ApplicationsPage()
                     {
                         offers.map((offer) => (
                             <li key={offer.id} className="flex min-w-0 flex-col gap-2">
-                                
+
                                 {offer.applied_at !== null && (
                                     <p className="text-sm text-muted">
                                         <time dateTime={offer.applied_at}>
@@ -205,35 +208,43 @@ export default function ApplicationsPage()
                                         </time>
                                     </p>
                                 )}
-                                
+
                                 <JobCard offer={offer} showNotRelevant={false}/>
                             </li>
                         ))
                     }
                 </ul>
 
-                {totalPages > 1 && (
-                    <nav aria-label={t("offersUi.pagination")} className="flex flex-wrap items-center justify-center gap-3 border-t border-outline pt-4 sm:justify-end">
-                        <button type="button" className={buttonClass} 
-                            disabled={loading || page <= 1}
-                            onClick={() => changePage(page - 1)}
-                        >
-                            {t("offersUi.previous")}
-                        </button>
+                {total > 0 && (
+                    <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-outline pt-4">
+                        <p className="text-sm text-muted">
+                            {t("offersUi.range", {first, last, total})}
+                        </p>
 
-                        <span className="text-sm text-muted">
-                            {t("offersUi.page", {
-                                current: page,
-                                total: totalPages,
-                            })}
-                        </span>
+                        {totalPages > 1 && (
+                            <nav aria-label={t("offersUi.pagination")} className="flex flex-wrap items-center justify-center gap-3 pt-4 sm:justify-end">
+                                <button type="button" className={buttonClass}
+                                    disabled={loading || page <= 1}
+                                    onClick={() => changePage(page - 1)}
+                                >
+                                    {t("offersUi.previous")}
+                                </button>
 
-                        <button type="button" className={buttonClass} disabled={loading || page >= totalPages}
-                            onClick={() => changePage(page + 1)}
-                        >
-                            {t("offersUi.next")}
-                        </button>
-                    </nav>
+                                <span className="text-sm text-muted">
+                                    {t("offersUi.page", {
+                                        current: page,
+                                        total: totalPages,
+                                    })}
+                                </span>
+
+                                <button type="button" className={buttonClass} disabled={loading || page >= totalPages}
+                                    onClick={() => changePage(page + 1)}
+                                >
+                                    {t("offersUi.next")}
+                                </button>
+                            </nav>
+                        )}
+                    </footer>
                     )
                 }
                 </>
