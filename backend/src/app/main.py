@@ -38,7 +38,7 @@ from .routers import (
 
 _MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 
-generate_locations()
+# generate_locations()
 # alternance_sync()
 
 
