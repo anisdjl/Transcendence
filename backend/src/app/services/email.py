@@ -121,3 +121,35 @@ def send_email_export(email_to: str, json_content: str, user_id: int) -> None:
         vault_secrets = get_vault_secrets_sync()
         server.login(vault_secrets.smtp_user, vault_secrets.smtp_password)
         server.send_message(msg)
+
+def send_email_staff_acc(email_to: str, username: str, password: str) -> None:
+    msg = EmailMessage()
+    msg["Subject"] = "Subject: Your Staff Account Credentials"
+    msg["From"] = settings.email_from
+    msg["To"] = email_to
+
+    body = inspect.cleandoc(f"""
+        Hello,
+
+        Your staff account has been successfully created. Here are your login details:
+
+            Username: {username}
+
+            Email: {email_to}
+
+            Password: {password}
+
+        For security reasons, please ensure you change this default password upon your first login.
+
+        Best regards,
+
+        The Team
+	""")
+
+    msg.set_content(body)
+
+    with smtplib.SMTP(settings.smtp_host, settings.smtp_port) as server:
+        server.starttls()
+        vault_secrets = get_vault_secrets_sync()
+        server.login(vault_secrets.smtp_user, vault_secrets.smtp_password)
+        server.send_message(msg)

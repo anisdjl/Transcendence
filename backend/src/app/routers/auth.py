@@ -9,6 +9,7 @@ import httpx
 import jwt
 import pyotp
 import qrcode
+import secrets
 from fastapi import APIRouter, Cookie, Depends, HTTPException, Request, Response, status
 from fastapi.security import OAuth2PasswordRequestForm
 from pwdlib import PasswordHash
@@ -20,6 +21,7 @@ from app.dependencies import get_current_user, get_db
 from app.settings import settings
 from app.services.game import get_or_create_gamification, create_award_if_not_present, add_xp, update_daily_presence
 from src.app.routers.admin import get_current_admin_staff_user
+from src.app.services.email import send_email_staff_acc
 
 from ..models import StudentProfile, User
 from ..ratelimiting import limiter
@@ -61,7 +63,6 @@ class Register_stud(BaseModel):
 
 class Register_staff(BaseModel):
     email: EmailStr
-    password: str
     login_staff: str
 
 
@@ -205,13 +206,6 @@ def register_staff(
     """Register the new user, check if the email, login is not already used /\
  check the psw if it contains maj min num"""
 
-    if validate_password(user.password) is False:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="invalid password, must contain at least 1 maj,\
- 1 min, 1 num, 1 special character",
-        )
-
     if check_email(user.email, db) is not None:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST, detail="Email already used"
@@ -221,8 +215,8 @@ def register_staff(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST, detail="Login already used"
         )
-
-    hashed_password = password_hash.hash(user.password)
+    default_passwd = secrets.token_urlsafe(8) + "K*"
+    hashed_password = password_hash.hash(default_passwd)
 
     new_user = User(
         login=user.login_staff,
@@ -245,6 +239,7 @@ def register_staff(
         httponly=True,
         secure=True,
     )
+    send_email_staff_acc(user.email, user.login_staff, default_passwd)
 
     return {
         "user_id": new_user.id,
