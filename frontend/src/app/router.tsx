@@ -6,7 +6,7 @@
 /*   By: anis <anis@student.42.fr>                  +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/09 12:01:19 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/12 12:15:21 by anis             ###   ########.fr       */
+/*   Updated: 2026/11/12 21:02:31 by anis             ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,6 +23,7 @@ import ProfilePage from "../pages/ProfilePage";
 import AuthCallbackPage from "../pages/AuthCallbackPage";
 import SavedOffersPage from "../pages/SavedOffersPage";
 import CreateAdminPage from "../pages/CreateAdmin";
+import ApplicationsPage from "../pages/ApplicationsPage";
 
 
 type PagePlaceholderProps = {
@@ -92,7 +93,7 @@ export const router = createBrowserRouter([
                     },
                     {
                         path: "applications",
-                        element: <PagePlaceholder titleKey="pages.applications" />,
+                        element: <ApplicationsPage/>,
                         handle: pageHandle("pages.applications"),
                     },
                     {
