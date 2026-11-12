@@ -3,12 +3,14 @@
 /*                                                        :::      ::::::::   */
 /*   resources.ts                                       :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
+/*   By: anis <anis@student.42.fr>                  +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/09 18:40:10 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/09 17:53:05 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/12 15:53:21 by anis             ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
+
+import CreateAdminPage from "../../pages/CreateAdmin";
 
 export const resources = {
   fr: {
@@ -22,6 +24,7 @@ export const resources = {
         submit: "Proposer une offre",
         notFound: "Page introuvable",
         login: "Connexion",
+        CreateAdmin: "Créer un compte staff",
       },
       common: {
         studentBadge: "42 Paris · Étudiant",
@@ -127,6 +130,12 @@ export const resources = {
         loggingOut: "Déconnexion…",
         logoutFailed: "La déconnexion a échoué. Réessaie.",
       },
+      createAdmin: {
+        title: "Créer un compte staff",
+        loginLabel: "Login",
+        emailLabel: "Email",
+        submit: "Créer le compte",
+      },
       roles: {
         student: "Étudiant",
         staff: "Staff",
@@ -188,6 +197,7 @@ export const resources = {
         submit: "Submit an offer",
         notFound: "Page not found",
         login: "Log in",
+        CreateAdmin: "Create staff account",
       },
       common: {
         studentBadge: "42 Paris · Student",
@@ -293,6 +303,12 @@ export const resources = {
         loggingOut: "Signing out…",
         logoutFailed: "Could not sign out. Try again.",
       },
+      createAdmin: {
+        title: "Create staff account",
+        loginLabel: "Login",
+        emailLabel: "Email",
+        submit: "Create account",
+      },
       roles: {
         student: "Student",
         staff: "Staff",
@@ -354,6 +370,7 @@ export const resources = {
         submit: "Proponer una oferta",
         notFound: "Página no encontrada",
         login: "Iniciar sesión",
+        CreateAdmin: "Crear cuenta de personal",
       },
       common: {
         studentBadge: "42 París · Estudiante",
@@ -458,6 +475,12 @@ export const resources = {
         oauthFailed: "No se pudo iniciar sesión con 42. Vuelve a intentarlo.",
         loggingOut: "Cerrando sesión…",
         logoutFailed: "No se pudo cerrar la sesión. Inténtalo de nuevo.",
+      },
+      createAdmin: {
+        title: "Crear una cuenta de personal",
+        loginLabel: "Login",
+        emailLabel: "Email",
+        submit: "Crear una cuenta",
       },
       roles: {
         student: "Estudiante",

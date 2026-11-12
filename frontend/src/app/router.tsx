@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   router.tsx                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
+/*   By: anis <anis@student.42.fr>                  +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/09 12:01:19 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/07 12:29:57 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/12 12:15:21 by anis             ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,6 +22,7 @@ import RequireAuth from "../components/RequireAuth";
 import ProfilePage from "../pages/ProfilePage";
 import AuthCallbackPage from "../pages/AuthCallbackPage";
 import SavedOffersPage from "../pages/SavedOffersPage";
+import CreateAdminPage from "../pages/CreateAdmin";
 
 
 type PagePlaceholderProps = {
@@ -104,8 +105,16 @@ export const router = createBrowserRouter([
                         element: <PagePlaceholder titleKey="pages.submit" />,
                         handle: pageHandle("pages.submit"),
                     },
+                    {
+                        path: "admin/create",
+                        element: <CreateAdminPage />
+                    }
                 ],
             },
+            // {
+            //             path: "admin/create",
+            //             element: <CreateAdminPage />
+            // },
             {
                 path: "*",
                 element: <PagePlaceholder titleKey="pages.notFound" />,

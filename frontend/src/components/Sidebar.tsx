@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Sidebar.tsx                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
+/*   By: anis <anis@student.42.fr>                  +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 08:40:54 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/02 21:12:45 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/12 16:11:19 by anis             ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -53,6 +53,12 @@ const navigationItems = [
         labelKey: "pages.submit",
         icon: "/icons/plus.svg",
     },
+    {
+      id: "createAdmin",
+      to: "admin/create",
+      labelKey: "pages.createAdmin",
+      icon: "/icons/plus.svg",  
+    },
 ]
 
 export default function Sidebar()
@@ -79,6 +85,10 @@ export default function Sidebar()
             role = t("roles.admin");
     }
 
+    const visibleItems = navigationItems.filter(
+        (item) => !item.adminOnly || user?.role === "admin"
+    );
+    
     const authButtonClass = `flex min-h-10 w-full shrink-0 items-center justify-center rounded border border-outline bg-surface px-3 py-2 text-sm font-medium text-ink
         hover:bg-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`;
     
