@@ -33,9 +33,11 @@ from .routers import (
 
 _MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 
-generate_locations()
-# alternance_sync()
-
+try :
+    generate_locations()
+    # alternance_sync()
+except Exception:
+    print("IMPORT ERROR")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -59,7 +61,7 @@ app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=["https://localhost:2443"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

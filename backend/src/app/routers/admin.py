@@ -12,7 +12,7 @@ from datetime import date, datetime, timedelta, timezone
 from app.models import ContractType
 
 from ..database import get_db
-from ..models import JobOffer, User
+from ..models import JobOffer, User, StudentDaily
 from ..models import Company, StudentOfferInteraction
 from ..schemas.company import CompanyOut
 from ..settings import settings
@@ -34,6 +34,10 @@ class RankedOfferOut(BaseModel):
     contract_type: str | None
     count : int
 
+class DailyVisitOut(BaseModel):
+    day : datetime
+    total: int 
+    per_campus : dict[str , int]
 
 class RankedCompanyOut(CompanyOut):
     offer_count: int
@@ -47,6 +51,7 @@ class AdminDashboardResponse(BaseModel):
     stats: AdminStatsOverviw
     offer_per_contract_type: list[OfferPerContractOut]
     rankings: AnalyticsRankingsOut
+    daily_visit : list[DailyVisitOut]
 
 
 def get_current_admin_staff_user(
@@ -106,9 +111,21 @@ def update_admin( user: User = Depends(get_current_admin_staff_user), db: Sessio
             "viewed_offers": get_top_viewed_offers(db),
             "saved_offers": get_top_saved_offers(db),
             "companies": get_top_companies(db)
-        }
+        },
+        "daily_visit": get_daily_visit(db)
     }
 
+def get_daily_visit(db: Session):
+    by_campus= ((select(StudentDaily.day,StudentDaily.campus,func.count().label("visits"))
+            .group_by(StudentDaily.day, StudentDaily.campus)
+            .subquery()))
+    
+    stmt = (select(by_campus.c.day,func.sum(by_campus.c.visits).label("total"),
+            func.json_object_agg(by_campus.c.campus,by_campus.c.visits).label("per_campus"))
+        .group_by(by_campus.c.day)
+        .order_by(by_campus.c.day))
+    return [dict(row) for row in db.execute(stmt).mappings()]
+    
 def get_offer_per_contract_type(db: Session):
     stmt = (select(
             JobOffer.contract_type_id,

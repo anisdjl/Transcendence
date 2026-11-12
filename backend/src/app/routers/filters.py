@@ -16,6 +16,7 @@ from ..schemas.offers import JobOfferOut, JobOfferOutStaff
 from ..services.offers import job_offer_out_options
 from .admin import get_current_admin_staff_user
 from .auth import get_current_user
+from ..schemas.offers import JobOfferOut
 
 router = APIRouter(prefix="/api", tags=["offers"])
 
@@ -106,7 +107,7 @@ def search_locations(
         for location in locations
     ]
 
-@router.get("/offers-admin", response_model=PageResponse[JobOfferOutStaff])
+@router.get("/offers-admin", response_model=PageResponse[JobOfferOut])
 def get_offers_admin(
     filters: Annotated[JobOffersFilters, Depends()],
     user: Annotated[User, Depends(get_current_admin_staff_user)],

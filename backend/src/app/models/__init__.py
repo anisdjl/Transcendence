@@ -10,11 +10,13 @@ from app.models.location import Department, Location, Region
 from app.models.skill import JobSkill, Skill, StudentSkill
 from app.models.student import StudentProfile
 from app.models.student_contract_type import StudentContractType
+from app.models.student_daily_visit import StudentDaily
 from app.models.student_education import Education
 from app.models.student_friendship import Friendship
 from app.models.student_location import StudentLocationPreference
 from app.models.student_work_experience import WorkExperience
 from app.models.user import User
+from app.models.game import StudentGamification, StudentBadge
 
 _import_models = import_module("app.models.import")
 JobOfferImport = _import_models.JobOfferImport
@@ -38,10 +40,13 @@ __all__ = (
     "Skill",
     "Source",
     "StudentContractType",
+    "StudentDaily",
     "StudentLocationPreference",
     "StudentOfferInteraction",
     "StudentProfile",
     "StudentSkill",
     "User",
     "WorkExperience",
+	"StudentGamification",
+	"StudentBadge"
 )

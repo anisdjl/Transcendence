@@ -4,7 +4,7 @@ import type { AdminAnalytics } from "../../types/contract";
 import ChartPieContract from "../../components/analytics/ChartPieContract";
 import OffersRankings from "../../components/analytics/OffersRankings";
 import StatCard from "../../components/analytics/StatCard";
-import SimpleBarChart from "../../components/analytics/barChart";
+import DailyBarChart from "../../components/analytics/DailybarChart";
 import FilterBar from "../../components/analytics/FilterBar";
 import type { FilterOption } from "../../components/SearchBar";
 
@@ -68,7 +68,6 @@ export default function DataPage()
                     {/* ON FERA ICI LE FETCH POUR LES RECHERCHES SAUVEGARDEES */}
             </button>
       </header>  
-      <FilterBar filters={filters} contractOptions={contractOptions} campuses={[]} trigger={setFilters} ></FilterBar>
       
     <div className="flex flex-col gap-4 mb-8">
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-4">
@@ -79,7 +78,7 @@ export default function DataPage()
       </div>
      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 mb-8">
         <div className="min-w-0 lg:col-span-2">
-         <SimpleBarChart />
+         <DailyBarChart data={data.daily_visit} />
         </div>
         <div className="min-w-0 lg:col-span-1">
         <ChartPieContract data={data.offer_per_contract_type} />

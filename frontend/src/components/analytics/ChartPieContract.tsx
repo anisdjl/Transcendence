@@ -7,11 +7,11 @@ type ChartPieContractProps = {
 };
 
 const colors: Record<string, string> = {
-  cdi: "#78988c",
-  cdd: "#007c7e",
-  stage: "#b0c8bd",
-  alternance: "#00babc",
-  other: "#d4e1da",
+  cdi: "var(--color-chart-sage)",
+  cdd: "var(--color-accent)",
+  stage: "var(--color-chart-light-sage)",
+  alternance: "var(--color-primary)",
+  other: "var(--color-chart-pale-sage)",
 };
 
 export default function ChartPieContract({ data }: ChartPieContractProps)

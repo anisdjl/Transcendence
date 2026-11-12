@@ -28,6 +28,12 @@ export type AnalyticsRankings = {
     companies: RankedCompany[];
 };
 
+export type DailyVisit = {
+  day: string;
+  total: number;
+  per_campus: Record<string, number>;
+};
+
 export type AdminAnalytics = {
     stats: {
         total_users: number;
@@ -37,4 +43,5 @@ export type AdminAnalytics = {
     };
     offer_per_contract_type: OfferPerContract[];
     rankings: AnalyticsRankings;
+    daily_visit: DailyVisit[];
 };
