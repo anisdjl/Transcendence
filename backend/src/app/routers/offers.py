@@ -73,7 +73,17 @@ def get_offers(
     skill_ids: list[int] | None = Query(default=None),
     experience_ids: list[int] | None = Query(default=None),
 ):
+    student = current_user.student_profile
     stmt = select(JobOffer).join(Company).where(JobOffer.is_confirmed == True)
+
+    if student is not None:
+        masked_offer_ids = select(
+            StudentOfferInteraction.job_offer_id
+            ).where(
+                StudentOfferInteraction.student_id == student.id,
+                StudentOfferInteraction.masked_at.is_not(None),
+            )
+        stmt = stmt.where(JobOffer.id.not_in(masked_offer_ids))
 
     if filters.q and filters.q.strip():
         term = f"%{filters.q.strip()}%"
@@ -118,7 +128,6 @@ def get_offers(
 
     saved_ids = set()
 
-    student = current_user.student_profile
     if student is not None and offers:
         saved_ids = set(
             db.scalars(
