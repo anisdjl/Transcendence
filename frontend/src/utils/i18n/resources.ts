@@ -3,12 +3,14 @@
 /*                                                        :::      ::::::::   */
 /*   resources.ts                                       :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: ymoumene <ymoumene@student.42.fr>          +#+  +:+       +#+        */
+/*   By: anis <anis@student.42.fr>                  +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/09 18:40:10 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/11 12:29:32 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/13 14:38:24 by anis             ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
+
+import CreateAdminPage from "../../pages/CreateAdmin";
 
 export const resources = {
   fr: {
@@ -22,6 +24,7 @@ export const resources = {
         submit: "Proposer une offre",
         notFound: "Page introuvable",
         login: "Connexion",
+        CreateAdmin: "Créer un compte staff",
         pendingOffers: "Offres en attente",
         students: "Rechercher un étudiant",
         analytics: "Données et statistiques",
@@ -174,6 +177,28 @@ export const resources = {
         loggingOut: "Déconnexion…",
         logoutFailed: "La déconnexion a échoué. Réessaie.",
       },
+      createAdmin: {
+        title: "Créer un compte staff",
+        loginLabel: "Login",
+        loginPlaceholder: "ex. : jdupont",
+        emailLabel: "Adresse e-mail",
+        emailPlaceholder: "ex. : nom@exemple.com",
+        submit: "Créer le compte",
+        submitting: "Création…",
+        loading: "Chargement…",
+        success: "Compte créé. Les identifiants seront envoyés à l’adresse e-mail renseignée.",
+        loginRequired: "Le login est obligatoire.",
+        emailRequired: "L’adresse e-mail est obligatoire.",
+        invalidEmail: "Saisis une adresse e-mail valide.",
+        emailUsed: "Cette adresse e-mail est déjà associée à un compte.",
+        loginUsed: "Ce login est déjà utilisé.",
+        forbidden: "La création d’un compte staff est réservée aux membres du staff et aux administrateurs.",
+        sessionExpired: "Ta session a expiré. Reconnecte-toi puis réessaie.",
+        rateLimited: "Trop de tentatives. Attends un peu avant de réessayer.",
+        validationError: "Vérifie les informations saisies puis réessaie.",
+        networkError: "Impossible de joindre le serveur. Vérifie ta connexion.",
+        serverError: "La création du compte a échoué. Réessaie plus tard.",
+      },
       roles: {
         student: "Étudiant",
         staff: "Staff",
@@ -254,6 +279,7 @@ export const resources = {
         submit: "Submit an offer",
         notFound: "Page not found",
         login: "Log in",
+        CreateAdmin: "Create staff account",
         pendingOffers: "Pending offers",
         students: "Find a student",
         analytics: "Data & analytics",
@@ -406,6 +432,28 @@ export const resources = {
         loggingOut: "Signing out…",
         logoutFailed: "Could not sign out. Try again.",
       },
+      createAdmin: {
+        title: "Create staff account",
+        loginLabel: "Login",
+        loginPlaceholder: "e.g. jdoe",
+        emailLabel: "Email address",
+        emailPlaceholder: "e.g. name@example.com",
+        submit: "Create account",
+        submitting: "Creating…",
+        loading: "Loading…",
+        success: "Account created. The credentials will be sent to the provided email address.",
+        loginRequired: "Login is required.",
+        emailRequired: "Email address is required.",
+        invalidEmail: "Enter a valid email address.",
+        emailUsed: "This email address is already associated with an account.",
+        loginUsed: "This login is already in use.",
+        forbidden: "Creating a staff account is restricted to staff members and administrators.",
+        sessionExpired: "Your session has expired. Sign in again and retry.",
+        rateLimited: "Too many attempts. Wait a moment before trying again.",
+        validationError: "Check the information you entered and try again.",
+        networkError: "Unable to reach the server. Check your connection.",
+        serverError: "The account could not be created. Please try again later.",
+      },
       roles: {
         student: "Student",
         staff: "Staff",
@@ -486,6 +534,7 @@ export const resources = {
         submit: "Proponer una oferta",
         notFound: "Página no encontrada",
         login: "Iniciar sesión",
+        CreateAdmin: "Crear cuenta de personal",
         pendingOffers: "Ofertas pendientes",
         students: "Buscar un estudiante",
         analytics: "Datos y estadísticas",
@@ -637,6 +686,28 @@ export const resources = {
         oauthFailed: "No se pudo iniciar sesión con 42. Vuelve a intentarlo.",
         loggingOut: "Cerrando sesión…",
         logoutFailed: "No se pudo cerrar la sesión. Inténtalo de nuevo.",
+      },
+      createAdmin: {
+        title: "Crear una cuenta de personal",
+        loginLabel: "Login",
+        loginPlaceholder: "p. ej., jgomez",
+        emailLabel: "Correo electrónico",
+        emailPlaceholder: "p. ej., nombre@ejemplo.com",
+        submit: "Crear una cuenta",
+        submitting: "Creando…",
+        loading: "Cargando…",
+        success: "Cuenta creada. Las credenciales se enviarán a la dirección de correo indicada.",
+        loginRequired: "El login es obligatorio.",
+        emailRequired: "El correo electrónico es obligatorio.",
+        invalidEmail: "Introduce una dirección de correo válida.",
+        emailUsed: "Esta dirección de correo ya está asociada a una cuenta.",
+        loginUsed: "Este login ya está en uso.",
+        forbidden: "La creación de cuentas de personal está reservada al personal y a los administradores.",
+        sessionExpired: "Tu sesión ha caducado. Inicia sesión de nuevo e inténtalo otra vez.",
+        rateLimited: "Demasiados intentos. Espera un momento antes de volver a intentarlo.",
+        validationError: "Revisa los datos introducidos e inténtalo de nuevo.",
+        networkError: "No se puede contactar con el servidor. Comprueba tu conexión.",
+        serverError: "No se pudo crear la cuenta. Inténtalo de nuevo más tarde.",
       },
       roles: {
         student: "Estudiante",

@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   router.tsx                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: ymoumene <ymoumene@student.42.fr>          +#+  +:+       +#+        */
+/*   By: anis <anis@student.42.fr>                  +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/09 12:01:19 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/11 12:28:06 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/13 14:37:09 by anis             ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,6 +25,7 @@ import PendingPage from "../pages/admin/PendingPage";
 import DataPage from "../pages/admin/DataPage";
 
 import SavedOffersPage from "../pages/SavedOffersPage";
+import CreateAdminPage from "../pages/CreateAdmin";
 import ApplicationsPage from "../pages/ApplicationsPage";
 
 
@@ -109,6 +110,10 @@ export const router = createBrowserRouter([
                         handle: pageHandle("pages.submit"),
                     },
                 ],
+            },
+            {
+                path: "admin/create",
+                element: <CreateAdminPage />,
             },
 			{
 				path: "admin/pending-offers",

@@ -9,7 +9,7 @@ import httpx
 import jwt
 import pyotp
 import qrcode
-from fastapi import APIRouter, Cookie, Depends, HTTPException, Request, Response, status
+from fastapi import APIRouter, Cookie, Depends, HTTPException, Request, Response, status, BackgroundTasks
 from fastapi.security import OAuth2PasswordRequestForm
 from pwdlib import PasswordHash
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
@@ -203,6 +203,7 @@ def register_staff(
     user: Register_staff,
     request: Request,
     response: Response,
+    background_tasks: BackgroundTasks,
     current_user: Annotated[User, Depends(get_current_admin_staff_user)],
     db: Annotated[Session, Depends(get_db)],
 ):
@@ -242,7 +243,8 @@ def register_staff(
         httponly=True,
         secure=True,
     )
-    send_email_staff_acc(user.email, user.login_staff, default_passwd)
+
+    background_tasks.add_task(send_email_staff_acc, user.email, user.login_staff, default_passwd)
 
     return {
         "user_id": new_user.id,
