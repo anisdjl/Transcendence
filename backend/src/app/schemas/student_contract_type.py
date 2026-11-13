@@ -6,6 +6,7 @@ class OfferPerContractOut(BaseModel):
     contract_type: str
     total: int
 
+
 class ContractTypeOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

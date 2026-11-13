@@ -1,15 +1,14 @@
 import base64
+import secrets
 import string
 from datetime import UTC, datetime, timedelta
 from io import BytesIO
 from typing import Annotated
-from app.services.vault_client import get_vault_secrets_async
 
 import httpx
 import jwt
 import pyotp
 import qrcode
-import secrets
 from fastapi import APIRouter, Cookie, Depends, HTTPException, Request, Response, status
 from fastapi.security import OAuth2PasswordRequestForm
 from pwdlib import PasswordHash
@@ -18,8 +17,11 @@ from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from app.dependencies import get_current_user, get_db
+from app.services.game import (
+    update_daily_presence,
+)
+from app.services.vault_client import get_vault_secrets_async
 from app.settings import settings
-from app.services.game import get_or_create_gamification, create_award_if_not_present, add_xp, update_daily_presence
 from src.app.routers.admin import get_current_admin_staff_user
 from src.app.services.email import send_email_staff_acc
 
@@ -318,11 +320,11 @@ def verify_2fa_code(
         data={"sub": str(user.id)},
     )
     response.delete_cookie(key="temp_auth_token")
-    
+
     if getattr(user, "student_profile", None):
         update_daily_presence(db, user.student_profile.id)
         db.commit()
-    
+
     response.set_cookie(
         key="access_token",
         value=access_token,
@@ -581,6 +583,7 @@ def enable_2af(
 
     return {"message": "2fa enabled successfully"}
 
+
 @router.post("/2fa/disable")
 @limiter.limit("10/minute")
 def disable_2af(
@@ -611,6 +614,7 @@ def disable_2af(
     user.is_a2f_enabled = False
     db.commit()
     return {"message": "2fa disable successfully"}
+
 
 @router.post("/logout")
 @limiter.limit("10/minute")

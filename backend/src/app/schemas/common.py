@@ -1,6 +1,7 @@
 """
 Common elements.
 """
+
 from datetime import date, datetime, timedelta
 from typing import Annotated, TypeAlias
 

@@ -86,9 +86,7 @@ StudentDep: TypeAlias = Annotated[StudentProfile, Depends(get_current_student_pr
 DbDep: TypeAlias = Annotated[Session, Depends(get_db)]
 
 
-def get_current_student_id_ws(
-    websocket: WebSocket
-) -> int:
+def get_current_student_id_ws(websocket: WebSocket) -> int:
     """
     Returns the id of the logged student.
 
@@ -99,8 +97,7 @@ def get_current_student_id_ws(
     origin = websocket.headers.get("origin")
     if origin not in settings.allowed_origins:
         raise WebSocketException(
-            code=status.WS_1008_POLICY_VIOLATION,
-            reason="Origin not allowed"
+            code=status.WS_1008_POLICY_VIOLATION, reason="Origin not allowed"
         )
 
     token = websocket.cookies.get("access_token")
@@ -108,14 +105,12 @@ def get_current_student_id_ws(
 
     if user_id is None:
         raise WebSocketException(
-            code=status.WS_1008_POLICY_VIOLATION,
-            reason="Unauthorized"
+            code=status.WS_1008_POLICY_VIOLATION, reason="Unauthorized"
         )
-  
+
     with session_local() as db:
         stmt = select(StudentProfile.id).where(StudentProfile.user_id == user_id)
         student_id = db.scalar(stmt)
-
 
     if student_id is None:
         raise WebSocketException(

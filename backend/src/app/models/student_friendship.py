@@ -19,16 +19,32 @@ if TYPE_CHECKING:
 
 
 class Friendship(Base):
-    __tablename__="friendship"
+    __tablename__ = "friendship"
 
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
-    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
 
-    student_a_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("student_profile.id", ondelete="CASCADE"), primary_key=True)
-    student_b_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("student_profile.id", ondelete="CASCADE"), primary_key=True)
+    student_a_id: Mapped[int] = mapped_column(
+        BigInteger,
+        ForeignKey("student_profile.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    student_b_id: Mapped[int] = mapped_column(
+        BigInteger,
+        ForeignKey("student_profile.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
 
-    student_a: Mapped["StudentProfile"] = relationship(foreign_keys=[student_a_id],back_populates="friendships_as_a")
-    student_b: Mapped["StudentProfile"] = relationship(foreign_keys=[student_b_id],back_populates="friendships_as_b")
+    student_a: Mapped["StudentProfile"] = relationship(
+        foreign_keys=[student_a_id], back_populates="friendships_as_a"
+    )
+    student_b: Mapped["StudentProfile"] = relationship(
+        foreign_keys=[student_b_id], back_populates="friendships_as_b"
+    )
 
     __table_args__ = (
         CheckConstraint("student_a_id < student_b_id", name="ck_friendship_order"),

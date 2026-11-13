@@ -9,9 +9,9 @@ from fastapi import (
     BackgroundTasks,
     Depends,
     HTTPException,
+    Request,
     Response,
     status,
-    Request,
 )
 from fastapi.encoders import jsonable_encoder
 from jwt.exceptions import PyJWTError
@@ -19,9 +19,10 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from ..ratelimiting import limiter
+
 from ..dependencies import get_current_user
 from ..models import StudentProfile, User
+from ..ratelimiting import limiter
 from ..services.email import (
     send_email_confirm_delete,
     send_email_delete,
@@ -108,7 +109,9 @@ def create_token_delete(user: User) -> str:
 @router.post("/delete-data")
 @limiter.limit("10/minute")
 def delete_user_data(
-    request: Request, user: Annotated[User, Depends(get_current_user)], background_tasks: BackgroundTasks
+    request: Request,
+    user: Annotated[User, Depends(get_current_user)],
+    background_tasks: BackgroundTasks,
 ):
     token = create_token_delete(user)
     background_tasks.add_task(send_email_delete, user.email, token)
@@ -124,7 +127,7 @@ def confirm_delete(
     payload: str,
     user: Annotated[User, Depends(get_current_user)],
     db: Annotated[Session, Depends(get_db)],
-    background_tasks: BackgroundTasks
+    background_tasks: BackgroundTasks,
 ):
     invalid_token_error = HTTPException(
         status_code=status.HTTP_400_BAD_REQUEST,
@@ -132,7 +135,9 @@ def confirm_delete(
     )
     try:
         unverified = jwt.decode(payload, options={"verify_signature": False})
-        if unverified.get("type") != "delete-data" or unverified.get("sub") != str(user.id):
+        if unverified.get("type") != "delete-data" or unverified.get("sub") != str(
+            user.id
+        ):
             raise invalid_token_error
 
     except PyJWTError:
@@ -157,7 +162,7 @@ def confirm_delete(
         try:
             os.remove(cv_path)
         except OSError:
-            pass            
+            pass
 
     background_tasks.add_task(send_email_confirm_delete, tmp_eamil)
 

@@ -1,24 +1,30 @@
-from fastapi import APIRouter, Depends, HTTPException, status, Response, Cookie, File, UploadFile
-from fastapi.responses import FileResponse
-from sqlalchemy import or_, select
-from sqlalchemy.orm import Session
-import json
-from app.settings import settings
+from pathlib import Path
 from uuid import uuid4
 
-from ..database import get_db
-from app.dependencies import get_current_user
-from ..models import StudentProfile, User
-from pathlib import Path
+from fastapi import (
+    APIRouter,
+    Depends,
+    HTTPException,
+    Response,
+    UploadFile,
+    status,
+)
+from fastapi.responses import FileResponse
+from sqlalchemy.orm import Session
 
-router=APIRouter(prefix="/api", tags=["files"])
+from app.dependencies import get_current_user
+
+from ..database import get_db
+from ..models import User
+
+router = APIRouter(prefix="/api", tags=["files"])
 
 pathcv = Path("/app/downloads/cv")
-max_size= 5000000
+max_size = 5000000
 extension: dict = {
-    "application/pdf" : ".pdf",
-     "image/png" : ".png",
-     "image/jpeg" : ".jpeg"
+    "application/pdf": ".pdf",
+    "image/png": ".png",
+    "image/jpeg": ".jpeg",
 }
 r_extension: dict[str, str] = {
     ".pdf": "application/pdf",
@@ -26,14 +32,19 @@ r_extension: dict[str, str] = {
     ".jpeg": "image/jpeg",
 }
 
+
 @router.post("/post-cv")
-def UploadCV(file: UploadFile, user: User = Depends (get_current_user), db: Session = Depends(get_db)):
+def UploadCV(
+    file: UploadFile,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
     if user.student_profile is None:
         raise HTTPException(403, "a student profile is necessary")
     elif file.content_type not in ("application/pdf", "image/png", "image/jpeg"):
         raise HTTPException(415, "the CV must be a PDF, jpeg or png format")
     elif file.size is not None and file.size > max_size:
-        raise HTTPException(413, f"The file must not exceed {max_size /1000000}MB")
+        raise HTTPException(413, f"The file must not exceed {max_size / 1000000}MB")
     file.filename = f"{uuid4()}{extension[file.content_type]}"
     dest = pathcv / file.filename
     old_cv = None
@@ -51,29 +62,37 @@ def UploadCV(file: UploadFile, user: User = Depends (get_current_user), db: Sess
     if old_cv is not None:
         old_cv.unlink(missing_ok=True)
 
+
 @router.get("/get-cv")
-def GetCV(user: User = Depends (get_current_user), db: Session = Depends(get_db)):
+def GetCV(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     if user.student_profile is None or user.student_profile.cv_file is None:
         return
-    dest= pathcv / user.student_profile.cv_file
+    dest = pathcv / user.student_profile.cv_file
     if not dest.is_file():
         raise HTTPException(404, "file not found")
     cv_extension = dest.suffix.lower()
-    return(FileResponse(path=dest, media_type=f"{r_extension[cv_extension]}",filename=f"cv{cv_extension}"))
+    return FileResponse(
+        path=dest,
+        media_type=f"{r_extension[cv_extension]}",
+        filename=f"cv{cv_extension}",
+    )
 
 
 @router.delete("/delete-cv")
-def DeleteCV(user: User = Depends (get_current_user), db: Session = Depends(get_db)):
+def DeleteCV(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     if user.student_profile is None or user.student_profile.cv_file is None:
         return
-    dest= pathcv / user.student_profile.cv_file
+    dest = pathcv / user.student_profile.cv_file
     dest.unlink(missing_ok=True)
     user.student_profile.cv_file = None
     db.commit()
     return {"message": "file deleted"}
 
+
 @router.get("/get-personal-info-json")
-def GetPersonalInfo(user: User = Depends (get_current_user), db: Session = Depends(get_db)):
+def GetPersonalInfo(
+    user: User = Depends(get_current_user), db: Session = Depends(get_db)
+):
     dest: dict[str, dict[str, object]] = {}
     dest["user"] = {
         "id": user.id,
@@ -93,9 +112,12 @@ def GetPersonalInfo(user: User = Depends (get_current_user), db: Session = Depen
             "bio": user.student_profile.bio,
         }
     return dest
-    
+
+
 @router.delete("/delete-account")
-def DeleteAccount(user: User = Depends (get_current_user), db: Session = Depends(get_db)):
+def DeleteAccount(
+    user: User = Depends(get_current_user), db: Session = Depends(get_db)
+):
     cv_path = None
     if user.student_profile is not None and user.student_profile.cv_file:
         cv_path = pathcv / Path(user.student_profile.cv_file).name

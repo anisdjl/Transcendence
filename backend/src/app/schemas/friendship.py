@@ -1,6 +1,7 @@
 """
 Pydantic schemas for friendship.
 """
+
 from datetime import datetime
 from decimal import Decimal
 from typing import Literal
@@ -21,6 +22,7 @@ class StudentPublicOut(BaseModel):
     """
     Defines the profile student infos that the non-friends students can see.
     """
+
     model_config = ConfigDict(from_attributes=True)
 
     id: int
@@ -32,11 +34,11 @@ class StudentPublicOut(BaseModel):
     # Infos about the badges, xp for the leaderboard
 
 
-
 class StudentFriendOut(BaseModel):
     """
     Defines the profile student infos that its friends can see.
     """
+
     model_config = ConfigDict(from_attributes=True)
 
     id: int
