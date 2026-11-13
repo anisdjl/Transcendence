@@ -17,12 +17,18 @@ fi
 
 missing=0
 
-for secret in tls.key tls.crt postgres_password.txt; do
+for secret in tls.key tls.crt postgres_password.txt vault_admin.txt smtp.env init_role_id.txt; do
     if [ ! -s "secrets/$secret" ]; then
         printf 'Secret manquant : secrets/%s\n' "$secret" >&2
         missing=1
     fi
 done
+
+if [ ! -f "secrets/vault_token.txt" ]; then
+    printf 'Secret manquant : secrets/%s\n' "$secret" >&2
+    missing=1
+fi
+
 
 if [ "$missing" -ne 0 ]; then
     exit 1

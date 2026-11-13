@@ -6,7 +6,7 @@
 /*   By: ymoumene <ymoumene@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/06 12:40:25 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/09 18:28:19 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/12 12:10:53 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -36,6 +36,14 @@ type OffersResponse = {
     page_size: number;
     total_pages: number;
 }
+
+type RecommendedResponse = {
+    items: JobOffer[];
+    total: number;
+    page: number;
+    page_size: number;
+    total_pages: number;
+};
 
 const emptySearch: OfferSearch = {
     query: "",
@@ -177,14 +185,15 @@ export default function OffersPage()
             try {
                 let url = "/api/offers/recommended";
 
+                const params = new URLSearchParams({
+                    page: String(request.page),
+                    page_size: "10",
+                });
+
                 if (request.mode === "offers")
                 {
-                    const params = new URLSearchParams({
-                        page: String(request.page),
-                        page_size: "10",
-                        sort_by: "created_at",
-                        order: "desc",
-                    });
+                    params.set("sort_by", "created_at");
+                    params.set("order", "desc");
 
                     if (request.search.query)
                         params.set("q", request.search.query);
@@ -202,6 +211,10 @@ export default function OffersPage()
                         params.append("experience_ids", id);
 
                     url = `/api/offers?${params}`;
+                }
+                else
+                {
+                    url = `/api/offers/recommended?${params}`;
                 }
 
                 const response = await fetch (url, {
@@ -230,19 +243,31 @@ export default function OffersPage()
 
                 if (request.mode === "recommended")
                 {
-                    const data: JobOffer[] = await response.json(); // TEMPORAIRE JOBOFFER !, après ce serait OffersResponse
+                    const data: RecommendedResponse = await response.json();
 
                     if (controller.signal.aborted) return;
 
-                    if (!Array.isArray(data))
+                    if (!data || !Array.isArray(data.items) || data.total < 0 || !Number.isInteger(data.total_pages) || data.total_pages < 0)
                         throw new Error("Invalid recommendations response");
 
-                    setOffers(data.map(offer => ({
+                    const lastPage = Math.max(1, data.total_pages);
+
+                    if (request.page > lastPage)
+                    {
+                        setRequest(current => ({
+                            ...current,
+                            page: lastPage,
+                        }));
+                        return ;
+                    }
+
+                    setOffers(data.items.map(offer => ({
                         ...offer,
                         is_saved: false,
                     })));
-                    setTotal(data.length);
-                    setTotalPages(1); // Temporaire en attendant la pagination sur les recommended.
+
+                    setTotal(data.total);
+                    setTotalPages(data.total_pages);
                 }
                 else
                 {
@@ -250,8 +275,19 @@ export default function OffersPage()
 
                     if (controller.signal.aborted) return;
 
-                    if (!data || !Array.isArray(data.items))
+                    if (!data || !Array.isArray(data.items) || !Number.isInteger(data.total) || data.total < 0 || !Number.isInteger(data.total_pages) || data.total_pages < 0)
                         throw new Error("Invalid offers response");
+
+                    const lastPage = Math.max(1, data.total_pages);
+
+                    if (request.page > lastPage)
+                    {
+                        setRequest(current => ({
+                            ...current,
+                            page: lastPage,
+                        }));
+                        return ;
+                    }
 
                     setOffers(data.items);
                     setTotal(data.total);
@@ -290,8 +326,10 @@ export default function OffersPage()
 
     function changePage(page: number)
     {
-        setLoading(true);
 
+        if (loading || savingId !== null || page === request.page || page < 1 || page > totalPages) return;
+
+        setLoading(true);
         setRequest((current) => ({
             ...current, page,
         }));
@@ -299,13 +337,15 @@ export default function OffersPage()
 
     function changeMode(mode: Mode)
     {
-        if (mode === request.mode) return;
+        if (mode === request.mode || savingId !== null) return;
 
         setLoading(true);
+        setSaveFailed(false);
         setLocationQuery("");
         setRequest(current => ({
             ...current,
             mode,
+            page: 1,
         }));
     }
 
@@ -346,6 +386,7 @@ export default function OffersPage()
                 throw new Error("Unable to update saved offer");
 
             const interaction: {saved_at: string | null} = await response.json();
+
             setOffers(current => current.map(item => item.id === id ? {...item, is_saved: interaction.saved_at !== null} : item))
         }
         catch {
@@ -505,39 +546,41 @@ export default function OffersPage()
                             </ul>
                         )}
 
-                        {request.mode === "offers" && (
+                        {total > 0 && (
                             <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-outline pt-4">
                                 <p className="text-sm text-muted">
                                     {t("offersUi.range", {first, last, total})}
                                 </p>
 
-                                <nav aria-label={t("offersUi.pagination")}
-                                    className="flex items-center gap-2"
-                                >
-                                    <button type="button" className={buttonClass} disabled={request.page <= 1}
-                                        onClick={() => changePage(request.page -1)}
+                                {totalPages > 1 && (
+                                    <nav aria-label={t("offersUi.pagination")}
+                                        className="flex items-center gap-2"
                                     >
-                                        {t("offersUi.previous")}
-                                    </button>
+                                        <button type="button" className={buttonClass} disabled={loading || savingId !== null || request.page <= 1}
+                                            onClick={() => changePage(request.page -1)}
+                                        >
+                                            {t("offersUi.previous")}
+                                        </button>
 
-                                    <span className="text-sm text-muted">
-                                        {t("offersUi.page", {
-                                            current: request.page,
-                                            total: totalPages,
-                                        })}
-                                    </span>
+                                        <span className="text-sm text-muted">
+                                            {t("offersUi.page", {
+                                                current: request.page,
+                                                total: totalPages,
+                                            })}
+                                        </span>
 
-                                    <button type="button" className={buttonClass} disabled={request.page >= totalPages}
-                                        onClick={() => changePage(request.page + 1)}
-                                    >
-                                        {t("offersUi.next")}
-                                    </button>
-                                </nav>
+                                        <button type="button" className={buttonClass} disabled={loading || savingId !== null || request.page >= totalPages}
+                                            onClick={() => changePage(request.page + 1)}
+                                        >
+                                            {t("offersUi.next")}
+                                        </button>
+                                    </nav>
+                                )}
+
                             </footer>
                         )}
                     </section>
                 )}
-
         </>
     )
 }

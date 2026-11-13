@@ -20,7 +20,7 @@ dependencies = [
     "pydantic>=2.13.5",
     "pyjwt>=2.15.1",
     "python-multipart>=0.0.32",
-    "sqlalchemy>=2.1,<2.2",
+    "sqlalchemy[asyncio]>=2.1,<2.2",
     "uvicorn>=0.53.0",
     "pydantic-settings>=2.15.0",
     "python-dotenv>=1.2.4",
@@ -34,6 +34,7 @@ dependencies = [
     "numpy>=2.5.4",
     "pydantic-extra-types>=2.11.1",
     "phonenumbers>=9.0.42",
+    "asyncpg>=0.32.0",
     "websockets>=17.4",
 ]
 

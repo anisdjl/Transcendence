@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   jobOffer.ts                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
+/*   By: ymoumene <ymoumene@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/12 12:59:28 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/05 12:36:08 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/12 23:31:12 by ymoumene         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -88,4 +88,9 @@ export interface JobOfferAdmin extends JobOffer
 {
     submitted_by_user_id: number | null;
     is_confirmed: boolean;
+}
+
+export interface JobOfferStudentDetail extends JobOfferStudent
+{
+	applied_at: string | null;
 }

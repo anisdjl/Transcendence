@@ -137,6 +137,7 @@ class StudentProfile(Base):
         cascade="all, delete-orphan",
         passive_deletes=True,
         uselist=False,
+		lazy="joined",
     )
 
     __table_args__ = (

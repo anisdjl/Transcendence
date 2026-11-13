@@ -356,7 +356,7 @@ def on_get_similar_jobOffers(
         + (1 - SIMILARITY_WEIGHT) * recency
     )
 
-    offers_alias = aliased(jobOffer, subquery_pool)
+    offers_alias = aliased(JobOffer, subquery_pool)
 
     count_stmt = select(func.count()).select_from(subquery_pool)
     total_items = session.scalar(count_stmt) or 0

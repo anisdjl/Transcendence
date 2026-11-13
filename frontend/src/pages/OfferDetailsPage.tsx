@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/14 15:56:31 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/09 18:32:33 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/12 11:59:08 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,7 +16,8 @@ import { useTranslation } from "react-i18next";
 import { useAuth } from "../contexts/AuthContext";
 
 import JobCard from "../components/JobCard";
-import type { JobOfferStudent } from "../types/jobOffer";
+import ApplicationConfirmModal from "../components/ApplicationConfirmModal";
+import type { JobOfferStudent, JobOfferStudentDetail } from "../types/jobOffer";
 
 type ConsultationField = | "clicked_at" | "viewed_10s_at" | "site_visited_at";
 type InteractionChanges = {
@@ -24,9 +25,18 @@ type InteractionChanges = {
     viewed_10s_at?:string;
     site_visited_at?:string;
     saved_at?: string | null;
+	applied_at?: string;
 };
 
-function patchInteraction(offerId: number, changes: InteractionChanges,) : Promise<Response>
+type SimilarOffersResponse = {
+    items: JobOfferStudent[];
+    total: number;
+    page: number;
+    page_size: number;
+    total_pages: number;
+}
+
+function patchInteraction(offerId: number, changes: InteractionChanges, signal?: AbortSignal) : Promise<Response>
 {
     return fetch("/api/interaction/", {
         method: "PATCH",
@@ -38,6 +48,7 @@ function patchInteraction(offerId: number, changes: InteractionChanges,) : Promi
             job_offer_id: offerId,
             ...changes,
         }),
+		signal,
     });
 }
 
@@ -63,7 +74,7 @@ export default function OfferDetailsPage()
     const navigate = useNavigate();
     const { clearSession } = useAuth();
 
-    const [offer, setOffer] = useState<JobOfferStudent | null>(null);
+    const [offer, setOffer] = useState<JobOfferStudentDetail | null>(null);
     const [loading, setLoading] = useState(true);
     const [errorStatus, setErrorStatus] = useState<number | null>(null);
     const [reloadCount, setReloadCount] = useState(0);
@@ -81,6 +92,25 @@ export default function OfferDetailsPage()
 
     const lastOpenedOfferId = useRef<number | null>(null);
 
+	const [showApplicationConfirm, setShowApplicationConfirm] = useState(false);
+	const [applying, setApplying] = useState(false);
+	const [applicationFailed, setApplicationFailed] = useState(false);
+
+	const applicationRequest = useRef<AbortController | null>(null);
+	const applicationDate = useRef<string | null>(null);
+
+	useEffect(() => {
+		setShowApplicationConfirm(false);
+		setApplying(false);
+		setApplicationFailed(false);
+		applicationDate.current = null;
+
+		return () => {
+			applicationRequest.current?.abort();
+			applicationRequest.current = null;
+		};
+	}, [offerId, reloadCount])
+
     useEffect(() => {
         const controller = new AbortController();
         const id = Number(offerId);
@@ -97,7 +127,7 @@ export default function OfferDetailsPage()
             setLoading(false);
             return ;
         }
-        
+
         async function loadOffer()
         {
             try {
@@ -124,11 +154,11 @@ export default function OfferDetailsPage()
                     return ;
                 }
 
-                const data: JobOfferStudent = await response.json();
+                const data: JobOfferStudentDetail = await response.json();
 
                 if (controller.signal.aborted) return;
 
-                if (data.id !== id || typeof data.is_saved !== "boolean")
+                if (!data || data.id !== id || typeof data.is_saved !== "boolean" || (data.applied_at !== null && typeof data.applied_at !== "string"))
                     throw new Error("Invalid offer response");
 
                 setOffer(data);
@@ -189,7 +219,7 @@ export default function OfferDetailsPage()
 					pauseTimer();
 					return ;
 				}
-				
+
 				recorded = true;
 
 				trackConsultation(id, "viewed_10s_at");
@@ -231,7 +261,7 @@ export default function OfferDetailsPage()
 		async function loadSimilarOffers()
 		{
 			try {
-				const response = await fetch(`/api/offers/${id}/similar-offers`, {
+				const response = await fetch(`/api/offers/${id}/similar-offers?page=1&page_size=5`, {
 					credentials: "same-origin",
 					signal: controller.signal,
 				});
@@ -251,16 +281,16 @@ export default function OfferDetailsPage()
                 if (!response.ok)
 					throw new Error(`Similar offers: HTTP ${response.status}`)
 
-                const data: JobOfferStudent[] = await response.json();
+                const data: SimilarOffersResponse = await response.json();
 
                 if (controller.signal.aborted) return;
 
-                if (!Array.isArray(data) || data.some(item => typeof item.is_saved !== "boolean"))
+                if (!data || !Array.isArray(data.items) || data.items.some(item => typeof item.is_saved !== "boolean"))
 				{
 					throw new Error("Invalid similar offers response");
 				}
-					
-                setSimilarOffers(data);
+
+                setSimilarOffers(data.items);
 			}
 			catch {
 				if (!controller.signal.aborted)
@@ -273,9 +303,9 @@ export default function OfferDetailsPage()
 		}
 
 		loadSimilarOffers();
-		
+
 		return () => controller.abort();
-		
+
 	}, [loadedOfferId, offerId, similarReloadCount, clearSession, navigate]);
 
     async function handleToggleSaved()
@@ -365,6 +395,73 @@ export default function OfferDetailsPage()
 		}
 		finally {
 			setSimilarSavingId(null);
+		}
+	}
+
+	async function handleConfirmApplication()
+	{
+		if (!offer || offer.id !== Number(offerId) || offer.applied_at !== null || !showApplicationConfirm || applicationRequest.current !== null) return;
+
+		const id = offer.id;
+		const controller = new AbortController();
+
+		applicationRequest.current = controller;
+
+		if (applicationDate.current === null)
+			applicationDate.current = new Date().toISOString();
+
+		setApplying(true);
+		setApplicationFailed(false);
+
+		try {
+			const response = await patchInteraction(
+				id,
+				{ applied_at: applicationDate.current },
+				controller.signal,
+			);
+
+			if (controller.signal.aborted) return;
+
+			if (response.status === 401)
+			{
+				clearSession();
+				navigate("/login", {
+					replace:true,
+					state: { from: `/offers/${id}`},
+				});
+				return ;
+			}
+
+			if (!response.ok)
+				throw new Error("Unable to record application");
+
+			const interaction: {job_offer_id: number; applied_at: string | null;} = await response.json();
+
+			if (controller.signal.aborted) return;
+
+			if (!interaction || interaction.job_offer_id !== id || typeof interaction.applied_at !== "string"
+					|| Number.isNaN(Date.parse(interaction.applied_at)))
+			{
+				throw new Error("Invalid application response");
+			}
+
+			setOffer(current => current?.id === id ? {
+				...current,
+				applied_at: interaction.applied_at,
+			} : current);
+
+			setShowApplicationConfirm(false);
+		}
+		catch {
+			if (!controller.signal.aborted)
+				setApplicationFailed(true);
+		}
+		finally {
+			if (applicationRequest.current === controller)
+			{
+				applicationRequest.current = null;
+				setApplying(false);
+			}
 		}
 	}
 
@@ -458,8 +555,8 @@ export default function OfferDetailsPage()
 
     return (
         <section className="flex min-w-0 flex-col gap-4">
-            
-            <header className="flex min-h-12 flex-col gap-3 
+
+            <header className="flex min-h-12 flex-col gap-3
                 sm:flex-row sm:items-center sm:justify-between"
             >
                 <h1 className="min-w-0 text-[28px] font-semibold leading-tight [overflow-wrap:anywhere] sm:text-[32px] sm:leading-[45px]">
@@ -470,11 +567,11 @@ export default function OfferDetailsPage()
 
             <div className="flex min-w-0 items-center gap-3">
                 {offer.company.url_logo ? (
-                    <img src={offer.company.url_logo} alt="" className="size-7 shrink-0 rounded object-contain"/>                    
+                    <img src={offer.company.url_logo} alt="" className="size-7 shrink-0 rounded object-contain"/>
                 ) : (
                     <span aria-hidden="true"
                         className="flex size-7 shrink-0 items-center justify-center rounded bg-tint text-xs font-medium text-accent">
-                        {offer.company.name.trim().slice(0,1)}    
+                        {offer.company.name.trim().slice(0,1)}
                     </span>
                 )
                 }
@@ -488,7 +585,7 @@ export default function OfferDetailsPage()
                 <dl className="grid min-w-0 grid-cols-1 gap-x-6 gap-y-4
                     sm:grid-cols-2 xl:grid-cols-4"
                 >
-                    
+
                     <div className="min-w-0">
                         <dt className="text-xs leading-[17px] text-muted">
                             {t("offerDetails.contract")}
@@ -497,7 +594,7 @@ export default function OfferDetailsPage()
                             {offer.contract_type?.name ?? t("offerDetails.unspecified")}
                         </dd>
                     </div>
-                    
+
                     <div className="min-w-0">
                         <dt className="text-xs leading-[17px] text-muted">
                             {t("offerDetails.duration")}
@@ -506,7 +603,7 @@ export default function OfferDetailsPage()
                             {t("offerDetails.unspecified")}
                         </dd>
                     </div>
-                    
+
                     <div className="min-w-0">
                         <dt className="text-xs leading-[17px] text-muted">
                             {t("offerDetails.location")}
@@ -515,7 +612,7 @@ export default function OfferDetailsPage()
                             {offer.location?.name ?? t("offerDetails.unspecified")}
                         </dd>
                     </div>
-                    
+
                     <div className="min-w-0">
                         <dt className="text-xs leading-[17px] text-muted">
                             {t("offerDetails.remote")}
@@ -565,6 +662,9 @@ export default function OfferDetailsPage()
                                 className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded bg-primary px-3 py-2 text-center text-sm font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
 								onClick={() => {
 									trackConsultation(offer.id, "site_visited_at");
+
+									if (offer.applied_at === null)
+										setShowApplicationConfirm(true);
 								}}>
                                 {t("offerDetails.apply")}
                             </a>
@@ -573,6 +673,40 @@ export default function OfferDetailsPage()
                                 {t("offerDetails.noApplicationUrl")}
                             </p>
                         )}
+
+						{offer.applied_at !== null ? (
+							<p role="status" className="w-full text-center text-sm font-medium text-accent">
+								{t("offerDetails.applicationRecorded")}
+							</p>
+						) : (
+							<button type="button"
+								onClick={() => setShowApplicationConfirm(true)}
+								disabled={applying}
+								 className="inline-flex min-h-10 w-full items-center justify-center
+									gap-2 rounded border border-outline bg-subtle px-3 py-2
+									text-sm font-medium text-muted
+									transition-colors enabled:hover:bg-surface enabled:hover:text-ink
+									focus-visible:outline-2 focus-visible:outline-offset-2
+									focus-visible:outline-accent
+									disabled:cursor-wait disabled:opacity-60"
+							>
+								 <svg
+									aria-hidden="true"
+									viewBox="0 0 24 24"
+									fill="none"
+									stroke="currentColor"
+									strokeWidth={1.8}
+									strokeLinecap="round"
+									strokeLinejoin="round"
+									className="size-4 shrink-0"
+								>
+									<circle cx="12" cy="12" r="9" />
+									<path d="M9.5 9a2.5 2.5 0 0 1 5 .5c0 1.5-2.5 2-2.5 3.5" />
+									<path d="M12 16.5h.01" />
+								</svg>
+								{t("offerDetails.declareApplication")}
+							</button>
+						)}
 
                         <button type="button" disabled={saving} aria-pressed={offer.is_saved} aria-busy={saving} aria-label={t(offer.is_saved ? "offer.unsaveLabel" : "offer.saveLabel", {title: offer.title},)}
                             onClick={handleToggleSaved}
@@ -618,7 +752,7 @@ export default function OfferDetailsPage()
 				<h2 id="similar-offers-title"
 					className="text-[23px] font-semibold leading-[33px]"
 				>
-					{t("offerDetails.similarTitle")}	
+					{t("offerDetails.similarTitle")}
 				</h2>
 
 				{similarSaveFailed && (
@@ -661,7 +795,17 @@ export default function OfferDetailsPage()
 				)}
 
 			</section>
-            
+
+			{showApplicationConfirm && offer.applied_at === null && (
+				<ApplicationConfirmModal
+					applying={applying} failed={applicationFailed}
+					onConfirm={handleConfirmApplication}
+					onClose={() => {
+						setShowApplicationConfirm(false);
+						setApplicationFailed(false);
+					}}
+				/>
+			)}
 
         </section>
     );

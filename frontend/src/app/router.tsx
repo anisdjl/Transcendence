@@ -6,7 +6,7 @@
 /*   By: ymoumene <ymoumene@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/09 12:01:19 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/07 12:29:57 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/11 12:28:06 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,6 +25,7 @@ import PendingPage from "../pages/admin/PendingPage";
 import DataPage from "../pages/admin/DataPage";
 
 import SavedOffersPage from "../pages/SavedOffersPage";
+import ApplicationsPage from "../pages/ApplicationsPage";
 
 
 type PagePlaceholderProps = {
@@ -94,7 +95,7 @@ export const router = createBrowserRouter([
                     },
                     {
                         path: "applications",
-                        element: <PagePlaceholder titleKey="pages.applications" />,
+                        element: <ApplicationsPage/>,
                         handle: pageHandle("pages.applications"),
                     },
                     {

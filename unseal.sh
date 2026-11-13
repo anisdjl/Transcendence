@@ -15,7 +15,7 @@ until $VAULT status -address=https://127.0.0.1:8200 >/dev/null 2>&1 || [ $? -eq 
 done
 
 OUTPUT="vault_output.txt"
-KEYS_FILE="pass.txt"
+KEYS_FILE="./secrets/pass.txt"
 TOKEN_SECRET_FILE="./secrets/vault_token.txt"
 
 # Init
@@ -28,6 +28,11 @@ if curl -sk https://127.0.0.1:8200/v1/sys/health | grep -q '"initialized":false'
     # Extraire les mdp :
     awk '/^Unseal Key [0-9]+:/ { print $4 }' "$OUTPUT" | sort -u >> "$KEYS_FILE"
     awk '/^Initial Root Token:/ { print $4 }' "$OUTPUT" | sort -u >> "$KEYS_FILE"
+fi
+
+if [ ! -f "$KEYS_FILE" ]; then
+    echo "pass.txt manquant"
+    exit 1
 fi
 
 echo "[DEBUG] Mise a jour token"

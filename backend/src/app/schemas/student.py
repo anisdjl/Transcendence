@@ -98,4 +98,7 @@ class StudentProfileOut(BaseModel):
     nb_interactions: int
     created_at: datetime
     updated_at: datetime
-    student_gamification: StudentGamificationOut | None = None
+    student_gamification: StudentGamificationOut | None = Field(
+        default=None, 
+        validation_alias="gamification"
+    )
