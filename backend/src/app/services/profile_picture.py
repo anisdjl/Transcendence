@@ -96,7 +96,13 @@ def process_image(data: bytes) -> tuple[bytes, str]:
                 img.save(out, format="PNG", optimize=True)
     except HTTPException:
         raise
-    except (UnidentifiedImageError, Image.DecompressionBombError, OSError, SyntaxError, ValueError):
+    except (
+        UnidentifiedImageError,
+        Image.DecompressionBombError,
+        OSError,
+        SyntaxError,
+        ValueError,
+    ):
         raise _unsupported
 
     return out.getvalue(), ALLOWED_FORMATS[fmt]

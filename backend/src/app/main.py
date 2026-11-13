@@ -2,26 +2,18 @@
 Resources:
 - FastAPI lifespan: https://fastapi.tiangolo.com/advanced/events/
 """
+
 # from fastapi.responses import RedirectResponse
 from contextlib import asynccontextmanager
-from datetime import UTC, datetime
-from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker
-from sqlalchemy import select
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from sentence_transformers import SentenceTransformer
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
-from app.api.geo.geo import generate_locations
 from app.ratelimiting import limiter
-from app.services.vault_client import get_vault_db_secrets, get_vault_secrets_async
-from .models.user import User
-from app.routers.auth import password_hash
 from app.services.default_staff import create_default_staff
 
-from .ratelimiting import limiter
 from .routers import (
     activity,
     admin,

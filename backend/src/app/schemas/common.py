@@ -1,13 +1,14 @@
 """
 Common elements.
 """
+
 from datetime import date, datetime, timedelta
-from typing import Annotated, TypeAlias
+from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-ShortText: TypeAlias = Annotated[str, Field(min_length=1, max_length=120)]
-LongText: TypeAlias = Annotated[str, Field(max_length=1000)]
+type ShortText = Annotated[str, Field(min_length=1, max_length=120)]
+type LongText = Annotated[str, Field(max_length=1000)]
 
 
 class Period(BaseModel):

@@ -1,11 +1,13 @@
+from typing import Annotated
+
 import jwt
 from fastapi import APIRouter, Cookie, Depends, HTTPException, status
 from jwt.exceptions import PyJWTError
 from pydantic import BaseModel
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session
 
-from ..database import get_db
+from app.dependencies import DbDep
+
 from ..models import JobOffer, User
 from ..settings import settings
 
@@ -30,7 +32,8 @@ class AdminDashboardResponse(BaseModel):
 
 
 def get_current_admin_staff_user(
-    access_token: str | None = Cookie(default=None), db: Session = Depends(get_db)
+    db: DbDep,
+    access_token: str | None = Cookie(default=None),
 ):
     credentials_execption = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
@@ -67,7 +70,8 @@ def get_current_admin_staff_user(
 
 @router.post("/dashboard/analytics", response_model=AdminDashboardResponse)
 def update_admin(
-    user: User = Depends(get_current_admin_staff_user), db: Session = Depends(get_db)
+    db: DbDep,
+    user: Annotated[User, Depends(get_current_admin_staff_user)],
 ):
     total_users = db.scalar(select(func.count(User.id)))
     pending_offers_count = db.scalar(

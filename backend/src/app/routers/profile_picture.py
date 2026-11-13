@@ -18,11 +18,7 @@ router = APIRouter(prefix="/api/profile-picture", tags=["files"])
 
 
 @router.put("", status_code=status.HTTP_204_NO_CONTENT)
-def upload_profile_picture(
-    file: UploadFile,
-    user: CurrentUserDep,
-    db: DbDep
-) -> None:
+def upload_profile_picture(file: UploadFile, user: CurrentUserDep, db: DbDep) -> None:
     """
     Uploads a new profile picture (replaces the previous one).
     """
@@ -53,14 +49,12 @@ def get_profile_picture(
     return FileResponse(
         path=dest,
         media_type=EXT_TO_MIME[picture_extension],
-        filename=f"profile_picture{picture_extension}")
+        filename=f"profile_picture{picture_extension}",
+    )
 
 
 @router.delete("", status_code=status.HTTP_204_NO_CONTENT)
-def delete_profile_picture(
-    user: CurrentUserDep,
-    db: DbDep
-) -> None:
+def delete_profile_picture(user: CurrentUserDep, db: DbDep) -> None:
     if user.profile_picture is None:
         return
 

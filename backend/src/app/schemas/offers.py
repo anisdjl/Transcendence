@@ -230,10 +230,11 @@ class JobOfferOutStudent(JobOfferOut):
     only turn an existing row into a 500 error.
     """
 
-    is_saved:bool
+    is_saved: bool
+
 
 class JobOfferOutStudentDetails(JobOfferOutStudent):
-	"""
+    """
     Offer details for the current student.
 
     Inherits offer fields and saved state from JobOfferOutStudent.
@@ -241,4 +242,4 @@ class JobOfferOutStudentDetails(JobOfferOutStudent):
     applied_at is None when the student has not declared an application.
     """
 
-	applied_at: datetime | None
+    applied_at: datetime | None
