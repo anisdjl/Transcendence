@@ -43,6 +43,14 @@ export const resources = {
         documentationTitle: "Documentation et ressources",
         enterpriseKitTitle: "Kit de ressources entreprises",
         contactsTitle: "Contacts du staff",
+        openEnterpriseKit: "Ouvrir le kit",
+        departments: {
+          pedagogy: "Pédagogie",
+          communications: "Communication",
+          administration: "Administration",
+          informationSystems: "Systèmes d’information",
+          enterpriseRelations: "Relations entreprises",
+        },
       },
       settings: {
         language: "Langue",
@@ -303,6 +311,14 @@ export const resources = {
         documentationTitle: "Documentation and resources",
         enterpriseKitTitle: "Company resources kit",
         contactsTitle: "Staff contacts",
+        openEnterpriseKit: "Open the kit",
+        departments: {
+          pedagogy: "Pedagogy",
+          communications: "Communications",
+          administration: "Administration",
+          informationSystems: "Information systems",
+          enterpriseRelations: "Corporate relations",
+        },
       },
       settings: {
         language: "Language",
@@ -563,6 +579,14 @@ export const resources = {
         documentationTitle: "Documentación y recursos",
         enterpriseKitTitle: "Kit de recursos para empresas",
         contactsTitle: "Contactos del personal",
+        openEnterpriseKit: "Abrir el kit",
+        departments: {
+          pedagogy: "Pedagogía",
+          communications: "Comunicación",
+          administration: "Administración",
+          informationSystems: "Sistemas de información",
+          enterpriseRelations: "Relaciones con empresas",
+        },
       },
       settings: {
         language: "Idioma",
