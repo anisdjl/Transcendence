@@ -6,7 +6,7 @@
 /*   By: anis <anis@student.42.fr>                  +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/09 18:40:10 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/13 14:38:24 by anis             ###   ########.fr       */
+/*   Updated: 2026/11/13 19:14:50 by anis             ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -38,6 +38,20 @@ export const resources = {
         underConstruction: "EN CONSTRUCTION...",
         streak_one: "Série d’activité : {{count}} jour",
         streak_other: "Série d’activité : {{count}} jours",
+      },
+      rtfmPage: {
+        documentationTitle: "Documentation et ressources",
+        enterpriseKitTitle: "Kit de ressources entreprises",
+        contactsTitle: "Contacts du staff",
+        openEnterpriseKit: "Ouvrir le kit",
+        departments: {
+          pedagogy: "Pédagogie",
+          communications: "Communication",
+          administration: "Administration",
+          informationSystems: "Systèmes d’information",
+          enterpriseRelations: "Relations entreprises",
+          inclusion: "Inclusion",
+        },
       },
       settings: {
         language: "Langue",
@@ -294,6 +308,20 @@ export const resources = {
         streak_one: "Activity streak: {{count}} day",
         streak_other: "Activity streak: {{count}} days",
       },
+      rtfmPage: {
+        documentationTitle: "Documentation and resources",
+        enterpriseKitTitle: "Company resources kit",
+        contactsTitle: "Staff contacts",
+        openEnterpriseKit: "Open the kit",
+        departments: {
+          pedagogy: "Pedagogy",
+          communications: "Communications",
+          administration: "Administration",
+          informationSystems: "Information systems",
+          enterpriseRelations: "Corporate relations",
+          inclusion: "Inclusion",
+        },
+      },
       settings: {
         language: "Language",
         appearance: "Appearance",
@@ -548,6 +576,20 @@ export const resources = {
         underConstruction: "EN CONSTRUCCIÓN...",
         streak_one: "Racha de actividad: {{count}} día",
         streak_other: "Racha de actividad: {{count}} días",
+      },
+      rtfmPage: {
+        documentationTitle: "Documentación y recursos",
+        enterpriseKitTitle: "Kit de recursos para empresas",
+        contactsTitle: "Contactos del personal",
+        openEnterpriseKit: "Abrir el kit",
+        departments: {
+          pedagogy: "Pedagogía",
+          communications: "Comunicación",
+          administration: "Administración",
+          informationSystems: "Sistemas de información",
+          enterpriseRelations: "Relaciones con empresas",
+          inclusion: "Inclusión",
+        },
       },
       settings: {
         language: "Idioma",

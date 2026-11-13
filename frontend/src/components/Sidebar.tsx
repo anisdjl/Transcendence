@@ -6,7 +6,7 @@
 /*   By: anis <anis@student.42.fr>                  +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 08:40:54 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/13 15:35:55 by anis             ###   ########.fr       */
+/*   Updated: 2026/11/13 18:46:27 by anis             ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -71,7 +71,7 @@ const navigationItems = [
         to: "/resources",
         labelKey: "pages.resources",
         icon: "/icons/book.svg",
-        allowedRoles: ["student", "staff", "admin", "guest"],
+        allowedRoles: ["student", "staff", "admin"],
     },
     {
         id: "submit",

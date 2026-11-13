@@ -27,6 +27,7 @@ import DataPage from "../pages/admin/DataPage";
 import SavedOffersPage from "../pages/SavedOffersPage";
 import CreateAdminPage from "../pages/CreateAdmin";
 import ApplicationsPage from "../pages/ApplicationsPage";
+import Rtfm from "../pages/Rtfm";
 
 
 type PagePlaceholderProps = {
@@ -77,11 +78,6 @@ export const router = createBrowserRouter([
                 handle: pageHandle("pages.login"),
             },
             {
-                path: "resources",
-                element: <PagePlaceholder titleKey="pages.resources" />,
-                handle: pageHandle("pages.resources"),
-            },
-            {
                 element: <RequireAuth />,
                 children: [
                     {
@@ -108,6 +104,11 @@ export const router = createBrowserRouter([
                         path: "submit",
                         element: <PagePlaceholder titleKey="pages.submit" />,
                         handle: pageHandle("pages.submit"),
+                    },
+                    {
+                        path: "resources",
+                        element: <Rtfm />,
+                        handle: pageHandle("pages.resources"),
                     },
                 ],
             },
