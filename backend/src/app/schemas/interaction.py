@@ -2,13 +2,15 @@
 Pydantic schemas for student-offer interactions' validation.
 """
 
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Annotated
 
 from pydantic import AfterValidator, AwareDatetime, BaseModel, ConfigDict
 
 from app.schemas.common import check_date_le_now
 from app.schemas.student import StudentProfileOut
+
+InteractionDate = Annotated[AwareDatetime | None, AfterValidator(check_date_le_now)]
 
 InteractionDate = Annotated[AwareDatetime | None, AfterValidator(check_date_le_now)]
 

@@ -3,7 +3,7 @@
 /*                                                        :::      ::::::::   */
 /*   OffersPage.tsx                                     :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
+/*   By: ymoumene <ymoumene@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/06 12:40:25 by arouland          #+#    #+#             */
 /*   Updated: 2026/11/12 12:10:53 by arouland         ###   ########.fr       */

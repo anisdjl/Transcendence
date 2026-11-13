@@ -21,6 +21,7 @@ from .models.user import User
 from app.routers.auth import password_hash
 from app.services.default_staff import create_default_staff
 
+from .routers import admin,auth, files, filters, friendship, interaction, offers, password, users, profile, rgpd
 from .ratelimiting import limiter
 from .routers import (
     activity,
@@ -38,9 +39,11 @@ from .routers import (
 
 _MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 
-# generate_locations()
-# alternance_sync()
-
+try :
+    generate_locations()
+    # alternance_sync()
+except Exception:
+    print("IMPORT ERROR")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):

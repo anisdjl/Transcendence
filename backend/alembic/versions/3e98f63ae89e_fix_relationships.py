@@ -1,7 +1,7 @@
 """fix_relationships
 
 Revision ID: 3e98f63ae89e
-Revises: 1b1ef0b27117
+Revises: 8a96cbea759d
 Create Date: 2026-10-28 15:39:43.079846
 
 """
@@ -15,7 +15,7 @@ from alembic import op
 
 # revision identifiers, used by Alembic.
 revision: str = "3e98f63ae89e"
-down_revision: str | Sequence[str] | None = "1b1ef0b27117"
+down_revision: str | Sequence[str] | None = "8a96cbea759d"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

@@ -30,14 +30,17 @@
 
 :root {
     color-scheme: light;
+    --color-chart-sage: #78988c;
+    --color-chart-light-sage: #b0c8bd;
+    --color-chart-pale-sage: #d4e1da;
 }
 
 :root[data-theme="dark"]
 {
     color-scheme: dark;
 
-    --color-page: #141817;
-    --color-ink: #f1f7f4;
+    --color-page:#141817;
+    --color-ink:#f1f7f4;
     --color-surface: #202725;
     --color-outline: #37433e;
 

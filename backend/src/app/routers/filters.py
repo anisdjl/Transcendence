@@ -1,5 +1,5 @@
 import math
-from typing import Generic, Literal, TypeVar
+from typing import Annotated, Generic, Literal, TypeVar
 
 from fastapi import (
     APIRouter,
@@ -11,7 +11,9 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 from typing import Annotated
 from ..database import get_db
-from ..models import ContractType, Experience, JobOffer, Location, Skill, User
+from ..models import Company, ContractType, Experience, JobOffer, JobSkill, Location, Skill, User
+from ..schemas.offers import JobOfferOut, JobOfferOutStaff
+from ..services.offers import job_offer_out_options
 from .admin import get_current_admin_staff_user
 from .auth import get_current_user
 from ..schemas.offers import JobOfferOut
@@ -111,7 +113,7 @@ def get_offers_admin(
     user: Annotated[User, Depends(get_current_admin_staff_user)],
     db: Annotated[Session, Depends(get_db)],
 ):
-    stmt = select(JobOffer).where(JobOffer.is_confirmed == False)
+    stmt = select(JobOffer).where(JobOffer.is_confirmed == False, JobOffer.active == True)
 
     if filters.q:
         term = f"%{filters.q}"
@@ -132,7 +134,7 @@ def get_offers_admin(
     offset = (filters.page - 1) * filters.page_size
     stmt = stmt.offset(offset).limit(filters.page_size)
 
-    offers = db.execute(stmt).all()
+    offers = db.scalars(stmt.options(*job_offer_out_options())).all()
 
     total_pages = math.ceil(total_items / filters.page_size) if total_items > 0 else 1
 

@@ -1,32 +1,58 @@
+from app.models.job import ContractType
+from app.schemas.student_contract_type import OfferPerContractOut
+
+from app.models.student import StudentProfile
 import jwt
-from fastapi import APIRouter, Cookie, Depends, HTTPException, status
+from fastapi import APIRouter, Cookie, Depends, HTTPException, status, Query
 from jwt.exceptions import PyJWTError
 from pydantic import BaseModel
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
+from datetime import date, datetime, timedelta, timezone
+
+from app.models import ContractType
 
 from ..database import get_db
-from ..models import JobOffer, User
+from ..models import JobOffer, User, StudentDaily
+from ..models import Company, StudentOfferInteraction
+from ..schemas.company import CompanyOut
 from ..settings import settings
 
 router = APIRouter(prefix="/api/admin", tags=["admin"])
 
-
 class AdminStatsOverviw(BaseModel):
     total_users: int
     pending_job_offers: int
+    total_offers_count: int
+    recent_offers_count: int
 
-
-class JobOfferSummary(BaseModel):
+class RankedOfferOut(BaseModel):
     id: int
     title: str
-    company: str
-    created_at: str
+    company_name: str
+    url_logo: str | None
+    contract_type: str | None
+    count : int
 
+class DailyVisitOut(BaseModel):
+    day : datetime
+    total: int 
+    per_campus : dict[str , int]
+
+class RankedCompanyOut(CompanyOut):
+    offer_count: int
+
+class AnalyticsRankingsOut(BaseModel):
+    viewed_offers: list[RankedOfferOut]
+    saved_offers: list[RankedOfferOut]
+    companies: list[RankedCompanyOut]
 
 class AdminDashboardResponse(BaseModel):
     stats: AdminStatsOverviw
-    pending_offers: list[JobOfferSummary]
+    offer_per_contract_type: list[OfferPerContractOut]
+    rankings: AnalyticsRankingsOut
+    daily_visit : list[DailyVisitOut]
+    all_campuses: list[str]
 
 
 def get_current_admin_staff_user(
@@ -64,20 +90,161 @@ def get_current_admin_staff_user(
 
     return user
 
-
-@router.post("/dashboard/analytics", response_model=AdminDashboardResponse)
-def update_admin(
-    user: User = Depends(get_current_admin_staff_user), db: Session = Depends(get_db)
-):
+@router.get("/dashboard/analytics", response_model=AdminDashboardResponse)
+def update_admin(periods: int = 0, campuses: list[str] | None = Query(default=None), contract_types: list[str] | None = Query(default=None), user: User = Depends(get_current_admin_staff_user), db: Session = Depends(get_db)):
     total_users = db.scalar(select(func.count(User.id)))
     pending_offers_count = db.scalar(
-        select(func.count(JobOffer.id)).where(JobOffer.is_confirmed == False)
+        select(func.count(JobOffer.id)).where(JobOffer.is_confirmed == False )
     )
     total_offers_count = db.scalar(select(func.count(JobOffer.id)))
+    recent_offers_count = db.scalar(select(func.count(JobOffer.id)).where(JobOffer.is_confirmed == True, JobOffer.active == True, JobOffer.created_at >= datetime.now(timezone.utc) - timedelta(days=7))
+    )
     return {
         "stats": {
             "total_users": total_users,
             "pending_job_offers": pending_offers_count,
             "total_offers_count": total_offers_count,
+            "recent_offers_count": recent_offers_count
         },
+        "offer_per_contract_type" : get_offer_per_contract_type(db, periods, contract_types),
+        "rankings": {
+            "viewed_offers": get_top_viewed_offers(db, periods, campuses, contract_types),
+            "saved_offers": get_top_saved_offers(db, periods, campuses),
+            "companies": get_top_companies(db, periods)
+        },
+        "daily_visit": get_daily_visit(db, periods, campuses),
+        "all_campuses": get_all_campuses(db)
     }
+
+def get_all_campuses(db: Session) -> list[str]:
+    
+    return (db.scalars(select(StudentDaily.campus).distinct().order_by(StudentDaily.campus)).all())
+
+def get_daily_visit(db: Session, periods : int, campuses: list[str] | None = None):
+    
+    by_campus= ((select(StudentDaily.day,StudentDaily.campus,func.count().label("visits"))
+            .group_by(StudentDaily.day, StudentDaily.campus)
+            .subquery()))
+    
+    stmt = (select(by_campus.c.day,func.sum(by_campus.c.visits).label("total"),
+            func.json_object_agg(by_campus.c.campus,by_campus.c.visits).label("per_campus"))
+        .group_by(by_campus.c.day)
+        .order_by(by_campus.c.day))
+    if periods > 0:
+        stmt = stmt.where(by_campus.c.day >= datetime.now(timezone.utc) - timedelta(days=periods))
+    if campuses:
+        stmt = stmt.where(by_campus.c.campus.in_(campuses))
+
+    return [dict(row) for row in db.execute(stmt).mappings()]
+    
+def get_offer_per_contract_type(db: Session, periods: int, contract_types: list[str] | None = None):
+    stmt = (select(
+            JobOffer.contract_type_id,
+            ContractType.name.label("contract_type"),
+            func.count(JobOffer.id).label("total"))
+        .select_from(JobOffer)
+        .where(
+            JobOffer.is_confirmed.is_(True),
+            JobOffer.active.is_(True))
+        .join(ContractType)
+        .group_by(JobOffer.contract_type_id, ContractType.name)
+    )
+    if periods > 0:
+       
+        stmt = stmt.where(JobOffer.created_at >= datetime.now(timezone.utc) - timedelta(days=periods))
+    if contract_types:
+        stmt = stmt.where(ContractType.name.in_(contract_types))
+    return [dict(row) for row in db.execute(stmt).mappings()]
+
+def get_top_viewed_offers(db: Session, periods : int, campuses: list[str] | None = None, contract_types: list[str] | None = None):
+    viewers = func.count().label("viewers")
+    stmt = (select(
+            JobOffer.id,
+            JobOffer.title,
+            Company.name.label("company_name"),
+            Company.url_logo,
+            ContractType.name.label("contract_type"),
+            viewers.label("count"))
+        .select_from(JobOffer)
+        .join(Company)
+        .outerjoin(ContractType)
+        .join(StudentOfferInteraction, StudentOfferInteraction.job_offer_id == JobOffer.id)
+        .where(
+            JobOffer.is_confirmed.is_(True),
+            JobOffer.active.is_(True),
+            StudentOfferInteraction.clicked_at.is_not(None))
+        .group_by(JobOffer.id, JobOffer.title, Company.name, Company.url_logo, ContractType.name)
+        .order_by(viewers.desc(), JobOffer.id)
+    )
+    if periods > 0:
+        stmt = stmt.where(StudentOfferInteraction.clicked_at >= datetime.now(timezone.utc) - timedelta(days=periods))
+    if campuses:
+        stmt = stmt.join(
+            StudentProfile,
+            StudentProfile.id == StudentOfferInteraction.student_id,
+        ).where(StudentProfile.campus.in_(campuses))
+        if contract_types:
+            stmt = stmt.where(ContractType.name.in_(contract_types))
+    return [dict(row) for row in db.execute(stmt).mappings()]
+
+
+def get_top_saved_offers(db: Session, periods: int, campuses: list[str] | None = None):
+    saves = func.count().label("saves")
+    stmt = (select(JobOffer.id, JobOffer.title,
+            Company.name.label("company_name"), Company.url_logo,
+            ContractType.name.label("contract_type"), saves.label("count"))
+        .select_from(JobOffer)
+        .join(Company)
+        .outerjoin(ContractType)
+        .join(StudentOfferInteraction, StudentOfferInteraction.job_offer_id == JobOffer.id)
+        .where(
+            JobOffer.is_confirmed.is_(True),
+            JobOffer.active.is_(True),
+            StudentOfferInteraction.saved_at.is_not(None))
+        .group_by(JobOffer.id, JobOffer.title, Company.name, Company.url_logo, ContractType.name)
+        .order_by(saves.desc(), JobOffer.id)
+    )
+    if periods > 0:
+        stmt = stmt.where(StudentOfferInteraction.saved_at >= datetime.now(timezone.utc) - timedelta(days=periods))
+    if campuses:
+        stmt = stmt.join(
+            StudentProfile,
+            StudentProfile.id == StudentOfferInteraction.student_id,
+        ).where(StudentProfile.campus.in_(campuses))
+    return [dict(row) for row in db.execute(stmt).mappings()]
+
+def get_top_companies(db: Session, periods : int):
+    offer_count = func.count(JobOffer.id).label("offer_count")
+    stmt = (select(Company.id,Company.name,Company.url_website,Company.url_logo,offer_count)
+        .select_from(JobOffer)
+        .join(Company)
+        .where(JobOffer.is_confirmed.is_(True), JobOffer.active.is_(True))
+        .group_by(Company.id, Company.name, Company.url_website, Company.url_logo)
+        .order_by(offer_count.desc(), Company.id)
+    )
+    if periods > 0:
+        stmt = stmt.where(JobOffer.created_at >= datetime.now(timezone.utc) - timedelta(days=periods))
+    return [dict(row) for row in db.execute(stmt).mappings()]
+
+
+def get_pending_offer(db: Session, offer_id: int) -> JobOffer:
+    offer = db.execute(select(JobOffer).where(JobOffer.id == offer_id).with_for_update()).scalar_one_or_none() #with pour eviter la concurrence
+    if offer is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail="Offer not found",)
+    if offer.is_confirmed or not offer.active:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT,detail="Offer already reviewed or closed",)
+    return offer
+
+@router.post("/offers/{offer_id}/accept")
+def accept_offer(offer_id: int, user: User = Depends(get_current_admin_staff_user),db: Session = Depends(get_db)):
+    offer = get_pending_offer(db, offer_id)
+    offer.is_confirmed = True
+    db.commit()
+
+
+@router.post("/offers/{offer_id}/reject")
+def reject_offer(offer_id: int, user: User = Depends(get_current_admin_staff_user), db: Session = Depends(get_db)):
+    offer = get_pending_offer(db, offer_id)
+    offer.active = False
+    offer.closed_at = datetime.now(timezone.utc) #on garde en archive pour l'instant les offres, on supprime si pas d'utilisation
+    db.commit()
