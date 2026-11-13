@@ -6,7 +6,7 @@
 /*   By: anis <anis@student.42.fr>                  +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 08:40:54 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/13 14:37:41 by anis             ###   ########.fr       */
+/*   Updated: 2026/11/13 15:35:55 by anis             ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -82,9 +82,10 @@ const navigationItems = [
     },
     {
       id: "createAdmin",
-      to: "admin/create",
-      labelKey: "pages.createAdmin",
-      icon: "/icons/plus.svg",  
+      to: "/admin/create",
+      labelKey: "createAdmin.title",
+      icon: "/icons/admin-create.svg",
+      allowedRoles: ["staff", "admin"]
     },
 ]
 
@@ -112,12 +113,8 @@ export default function Sidebar()
             role = t("roles.admin");
     }
 
-    const visibleItems = navigationItems.filter(
-        (item) => !item.adminOnly || user?.role === "admin"
-    );
-    
-    
     const visibleItems = navigationItems.filter((item) => item.allowedRoles.includes(user ? user.role : "guest"));
+    
     const authButtonClass = `flex min-h-10 w-full shrink-0 items-center justify-center rounded border border-outline bg-surface px-3 py-2 text-sm font-medium text-ink
         hover:bg-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`;
 
@@ -144,7 +141,7 @@ export default function Sidebar()
                                             `
                                         }
                                 >
-                                    <ThemeIcon src={item.icon} className="text-muted" />
+                                    <ThemeIcon src={item.icon} darkSrc={item.id === "createAdmin" ? "/icons/dark/admin-create.svg" : undefined} className="text-muted" />
                                     <span>{t(item.labelKey)}</span>
                                 </NavLink>
                             </li>

@@ -109,16 +109,12 @@ export const router = createBrowserRouter([
                         element: <PagePlaceholder titleKey="pages.submit" />,
                         handle: pageHandle("pages.submit"),
                     },
-                    {
-                        path: "admin/create",
-                        element: <CreateAdminPage />
-                    }
                 ],
             },
-            // {
-            //             path: "admin/create",
-            //             element: <CreateAdminPage />
-            // },
+            {
+                path: "admin/create",
+                element: <CreateAdminPage />,
+            },
 			{
 				path: "admin/pending-offers",
 				element: <PendingPage />,
