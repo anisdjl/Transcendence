@@ -44,7 +44,7 @@ export default function PendingPage()
       {
                   console.error("Offers not recuperable", error);
       });
-    }, [page, pageSize, refresh]);
+    }, [page, pageSize, refresh, mode]);
     const currentPage = Math.min(Math.max(1, page), pageCount);
     const startIndex = (currentPage - 1) * pageSize;
 
@@ -100,6 +100,12 @@ export default function PendingPage()
           <div role="group" aria-label={t("offersUi.mode", {
               defaultValue: "Archived",
           })} className="flex flex-wrap gap-2">
+            <button type="button" aria-pressed={mode === "pending"}
+                onClick={() => changeMode("pending")}
+                className={`${buttonClass} ${mode === "pending" ? "!border-accent !bg-tint !text-accent" : ""}`}
+            >
+                {t("pages.pendingOffers")}
+          </button>
               <button type="button" aria-pressed={mode === "archived"}
                   onClick={() => changeMode("archived")}
                   className={`${buttonClass} ${mode === "archived" ? "!border-accent !bg-tint !text-accent" : ""}`}
