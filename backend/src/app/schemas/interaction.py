@@ -12,6 +12,8 @@ from app.schemas.student import StudentProfileOut
 
 InteractionDate = Annotated[AwareDatetime | None, AfterValidator(check_date_le_now)]
 
+InteractionDate = Annotated[AwareDatetime | None, AfterValidator(check_date_le_now)]
+
 
 class StudentOfferInteractionUpdate(BaseModel):
     """

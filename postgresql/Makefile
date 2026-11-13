@@ -1,6 +1,5 @@
 COMPOSE = podman compose
 
-
 help:
 	@echo "Database commands:"
 	@echo "  make current    Show current Alembic revision"
@@ -23,8 +22,8 @@ revision:
 	cd .. && $(COMPOSE) run --rm backend alembic revision --autogenerate -m "$(name)"
 
 # revision:
-# 	@read -p "Migration name: " name; \
-# 	cd .. && $(ALEMBIC) revision --autogenerate -m "$$name"
+#     @read -p "Migration name: " name; \
+#     cd .. && $(ALEMBIC) revision --autogenerate -m "$$name"
 
 downgrade:
 	cd .. && $(ALEMBIC) downgrade -1

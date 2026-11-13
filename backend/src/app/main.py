@@ -31,8 +31,11 @@ from .routers import (
 
 _MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 
-# generate_locations()
-# alternance_sync()
+try:
+    generate_locations()
+    # alternance_sync()
+except Exception:
+    print("IMPORT ERROR")
 
 
 @asynccontextmanager
