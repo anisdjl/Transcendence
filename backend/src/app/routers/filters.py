@@ -31,7 +31,7 @@ T = TypeVar(
 )  # allow us to receive genereic data, it's the equivalent of the templates in c++
 
 
-class PageResponse[T](
+class PageResponse(
     BaseModel, Generic[T]
 ):  # we do this in case we want to make pagination for users etc
     items: list[T]

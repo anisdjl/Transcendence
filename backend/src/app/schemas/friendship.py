@@ -6,7 +6,7 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import AliasPath, BaseModel, ConfigDict, Field, computed_field
 
 
 class FriendshipOut(BaseModel):
@@ -26,12 +26,24 @@ class StudentPublicOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
-    # avatar
+    user_id: int
+    picture: str | None = Field(
+        default=None,
+        validation_alias=AliasPath("user", "profile_picture"),
+        exclude=True,
+    )
     first_name: str
     last_name: str
     bio: str | None = None
     campus: str
     # Infos about the badges, xp for the leaderboard
+
+    @computed_field
+    @property
+    def profile_picture_url(self) -> str | None:
+        if self.picture is None:
+            return None
+        return f"/api/profile-picture/{self.user_id}?v={self.picture}"
 
 
 class StudentFriendOut(BaseModel):
@@ -42,7 +54,12 @@ class StudentFriendOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
-    # avatar
+    user_id: int
+    picture: str | None = Field(
+        default=None,
+        validation_alias=AliasPath("user", "profile_picture"),
+        exclude=True,
+    )
     first_name: str
     last_name: str
     bio: str | None = None
@@ -51,3 +68,10 @@ class StudentFriendOut(BaseModel):
     # Not stored in db: filled by the route from the presence registry.
     status: Literal["online", "offline"] = "offline"
     # Infos about the badges, xp for the leaderboard
+
+    @computed_field
+    @property
+    def profile_picture_url(self) -> str | None:
+        if self.picture is None:
+            return None
+        return f"/api/profile-picture/{self.user_id}?v={self.picture}"

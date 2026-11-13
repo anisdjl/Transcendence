@@ -15,6 +15,7 @@ from fastapi.responses import FileResponse
 from app.dependencies import DbDep, get_current_user
 
 from ..models import User
+from ..services.profile_picture import remove_profile_picture_file
 
 router = APIRouter(prefix="/api", tags=["files"])
 
@@ -89,9 +90,7 @@ def DeleteCV(user: Annotated[User, Depends(get_current_user)], db: DbDep):
 
 
 @router.get("/get-personal-info-json")
-def GetPersonalInfo(
-    user: Annotated[User, Depends(get_current_user)], db: DbDep
-):
+def GetPersonalInfo(user: Annotated[User, Depends(get_current_user)], db: DbDep):
     dest: dict[str, dict[str, object]] = {}
     dest["user"] = {
         "id": user.id,
@@ -114,9 +113,7 @@ def GetPersonalInfo(
 
 
 @router.delete("/delete-account")
-def DeleteAccount(
-    user: Annotated[User, Depends(get_current_user)], db: DbDep
-):
+def DeleteAccount(user: Annotated[User, Depends(get_current_user)], db: DbDep):
     cv_path = None
     if user.student_profile is not None and user.student_profile.cv_file:
         cv_path = pathcv / Path(user.student_profile.cv_file).name
@@ -129,6 +126,10 @@ def DeleteAccount(
     except Exception:
         db.rollback()
         raise
+
+    profile_picture = user.profile_picture
+    remove_profile_picture_file(profile_picture)
+
     response = Response(status_code=status.HTTP_204_NO_CONTENT)
     response.delete_cookie("access_token", path="/")
     response.delete_cookie("temp_auth_token", path="/")

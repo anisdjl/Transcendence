@@ -1,5 +1,5 @@
-from typing import Annotated
 from datetime import UTC, datetime, timedelta
+from typing import Annotated
 
 import jwt
 from fastapi import APIRouter, Cookie, Depends, HTTPException, Query, status
@@ -8,14 +8,11 @@ from pydantic import BaseModel
 from sqlalchemy import func, select
 
 from app.dependencies import DbDep
-
-from ..models import JobOffer, User
 from app.models import ContractType
 from app.models.job import ContractType
 from app.models.student import StudentProfile
 from app.schemas.student_contract_type import OfferPerContractOut
 
-from ..database import get_db
 from ..models import Company, JobOffer, StudentDaily, StudentOfferInteraction, User
 from ..schemas.company import CompanyOut
 from ..settings import settings
@@ -104,8 +101,8 @@ def get_current_admin_staff_user(
 def update_admin(
     db: DbDep,
     user: Annotated[User, Depends(get_current_admin_staff_user)],
-    campuses: Annotated[list[str] | None, Query(default=None)],
-    contract_types: Annotated[list[str] | None, Query(default=None)],
+    campuses: Annotated[list[str] | None, Query()] = None,
+    contract_types: Annotated[list[str] | None, Query()] = None,
     periods: int = 0,
 ):
     total_users = db.scalar(select(func.count(User.id)))

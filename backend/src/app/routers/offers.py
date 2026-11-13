@@ -69,10 +69,10 @@ def get_offers(
     filters: Annotated[JobOffersFilters, Depends()],
     current_user: Annotated[User, Depends(get_current_user)],
     db: Annotated[Session, Depends(get_db)],
-    contract_type_ids: Annotated[list[int] | None, Query(default=None)],
-    location_ids: Annotated[list[int] | None, Query(default=None)],
-    skill_ids: Annotated[list[int] | None, Query(default=None)],
-    experience_ids: Annotated[list[int] | None, Query(default=None)],
+    contract_type_ids: Annotated[list[int] | None, Query()] = None,
+    location_ids: Annotated[list[int] | None, Query()] = None,
+    skill_ids: Annotated[list[int] | None, Query()] = None,
+    experience_ids: Annotated[list[int] | None, Query()] = None,
 ):
     stmt = select(JobOffer).join(Company).where(JobOffer.is_confirmed == True)
 

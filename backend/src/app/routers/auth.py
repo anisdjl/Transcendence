@@ -17,13 +17,13 @@ from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from app.dependencies import get_current_user, get_db
+from app.routers.admin import get_current_admin_staff_user
+from app.services.email import send_email_staff_acc
 from app.services.game import (
     update_daily_presence,
 )
 from app.services.vault_client import get_vault_secrets_async
 from app.settings import settings
-from src.app.routers.admin import get_current_admin_staff_user
-from src.app.services.email import send_email_staff_acc
 
 from ..models import StudentProfile, User
 from ..ratelimiting import limiter

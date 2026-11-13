@@ -45,6 +45,7 @@ def export_data(
     data = {
         "user_profile": {
             "id": user.id,
+            "profile_picture": user.profile_picture,
             "login": user.login,
             "email": user.email,
             "a2f_enabled": user.is_a2f_enabled,
