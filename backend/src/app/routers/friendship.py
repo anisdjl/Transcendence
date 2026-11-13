@@ -25,102 +25,88 @@ def _to_friend_out(friend: StudentProfile, online: bool) -> StudentFriendOut:
         update={"status": "online" if online else "offline"}
     )
 
+
 # Student profile route to add: GET /student-profile/{id} -> seen by its friends and other students
 
 # GET /friends -> return a student's list of friends
 # First name, Last name, Avatar, Online status, Campus, Level, Badges, XP (game)
 
+
 @router.get("", response_model=list[StudentFriendOut])
-def get_friends_list(
-    profile: StudentDep,
-    db: DbDep
-) -> list[StudentFriendOut]:
+def get_friends_list(profile: StudentDep, db: DbDep) -> list[StudentFriendOut]:
 
     stmt = (
         select(StudentProfile)
         .join(
             Friendship,
             or_(
-                and_(Friendship.student_a_id == profile.id,
-                     Friendship.student_b_id == StudentProfile.id),
-                and_(Friendship.student_b_id == profile.id,
-                     Friendship.student_a_id == StudentProfile.id)
-            )
+                and_(
+                    Friendship.student_a_id == profile.id,
+                    Friendship.student_b_id == StudentProfile.id,
+                ),
+                and_(
+                    Friendship.student_b_id == profile.id,
+                    Friendship.student_a_id == StudentProfile.id,
+                ),
+            ),
         )
         .order_by(Friendship.created_at.desc())
-        )
+    )
 
     friends = db.scalars(stmt).all()
 
     online = manager.online_among({friend.id for friend in friends})
 
     return [_to_friend_out(friend, friend.id in online) for friend in friends]
-    
 
-# Pertinent ou alors get student profile et info differente si ami ou non ? 
+
+# Pertinent ou alors get student profile et info differente si ami ou non ?
 # version 2: response_model=StudentFriendOut | StudentPublicOut
 # Utiliser Schema.model_validate(profile)
 # GET /friends/{id}
 @router.get("/{friend_id}", response_model=StudentFriendOut)
 def get_friend_by_id(
-    friend_id: int,
-    profile: StudentDep,
-    db: DbDep
+    friend_id: int, profile: StudentDep, db: DbDep
 ) -> StudentFriendOut:
 
     friendship = db.get(Friendship, sorted((profile.id, friend_id)))
 
     if friendship is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Not found."
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not found.")
 
     friend_profile = db.get(StudentProfile, friend_id)
 
     if friend_profile is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Not found."
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not found.")
 
     return _to_friend_out(friend_profile, manager.is_online(friend_id))
 
+
 # POST /friends/{id} -> add a friendship with {id}
-@router.post("/{friend_id}", response_model=FriendshipOut, status_code=status.HTTP_201_CREATED)
-def add_friend_by_id(
-    friend_id: int,
-    profile: StudentDep,
-    db: DbDep
-) -> FriendshipOut:
+@router.post(
+    "/{friend_id}", response_model=FriendshipOut, status_code=status.HTTP_201_CREATED
+)
+def add_friend_by_id(friend_id: int, profile: StudentDep, db: DbDep) -> FriendshipOut:
 
     if friend_id == profile.id:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="A student can not be friend with itself."
+            detail="A student can not be friend with itself.",
         )
 
     friend_profile = db.get(StudentProfile, friend_id)
     if friend_profile is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Not found."
-        )
-    
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not found.")
 
     student_a_id, student_b_id = sorted((profile.id, friend_id))
 
     friendship = db.get(Friendship, (student_a_id, student_b_id))
     if friendship is not None:
         raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="You are already friends."
+            status_code=status.HTTP_409_CONFLICT, detail="You are already friends."
         )
 
-    new_friendship = Friendship(
-        student_a_id=student_a_id,
-        student_b_id=student_b_id
-    )
+    new_friendship = Friendship(student_a_id=student_a_id, student_b_id=student_b_id)
 
     db.add(new_friendship)
     try:
@@ -128,8 +114,7 @@ def add_friend_by_id(
     except IntegrityError:
         db.rollback()
         raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="You are already friends."
+            status_code=status.HTTP_409_CONFLICT, detail="You are already friends."
         )
 
     db.refresh(new_friendship)
@@ -139,16 +124,12 @@ def add_friend_by_id(
 
 # DELETE /friends/{id} -> remove a friendship with {id}
 @router.delete("/{friend_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_friendship(
-    friend_id: int,
-    profile: StudentDep,
-    db: DbDep
-) -> Response:
+def delete_friendship(friend_id: int, profile: StudentDep, db: DbDep) -> Response:
 
     if friend_id == profile.id:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="A student can not unfriend itself."
+            detail="A student can not unfriend itself.",
         )
 
     student_a_id, student_b_id = sorted((profile.id, friend_id))
@@ -164,9 +145,6 @@ def delete_friendship(
     db.commit()
 
     if deleted is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Not found."
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not found.")
 
     return Response(status_code=status.HTTP_204_NO_CONTENT)

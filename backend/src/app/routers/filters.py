@@ -9,14 +9,20 @@ from fastapi import (
 from pydantic import BaseModel
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
-from typing import Annotated
+
 from ..database import get_db
-from ..models import Company, ContractType, Experience, JobOffer, JobSkill, Location, Skill, User
-from ..schemas.offers import JobOfferOut, JobOfferOutStaff
+from ..models import (
+    ContractType,
+    Experience,
+    JobOffer,
+    Location,
+    Skill,
+    User,
+)
+from ..schemas.offers import JobOfferOut
 from ..services.offers import job_offer_out_options
 from .admin import get_current_admin_staff_user
 from .auth import get_current_user
-from ..schemas.offers import JobOfferOut
 
 router = APIRouter(prefix="/api", tags=["offers"])
 
@@ -61,6 +67,7 @@ class JobOffersFilters:
         self.page = page
         self.page_size = page_size
 
+
 @router.get("/offer-filter-options")
 def get_offer_filter_options(
     user: Annotated[User, Depends(get_current_user)],
@@ -83,6 +90,7 @@ def get_offer_filter_options(
         "experienceOptions": options_for(Experience),
     }
 
+
 @router.get("/locations")
 def search_locations(
     user: Annotated[User, Depends(get_current_user)],
@@ -94,18 +102,25 @@ def search_locations(
     if len(query) < 2:
         return []
 
-    locations = db.scalars(select(Location).where(Location.name.ilike(f"{query}%") | Location.code_postal.ilike(f"{query}%")).order_by(Location.name, Location.id).limit(30)).all()
+    locations = db.scalars(
+        select(Location)
+        .where(
+            Location.name.ilike(f"{query}%") | Location.code_postal.ilike(f"{query}%")
+        )
+        .order_by(Location.name, Location.id)
+        .limit(30)
+    ).all()
 
     return [
         {
             "value": str(location.id),
             "label": (
-                f"{location.name} — "
-                f"{location.code_postal or location.department_code}"
+                f"{location.name} — {location.code_postal or location.department_code}"
             ),
         }
         for location in locations
     ]
+
 
 @router.get("/offers-admin", response_model=PageResponse[JobOfferOut])
 def get_offers_admin(

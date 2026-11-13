@@ -3,9 +3,12 @@ SQLAlchemy model for daily student visits.
 """
 
 from datetime import date
+
 from sqlalchemy import BigInteger, Date, ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column
+
 from app.base import Base
+
 
 class StudentDaily(Base):
     __tablename__: str = "student_daily"

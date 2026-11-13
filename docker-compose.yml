@@ -32,6 +32,7 @@ services:
       - .env
     volumes:
       - ./frontend/src:/app/src
+      - ./frontend/public:/app/public
       - ./frontend/index.html:/app/index.html
       - ./frontend/vite.config.js:/app/vite.config.js
     networks:
@@ -49,6 +50,7 @@ services:
       - ./backend/alembic:/app/alembic
       - ./backend/alembic.ini:/app/alembic.ini
       - cv_files_volume:/app/downloads/cv
+      - profile_pictures_volume:/app/downloads/profile-picture
       - vault_agora:/shared
       - ./secrets:/vault/certs:ro
     depends_on:
@@ -75,7 +77,11 @@ services:
     volumes:
       - database_volume:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      test:
+        [
+          "CMD-SHELL",
+          'pg_isready -h 127.0.0.1 -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"',
+        ]
       interval: 5s
       timeout: 5s
       retries: 12
@@ -150,21 +156,21 @@ services:
       - Transcendance_network
 
   vault-renew:
-      image: docker.io/hashicorp/vault:1.20
-      cap_add:
-        - IPC_LOCK
-      depends_on:
-        - vault
-      restart: always
-      command: ["agent", "-config=/vault/config/renew.hcl"]
-      secrets:
-        - init_role_id
-      volumes:
-        - ./hashicorp/renew.hcl:/vault/config/renew.hcl:ro
-        - vault_agora:/shared
-        - ./secrets:/vault/certs:ro
-      networks:
-        - Transcendance_network
+    image: docker.io/hashicorp/vault:1.20
+    cap_add:
+      - IPC_LOCK
+    depends_on:
+      - vault
+    restart: always
+    command: ["agent", "-config=/vault/config/renew.hcl"]
+    secrets:
+      - init_role_id
+    volumes:
+      - ./hashicorp/renew.hcl:/vault/config/renew.hcl:ro
+      - vault_agora:/shared
+      - ./secrets:/vault/certs:ro
+    networks:
+      - Transcendance_network
 
 secrets:
   tls_key:
@@ -182,7 +188,7 @@ secrets:
   vault_key:
     file: ./secrets/vault.key
   init_role_id:
-      file: ./secrets/init_role_id.txt
+    file: ./secrets/init_role_id.txt
 
 networks:
   Transcendance_network:
@@ -190,6 +196,7 @@ networks:
 volumes:
   database_volume:
   cv_files_volume:
+  profile_pictures_volume:
   vault_agora:
     driver_opts:
       type: tmpfs

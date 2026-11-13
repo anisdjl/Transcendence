@@ -15,6 +15,7 @@ from pydantic_extra_types.phone_numbers import PhoneNumber
 
 from app.models import RemoteLevelEnum
 from app.schemas.common import ShortText
+from app.schemas.game import StudentGamificationOut
 from app.schemas.student_contract_type import StudentContractTypeOut
 from app.schemas.student_education import EducationOut
 from app.schemas.student_location import LocationPreferenceIn, LocationPreferenceOut
@@ -22,7 +23,6 @@ from app.schemas.student_skill import StudentSkillOut
 from app.schemas.student_work_experience import (
     WorkExperienceOut,
 )
-from app.schemas.game import StudentGamificationOut
 
 # -------------------------------------------------------------- #
 # Pydantic schemas: update
@@ -99,6 +99,5 @@ class StudentProfileOut(BaseModel):
     created_at: datetime
     updated_at: datetime
     student_gamification: StudentGamificationOut | None = Field(
-        default=None, 
-        validation_alias="gamification"
+        default=None, validation_alias="gamification"
     )

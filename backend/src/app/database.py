@@ -1,8 +1,8 @@
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker
 
-from app.settings import settings
 from app.services.vault_client import get_vault_db_secrets
+from app.settings import settings
 
 vault_secrets_db = get_vault_db_secrets()
 DATABASE_URL = f"postgresql+psycopg://{vault_secrets_db.username}:\

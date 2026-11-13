@@ -2,8 +2,9 @@ import inspect
 import smtplib
 from email.message import EmailMessage
 
-from app.settings import settings
 from app.services.vault_client import get_vault_secrets_sync
+from app.settings import settings
+
 
 def send_email_password_reset(email_to: str, token: str) -> None:
     reset_url = f"{settings.frontend_url}/reset-password?token={token}"
@@ -70,7 +71,7 @@ def send_email_confirm_delete(email_to: str) -> None:
     msg["From"] = settings.email_from
     msg["To"] = email_to
 
-    body = inspect.cleandoc(f"""
+    body = inspect.cleandoc("""
         Hello,
 
         This email confirms that your account and all associated personal data have been permanently deleted from our platform in compliance with GDPR (Right to Erasure).
@@ -90,6 +91,7 @@ def send_email_confirm_delete(email_to: str) -> None:
         vault_secrets = get_vault_secrets_sync()
         server.login(vault_secrets.smtp_user, vault_secrets.smtp_password)
         server.send_message(msg)
+
 
 def send_email_export(email_to: str, json_content: str, user_id: int) -> None:
     msg = EmailMessage()
@@ -121,6 +123,7 @@ def send_email_export(email_to: str, json_content: str, user_id: int) -> None:
         vault_secrets = get_vault_secrets_sync()
         server.login(vault_secrets.smtp_user, vault_secrets.smtp_password)
         server.send_message(msg)
+
 
 def send_email_staff_acc(email_to: str, username: str, password: str) -> None:
     msg = EmailMessage()

@@ -24,6 +24,7 @@ from app.base import Base
 from app.models.enums import RemoteLevelEnum
 
 if TYPE_CHECKING:
+    from app.models.game import StudentGamification
     from app.models.interaction import StudentOfferInteraction
     from app.models.skill import StudentSkill
     from app.models.student_contract_type import StudentContractType
@@ -32,7 +33,6 @@ if TYPE_CHECKING:
     from app.models.student_location import StudentLocationPreference
     from app.models.student_work_experience import WorkExperience
     from app.models.user import User
-    from app.models.game import StudentGamification
 
 
 class StudentProfile(Base):
@@ -48,14 +48,14 @@ class StudentProfile(Base):
         foreign_keys="Friendship.student_a_id",
         back_populates="student_a",
         cascade="all, delete-orphan",
-        passive_deletes=True
-        )
+        passive_deletes=True,
+    )
     friendships_as_b: Mapped[list["Friendship"]] = relationship(
         foreign_keys="Friendship.student_b_id",
         back_populates="student_b",
         cascade="all, delete-orphan",
-        passive_deletes=True
-        )
+        passive_deletes=True,
+    )
 
     # Student Infos
     first_name: Mapped[str] = mapped_column()
@@ -137,7 +137,7 @@ class StudentProfile(Base):
         cascade="all, delete-orphan",
         passive_deletes=True,
         uselist=False,
-		lazy="joined",
+        lazy="joined",
     )
 
     __table_args__ = (

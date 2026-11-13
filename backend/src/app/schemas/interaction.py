@@ -2,7 +2,7 @@
 Pydantic schemas for student-offer interactions' validation.
 """
 
-from datetime import datetime, timedelta
+from datetime import datetime
 from typing import Annotated
 
 from pydantic import AfterValidator, AwareDatetime, BaseModel, ConfigDict
