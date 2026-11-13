@@ -6,7 +6,7 @@
 /*   By: anis <anis@student.42.fr>                  +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/09 18:40:10 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/13 14:38:24 by anis             ###   ########.fr       */
+/*   Updated: 2026/11/13 19:14:50 by anis             ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -50,6 +50,7 @@ export const resources = {
           administration: "Administration",
           informationSystems: "Systèmes d’information",
           enterpriseRelations: "Relations entreprises",
+          inclusion: "Inclusion",
         },
       },
       settings: {
@@ -318,6 +319,7 @@ export const resources = {
           administration: "Administration",
           informationSystems: "Information systems",
           enterpriseRelations: "Corporate relations",
+          inclusion: "Inclusion",
         },
       },
       settings: {
@@ -586,6 +588,7 @@ export const resources = {
           administration: "Administración",
           informationSystems: "Sistemas de información",
           enterpriseRelations: "Relaciones con empresas",
+          inclusion: "Inclusión",
         },
       },
       settings: {

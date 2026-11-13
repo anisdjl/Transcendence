@@ -7,6 +7,7 @@ const staffContacts = [
     { department: "administration", email: "adm@42paris.fr" },
     { department: "informationSystems", email: "si@42paris.fr" },
     { department: "enterpriseRelations", email: "re@42paris.fr" },
+    { department: "inclusion", email: "inclusion@42paris.fr" },
 ] as const;
 
 const rtfmUrl = "https://rtfm.42paris.fr/";
