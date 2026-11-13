@@ -7,11 +7,12 @@ The registry lives in the process memory, so it only works with a single uvicorn
 import logging
 from typing import Literal
 
+from fastapi import WebSocket
+from sqlalchemy import case, or_, select
+
 from app.database import session_local
 from app.models import Friendship
 from app.schemas.activity import FriendActivityStatus
-from fastapi import WebSocket
-from sqlalchemy import case, or_, select
 
 logger = logging.getLogger(__name__)
 
@@ -22,6 +23,7 @@ class ConnectionManager:
 
     It stores active connections for each user and manage them with respect to their client_id.
     """
+
     def __init__(self):
         self.clients: dict[int, set[WebSocket]] = {}
 
@@ -71,7 +73,10 @@ class ConnectionManager:
         return friends_ids & self.clients.keys()
 
     async def broadcast(
-        self, client_id: int, friends_ids: set[int], status: Literal["online", "offline"]
+        self,
+        client_id: int,
+        friends_ids: set[int],
+        status: Literal["online", "offline"],
     ) -> None:
         """
         Broadcasts the client activity status to its friends.
@@ -79,7 +84,9 @@ class ConnectionManager:
         Broadcasting occurs on first and last connection only.
         """
 
-        payload = FriendActivityStatus(friend_id=client_id, status=status).model_dump_json()
+        payload = FriendActivityStatus(
+            friend_id=client_id, status=status
+        ).model_dump_json()
 
         for friend_id in friends_ids:
             if friend_id in self.clients:
@@ -90,7 +97,9 @@ class ConnectionManager:
                     except Exception:
                         logger.warning(
                             "Could not send status of student %s to student %s",
-                            client_id, friend_id, exc_info=True,
+                            client_id,
+                            friend_id,
+                            exc_info=True,
                         )
 
 
@@ -100,15 +109,15 @@ def fetch_friend_ids(student_id: int) -> set[int]:
     """
 
     with session_local() as db:
-        stmt = (
-            select(
-                case((Friendship.student_a_id == student_id, Friendship.student_b_id), else_=Friendship.student_a_id)
+        stmt = select(
+            case(
+                (Friendship.student_a_id == student_id, Friendship.student_b_id),
+                else_=Friendship.student_a_id,
             )
-            .where(
-                or_(
-                    Friendship.student_a_id == student_id,
-                    Friendship.student_b_id == student_id
-                )
+        ).where(
+            or_(
+                Friendship.student_a_id == student_id,
+                Friendship.student_b_id == student_id,
             )
         )
         return set(db.scalars(stmt))

@@ -2,7 +2,7 @@
 pydantic contracts for HTTP requests check.
 """
 
-from datetime import date, datetime
+from datetime import datetime
 from typing import Annotated, Literal
 
 from pydantic import (
@@ -34,6 +34,7 @@ def check_date_g_now(date: datetime | None) -> datetime | None:
 
 
 # Helper Classes
+
 
 class ContractTypeOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -228,10 +229,11 @@ class JobOfferOutStudent(JobOfferOut):
     only turn an existing row into a 500 error.
     """
 
-    is_saved:bool
+    is_saved: bool
+
 
 class JobOfferOutStudentDetails(JobOfferOutStudent):
-	"""
+    """
     Offer details for the current student.
 
     Inherits offer fields and saved state from JobOfferOutStudent.
@@ -239,4 +241,4 @@ class JobOfferOutStudentDetails(JobOfferOutStudent):
     applied_at is None when the student has not declared an application.
     """
 
-	applied_at: datetime | None
+    applied_at: datetime | None

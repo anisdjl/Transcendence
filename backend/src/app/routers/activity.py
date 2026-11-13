@@ -1,6 +1,7 @@
 """
 Websocket endpoints to register activity status.
 """
+
 import asyncio
 import json
 import logging
@@ -27,15 +28,13 @@ async def safe_close(websocket: WebSocket, code: int, reason: str) -> None:
         await websocket.close(code=code, reason=reason)
     except Exception:
         logger.warning(
-            "Could not close the websocket of a student", exc_info=True,
+            "Could not close the websocket of a student",
+            exc_info=True,
         )
 
 
 @router.websocket("")
-async def websocket_endpoint(
-    websocket: WebSocket,
-    student_id: StudentIdWsDep
-) -> None:
+async def websocket_endpoint(websocket: WebSocket, student_id: StudentIdWsDep) -> None:
     """
     Websocket handler.
     """
@@ -43,7 +42,9 @@ async def websocket_endpoint(
     await websocket.accept()
 
     if manager.connection_count(student_id) >= MAX_CONNECTIONS_PER_STUDENT:
-        await safe_close(websocket, status.WS_1008_POLICY_VIOLATION, "Too many connections")
+        await safe_close(
+            websocket, status.WS_1008_POLICY_VIOLATION, "Too many connections"
+        )
         return
 
     first = manager.register(student_id, websocket)
@@ -57,22 +58,34 @@ async def websocket_endpoint(
 
         last_ping: float | None = None
         while True:
-            message = await asyncio.wait_for(websocket.receive(), timeout=HEARTBEAT_TIMEOUT)
+            message = await asyncio.wait_for(
+                websocket.receive(), timeout=HEARTBEAT_TIMEOUT
+            )
             if message["type"] == "websocket.disconnect":
-                raise WebSocketDisconnect(message.get("code", status.WS_1000_NORMAL_CLOSURE))
+                raise WebSocketDisconnect(
+                    message.get("code", status.WS_1000_NORMAL_CLOSURE)
+                )
             raw = message.get("text")
             if raw is None:
-                await safe_close(websocket, status.WS_1003_UNSUPPORTED_DATA, "Text frames only")
+                await safe_close(
+                    websocket, status.WS_1003_UNSUPPORTED_DATA, "Text frames only"
+                )
                 return
 
             heartbeat = json.loads(raw)
             if not isinstance(heartbeat, dict) or heartbeat.get("type") != "ping":
-                await safe_close(websocket, status.WS_1008_POLICY_VIOLATION, "Heartbeat protocol violation")
+                await safe_close(
+                    websocket,
+                    status.WS_1008_POLICY_VIOLATION,
+                    "Heartbeat protocol violation",
+                )
                 return
 
             now = time.monotonic()
             if last_ping is not None and now - last_ping < MIN_PING_INTERVAL:
-                await safe_close(websocket, status.WS_1008_POLICY_VIOLATION, "Too frequent messages")
+                await safe_close(
+                    websocket, status.WS_1008_POLICY_VIOLATION, "Too frequent messages"
+                )
                 return
             last_ping = now
             await websocket.send_json({"type": "pong"})
@@ -89,4 +102,6 @@ async def websocket_endpoint(
                 if student_id not in manager.clients:
                     await manager.broadcast(student_id, friends_ids, "offline")
             except Exception:
-                logger.exception("Could not broadcast offline status of student %s", student_id)
+                logger.exception(
+                    "Could not broadcast offline status of student %s", student_id
+                )

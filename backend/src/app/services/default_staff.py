@@ -1,11 +1,12 @@
 from datetime import datetime
 
 from sqlalchemy import select
-from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker
+from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from app.models.user import User
 from app.routers.auth import password_hash
 from app.services.vault_client import get_vault_db_secrets, get_vault_secrets_async
+
 
 async def create_default_staff():
     vault_db = get_vault_db_secrets()
