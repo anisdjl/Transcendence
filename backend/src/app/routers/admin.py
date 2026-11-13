@@ -125,7 +125,6 @@ def get_daily_visit(db: Session, periods : int, campuses: list[str] | None = Non
     by_campus= ((select(StudentDaily.day,StudentDaily.campus,func.count().label("visits"))
             .group_by(StudentDaily.day, StudentDaily.campus)
             .subquery()))
-    
     stmt = (select(by_campus.c.day,func.sum(by_campus.c.visits).label("total"),
             func.json_object_agg(by_campus.c.campus,by_campus.c.visits).label("per_campus"))
         .group_by(by_campus.c.day)

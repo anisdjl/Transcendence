@@ -2,16 +2,19 @@ import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import JobCardPending from "../../components/JobCardPending";
 import type { JobOfferAdmin } from "../../types/jobOffer";
+import { buttonClass } from "../OffersPage";
 
 
 const PAGE_SIZES = [5, 10, 20, 50];
 
 const focusStyle = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
+type Mode = "pending" | "archived";
 
-async function getPendingOffers(page: number, size: number)
+
+async function getPendingOffers(page: number, size: number, mode : Mode)
 {
-  const response = await fetch(`/api/offers-admin?page=${page}&page_size=${size}`,{ credentials: "same-origin" });
+  const response = await fetch(`/api/offers-admin?page=${page}&page_size=${size}&mode=${mode}`,{ credentials: "same-origin" });
   if (!response.ok)
     throw new Error(`HTTP ${response.status}`);
   const data = await response.json();
@@ -28,10 +31,11 @@ export default function PendingPage()
     const [totalOffers, setTotalOffers] = useState(0);
     const [pageCount, setPageCount] = useState(1);
     const [refresh, setRefresh] = useState(1)
+    const [mode, setMode] = useState<Mode>("pending");
 
     useEffect(() =>
     {
-      getPendingOffers(page, pageSize).then((data) =>
+      getPendingOffers(page, pageSize, mode).then((data) =>
       {
           setOffers(data.items);
           setTotalOffers(data.total);
@@ -47,6 +51,12 @@ export default function PendingPage()
     const firstOffer = totalOffers === 0 ? 0 : startIndex + 1;
     const lastOffer = Math.min(startIndex + pageSize, totalOffers);
 
+    function changeMode(nextMode: Mode) {
+        if (nextMode === mode) return;
+    
+        setMode(nextMode);
+        setPage(1);
+    }
     function handlePageSizeChange(value: number)
     {
         setPageSize(value);
@@ -85,7 +95,18 @@ export default function PendingPage()
             </header>
         
             
-            <section aria-label={t("pages.pendingOffers")} className="flex min-w-0 flex-col gap-4">
+            
+        <section aria-label={t("pages.pendingOffers")} className="flex min-w-0 flex-col gap-4">
+          <div role="group" aria-label={t("offersUi.mode", {
+              defaultValue: "Archived",
+          })} className="flex flex-wrap gap-2">
+              <button type="button" aria-pressed={mode === "archived"}
+                  onClick={() => changeMode("archived")}
+                  className={`${buttonClass} ${mode === "archived" ? "!border-accent !bg-tint !text-accent" : ""}`}
+              >
+                  {t("pages.archivedOffers")}
+            </button>
+          </div>
                 <p role="status" className="text-sm font-medium text-ink">
                     {t("offersUi.available", {count: totalOffers})}
                 </p>
