@@ -39,6 +39,11 @@ export const resources = {
         streak_one: "Série d’activité : {{count}} jour",
         streak_other: "Série d’activité : {{count}} jours",
       },
+      rtfmPage: {
+        documentationTitle: "Documentation et ressources",
+        enterpriseKitTitle: "Kit de ressources entreprises",
+        contactsTitle: "Contacts du staff",
+      },
       settings: {
         language: "Langue",
         appearance: "Apparence",
@@ -294,6 +299,11 @@ export const resources = {
         streak_one: "Activity streak: {{count}} day",
         streak_other: "Activity streak: {{count}} days",
       },
+      rtfmPage: {
+        documentationTitle: "Documentation and resources",
+        enterpriseKitTitle: "Company resources kit",
+        contactsTitle: "Staff contacts",
+      },
       settings: {
         language: "Language",
         appearance: "Appearance",
@@ -548,6 +558,11 @@ export const resources = {
         underConstruction: "EN CONSTRUCCIÓN...",
         streak_one: "Racha de actividad: {{count}} día",
         streak_other: "Racha de actividad: {{count}} días",
+      },
+      rtfmPage: {
+        documentationTitle: "Documentación y recursos",
+        enterpriseKitTitle: "Kit de recursos para empresas",
+        contactsTitle: "Contactos del personal",
       },
       settings: {
         language: "Idioma",
