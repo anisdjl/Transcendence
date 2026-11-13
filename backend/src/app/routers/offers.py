@@ -21,11 +21,9 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
-from ..ratelimiting import limiter
 
 from app.api.logo.logo import GetLogoUrl
 from app.dependencies import CurrentUserDep, DbDep, get_current_user, get_db
-
 from app.models import (
     Company,
     ContractType,
@@ -52,6 +50,8 @@ from app.schemas.offers import (
 from app.services.offers import job_offer_out_options
 from app.services.profile import fetch_by_ids
 
+from ..ratelimiting import limiter
+
 router = APIRouter(
     prefix="/api/offers", tags=["offers"], responses={404: {"description": "Not found"}}
 )
@@ -63,21 +63,27 @@ router = APIRouter(
 
 # GET - offers
 
+
 @router.get("", response_model=PageResponse[JobOfferOutStudent])
 def get_offers(
     filters: Annotated[JobOffersFilters, Depends()],
     current_user: Annotated[User, Depends(get_current_user)],
     db: Annotated[Session, Depends(get_db)],
-    contract_type_ids: list[int] | None = Query(default=None),
-    location_ids: list[int] | None = Query(default=None),
-    skill_ids: list[int] | None = Query(default=None),
-    experience_ids: list[int] | None = Query(default=None),
+    contract_type_ids: Annotated[list[int] | None, Query()] = None,
+    location_ids: Annotated[list[int] | None, Query()] = None,
+    skill_ids: Annotated[list[int] | None, Query()] = None,
+    experience_ids: Annotated[list[int] | None, Query()] = None,
 ):
     stmt = select(JobOffer).join(Company).where(JobOffer.is_confirmed == True)
 
     if filters.q and filters.q.strip():
         term = f"%{filters.q.strip()}%"
-        stmt = stmt.where(JobOffer.title.ilike(term) | JobOffer.description.ilike(term) | Company.name.ilike(term) | JobOffer.skills.any(JobSkill.skill.has(Skill.name.ilike(term))))
+        stmt = stmt.where(
+            JobOffer.title.ilike(term)
+            | JobOffer.description.ilike(term)
+            | Company.name.ilike(term)
+            | JobOffer.skills.any(JobSkill.skill.has(Skill.name.ilike(term)))
+        )
 
     if filters.title:
         stmt = stmt.where(JobOffer.title.ilike(f"%{filters.title}%"))
@@ -123,10 +129,13 @@ def get_offers(
         saved_ids = set(
             db.scalars(
                 select(StudentOfferInteraction.job_offer_id).where(
-                StudentOfferInteraction.student_id == student.id,
-                StudentOfferInteraction.job_offer_id.in_([offer.id for offer in offers]),
-                StudentOfferInteraction.saved_at.is_not(None),
-            )).all()
+                    StudentOfferInteraction.student_id == student.id,
+                    StudentOfferInteraction.job_offer_id.in_(
+                        [offer.id for offer in offers]
+                    ),
+                    StudentOfferInteraction.saved_at.is_not(None),
+                )
+            ).all()
         )
 
     items = []
@@ -145,6 +154,7 @@ def get_offers(
         "total_pages": total_pages,
     }
 
+
 # -------------------------------------------------------------- #
 # Pre-filtered job offers lists (saved, applied, recommended...) #
 # -------------------------------------------------------------- #
@@ -157,8 +167,8 @@ def get_saved_offers(
     request: Request,
     db: Annotated[Session, Depends(get_db)],
     current_user: Annotated[User, Depends(get_current_user)],
-	page: int = Query(default=1, ge=1),
-	page_size: int = Query(default=1, ge=1, le=50),
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=1, ge=1, le=50),
 ):
     """
     Returns saved offers of the current user.
@@ -171,17 +181,17 @@ def get_saved_offers(
         )
 
     base_query = (
-		select(JobOffer.id)
-		.join(
-			StudentOfferInteraction, JobOffer.id == StudentOfferInteraction.job_offer_id
-		)
-		.where(
-			StudentOfferInteraction.student_id == current_user.student_profile.id,
+        select(JobOffer.id)
+        .join(
+            StudentOfferInteraction, JobOffer.id == StudentOfferInteraction.job_offer_id
+        )
+        .where(
+            StudentOfferInteraction.student_id == current_user.student_profile.id,
             JobOffer.is_confirmed.is_(True),
             StudentOfferInteraction.saved_at.is_not(None),
             StudentOfferInteraction.masked_at.is_(None),
-		)
-	)
+        )
+    )
 
     total_items = db.scalar(select(func.count()).select_from(base_query.subquery()))
     total_pages = math.ceil(total_items / page_size) if total_items > 0 else 0
@@ -202,21 +212,22 @@ def get_saved_offers(
         )
         .order_by(StudentOfferInteraction.saved_at.desc())
         .offset(offset)
-		.limit(page_size)
+        .limit(page_size)
     )
 
     saved_job_offers = db.scalars(stmt).all()
 
     return {
-		"items": saved_job_offers,
-		"page": page,
-		"page_size": page_size,
-		"total": total_items,
-		"total_pages": total_pages,
-	}
+        "items": saved_job_offers,
+        "page": page,
+        "page_size": page_size,
+        "total": total_items,
+        "total_pages": total_pages,
+    }
 
 
 # GET - applied offers
+
 
 @router.get("/applied", response_model=PageResponse[JobOfferOutStudentDetails])
 @limiter.limit("10/minute")
@@ -251,7 +262,9 @@ def get_applied_offers(
         )
     )
 
-    total_items = db.scalar(select(func.count()).select_from(base_query.subquery())) or 0
+    total_items = (
+        db.scalar(select(func.count()).select_from(base_query.subquery())) or 0
+    )
     total_pages = math.ceil(total_items / page_size) if total_items > 0 else 0
 
     offset = (page - 1) * page_size
@@ -315,7 +328,9 @@ def get_recommended_offers(
             detail="Non student users can not get recommended offers.",
         )
 
-    items, total_items, total_pages = hooks.on_get_recommended_jobOffers(db, current_user.student_profile, page=page, page_size=page_size)
+    items, total_items, total_pages = hooks.on_get_recommended_jobOffers(
+        db, current_user.student_profile, page=page, page_size=page_size
+    )
 
     return {
         "items": items,
@@ -325,15 +340,18 @@ def get_recommended_offers(
         "total_pages": total_pages,
     }
 
-@router.get("/{offer_id}/similar-offers", response_model=PageResponse[JobOfferOutStudent])
+
+@router.get(
+    "/{offer_id}/similar-offers", response_model=PageResponse[JobOfferOutStudent]
+)
 @limiter.limit("10/minute")
 def get_similar_offers(
     request: Request,
     offer_id: int,
     db: Annotated[Session, Depends(get_db)],
     current_user: Annotated[User, Depends(get_current_user)],
-	page: int = Query(default=1, ge=1),
-	page_size: int = Query(default=1, ge=1, le=50),
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=1, ge=1, le=50),
 ):
     """
     Returns offers similar to `offer_id`, excluding the ones the current
@@ -351,25 +369,20 @@ def get_similar_offers(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Offer not found"
         )
-    
+
     offers, total, total_pages = hooks.on_get_similar_jobOffers(
-		db,
-		job_offer,
-		current_user.student_profile.id,
-		page=page,
-		page_size=page_size,
-	)
+        db,
+        job_offer,
+        current_user.student_profile.id,
+        page=page,
+        page_size=page_size,
+    )
 
     items = []
 
     for offer in offers:
         data = JobOfferOut.model_validate(offer).model_dump()
-        items.append(
-            JobOfferOutStudent(
-                **data,
-                is_saved=False
-            )
-        )
+        items.append(JobOfferOutStudent(**data, is_saved=False))
 
     return {
         "items": items,
@@ -378,7 +391,6 @@ def get_similar_offers(
         "total": total,
         "total_pages": total_pages,
     }
-
 
 
 @router.get("/{offer_id}")
@@ -550,20 +562,17 @@ def create_job_offer(
 # Staff-only helpers                                             #
 # -------------------------------------------------------------- #
 
+
 def _get_offer_as_staff(offer_id: int, db: Session, user: User) -> JobOffer:
     """Checks that the user is staff, then returns the offer or raises 404."""
 
     if user.role not in ("staff", "admin"):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Not allowed"
-        )
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not allowed")
 
     offer = db.get(JobOffer, offer_id)
     if offer is None:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Offer not found"
+            status_code=status.HTTP_404_NOT_FOUND, detail="Offer not found"
         )
     return offer
 
@@ -577,6 +586,7 @@ def _delete_offer(offer: JobOffer, db: Session, request: Request) -> Response:
 # -------------------------------------------------------------- #
 # Patch a job offer (staff only)                                 #
 # -------------------------------------------------------------- #
+
 
 @router.patch(
     "/{offer_id}",
@@ -600,8 +610,7 @@ def validate_offer(
 
     if offer.is_confirmed:
         raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="Offer already confirmed"
+            status_code=status.HTTP_409_CONFLICT, detail="Offer already confirmed"
         )
 
     if not is_confirmed:
@@ -620,6 +629,7 @@ def validate_offer(
 # -------------------------------------------------------------- #
 # Deletion of a job offer (staff only)                           #
 # -------------------------------------------------------------- #
+
 
 @router.delete("/{offer_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_offer(

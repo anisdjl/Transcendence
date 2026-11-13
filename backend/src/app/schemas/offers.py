@@ -15,6 +15,7 @@ from pydantic import (
     model_validator,
 )
 
+from app.schemas.company import CompanyOut
 from app.schemas.interaction import (
     StudentOfferInteractionOut,
 )
@@ -35,13 +36,11 @@ def check_date_g_now(date: datetime | None) -> datetime | None:
 # Helper Classes
 
 
-class CompanyOut(BaseModel):
+class ContractTypeOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
     name: str
-    url_website: str | None = None
-    url_logo: str | None = None
 
 
 class LocationOut(BaseModel):
@@ -216,7 +215,7 @@ class JobOfferOutStaff(JobOfferOut):
 
     model_config = ConfigDict(from_attributes=True)
 
-    submitted_by_user_id: int
+    submitted_by_user_id: int | None = None
     is_confirmed: bool
     interactions: list[StudentOfferInteractionOut] | None = None
 
@@ -230,10 +229,11 @@ class JobOfferOutStudent(JobOfferOut):
     only turn an existing row into a 500 error.
     """
 
-    is_saved:bool
+    is_saved: bool
+
 
 class JobOfferOutStudentDetails(JobOfferOutStudent):
-	"""
+    """
     Offer details for the current student.
 
     Inherits offer fields and saved state from JobOfferOutStudent.
@@ -241,4 +241,4 @@ class JobOfferOutStudentDetails(JobOfferOutStudent):
     applied_at is None when the student has not declared an application.
     """
 
-	applied_at: datetime | None
+    applied_at: datetime | None

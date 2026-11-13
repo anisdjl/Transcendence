@@ -6,7 +6,7 @@
 /*   By: anis <anis@student.42.fr>                  +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 08:40:54 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/12 16:11:19 by anis             ###   ########.fr       */
+/*   Updated: 2026/11/13 14:37:41 by anis             ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,36 +22,63 @@ const navigationItems = [
         to: "/offers",
         labelKey: "pages.offers",
         icon: "/icons/search.svg",
+        allowedRoles: ["student", "staff", "admin", "guest"],
     },
     {
         id: "saved",
         to: "/saved",
         labelKey: "pages.saved",
         icon: "/icons/heart.svg",
+        allowedRoles: ["student", "guest"],
     },
     {
         id: "applications",
         to: "/applications",
         labelKey: "pages.applications",
         icon: "/icons/briefcase.svg",
+        allowedRoles: ["student", "guest"],
     },
     {
         id: "profile",
         to: "/profile",
         labelKey: "pages.profile",
         icon: "/icons/user.svg",
+        allowedRoles: ["student"],
+    },
+    {
+        id: "pending-offers",
+        to: "/admin/pending-offers",
+        labelKey: "pages.pendingOffers",
+        icon: "/icons/pending-offers.svg",
+        allowedRoles: ["staff", "admin"],
+    },
+    {
+        id: "students",
+        to: "/admin/students",
+        labelKey: "pages.students",
+        icon: "/icons/students-search.svg",
+        allowedRoles: ["staff", "admin"],
+    },
+    {
+        id: "analytics",
+        to: "/admin/analytics",
+        labelKey: "pages.analytics",
+        icon: "/icons/analytics.svg",
+        allowedRoles: ["staff", "admin"],
     },
     {
         id: "resources",
         to: "/resources",
         labelKey: "pages.resources",
         icon: "/icons/book.svg",
+        allowedRoles: ["student", "staff", "admin", "guest"],
     },
     {
         id: "submit",
         to: "/submit",
         labelKey: "pages.submit",
         icon: "/icons/plus.svg",
+        allowedRoles: ["student", "staff", "admin", "guest"],
     },
     {
       id: "createAdmin",
@@ -65,7 +92,7 @@ export default function Sidebar()
 {
     const { t } = useTranslation();
     const { user } = useAuth();
-    
+
     let name = "";
     let role = t("login.guest");
 
@@ -89,11 +116,13 @@ export default function Sidebar()
         (item) => !item.adminOnly || user?.role === "admin"
     );
     
+    
+    const visibleItems = navigationItems.filter((item) => item.allowedRoles.includes(user ? user.role : "guest"));
     const authButtonClass = `flex min-h-10 w-full shrink-0 items-center justify-center rounded border border-outline bg-surface px-3 py-2 text-sm font-medium text-ink
         hover:bg-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`;
-    
+
     return (
-        <aside className="flex w-full shrink-0 flex-col gap-6 bg-sidebar p-4 
+        <aside className="flex w-full shrink-0 flex-col gap-6 bg-sidebar p-4
             md:sticky md:top-0 md:h-dvh md:w-56 md:self-start md:overflow-y-auto">
             <div className="flex h-12 shrink-0 justify-center items-center gap-3">
                 <ThemeIcon src="/icons/logo-42.svg" alt="42" width={46} height={32.2767} />
@@ -105,10 +134,10 @@ export default function Sidebar()
 
                 <nav aria-label={t("common.mainNavigation")}>
                     <ul className="flex flex-col gap-1">
-                        {navigationItems.map((item) => (
+                        {visibleItems.map((item) => (
                             <li key={item.id}>
                                 <NavLink to={item.to}
-                                        className={({isActive}) => 
+                                        className={({isActive}) =>
                                             `flex min-h-11 items-center gap-3 rounded-[4px] p-2 text-[13px] leading-[19px] font-medium
                                             focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent
                                             ${isActive ? "bg-tint text-accent" : "text-muted"}

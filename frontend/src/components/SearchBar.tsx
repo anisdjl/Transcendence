@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   SearchBar.tsx                                      :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
+/*   By: ymoumene <ymoumene@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 17:26:46 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/06 09:45:59 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/12 22:59:12 by ymoumene         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,6 +15,7 @@ import type { FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 
 import ThemeIcon from "./ThemeIcon"
+import { ChevronDown } from "lucide-react";
 
 export type OfferSearch = {
     query: string;
@@ -58,7 +59,7 @@ type MultiSelectFilterProps = {
 
 const focusStyle = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
-function MultiSelectFilter({label, options, selectedValues, onChange, searchable = false, onQueryChange, loading = false, failed = false,} : MultiSelectFilterProps)
+export function MultiSelectFilter({label, options, selectedValues, onChange, searchable = false, onQueryChange, loading = false, failed = false,} : MultiSelectFilterProps)
 {
     const { t } = useTranslation();
     const [query, setQuery] = useState("");
@@ -90,8 +91,8 @@ function MultiSelectFilter({label, options, selectedValues, onChange, searchable
     }
 
     return (
-        <div className="w-full min-w-0 lg:w-[180px] lg:shrink-0">
-            <details ref={detailsRef} className="relative"
+        <div className="w-full min-w-0 lg:w-[180px] lg:shrink-0 ">
+            <details ref={detailsRef} className="relative group"
                 onToggle={(event) =>
                 {
                     if (!event.currentTarget.open)
@@ -119,7 +120,7 @@ function MultiSelectFilter({label, options, selectedValues, onChange, searchable
                     <span className="min-w-0 truncate">
                         {label}
                     </span>
-                    <span aria-hidden="true" className="shrink-0">▾</span>
+                        <ChevronDown className="size-4 shrink-0 text-muted group-open:rotate-180" />
                 </summary>
 
                 <div className="absolute left-0 top-full z-20 mt-2 w-full rounded border border-outline bg-surface p-2 shadow-lg">
