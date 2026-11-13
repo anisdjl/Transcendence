@@ -3,8 +3,10 @@ Resources:
 - FastAPI lifespan: https://fastapi.tiangolo.com/advanced/events/
 """
 # from fastapi.responses import RedirectResponse
-
 from contextlib import asynccontextmanager
+from datetime import UTC, datetime
+from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker
+from sqlalchemy import select
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -14,6 +16,10 @@ from slowapi.errors import RateLimitExceeded
 
 from app.api.geo.geo import generate_locations
 from app.ratelimiting import limiter
+from app.services.vault_client import get_vault_db_secrets, get_vault_secrets_async
+from .models.user import User
+from app.routers.auth import password_hash
+from app.services.default_staff import create_default_staff
 
 from .ratelimiting import limiter
 from .routers import (
@@ -33,7 +39,7 @@ from .routers import (
 
 _MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 
-generate_locations()
+# generate_locations()
 # alternance_sync()
 
 
@@ -46,20 +52,20 @@ async def lifespan(app: FastAPI):
 
     The ML model is loaded only once.
     """
-
-    app.state.ml_model = SentenceTransformer(_MODEL_NAME)
+    await create_default_staff()
+    # app.state.ml_model = SentenceTransformer(_MODEL_NAME)
     yield
-    del app.state.ml_model
+    # del app.state.ml_model
 
 
-app = FastAPI(redirect_slashes=True)  # , lifespan=lifespan)
+app = FastAPI(redirect_slashes=True, lifespan=lifespan)
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=["https://localhost:2443"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

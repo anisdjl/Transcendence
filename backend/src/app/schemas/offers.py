@@ -231,3 +231,14 @@ class JobOfferOutStudent(JobOfferOut):
     """
 
     is_saved:bool
+
+class JobOfferOutStudentDetails(JobOfferOutStudent):
+	"""
+    Offer details for the current student.
+
+    Inherits offer fields and saved state from JobOfferOutStudent.
+    Adds the application date from the student's offer interaction.
+    applied_at is None when the student has not declared an application.
+    """
+
+	applied_at: datetime | None

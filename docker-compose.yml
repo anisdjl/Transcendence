@@ -112,6 +112,7 @@ services:
 
   vault:
     image: transcendance:hashicorp
+    user: "0:0"
     build:
       context: ./hashicorp
     ports:

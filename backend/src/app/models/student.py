@@ -32,6 +32,7 @@ if TYPE_CHECKING:
     from app.models.student_location import StudentLocationPreference
     from app.models.student_work_experience import WorkExperience
     from app.models.user import User
+    from app.models.game import StudentGamification
 
 
 class StudentProfile(Base):
@@ -130,6 +131,14 @@ class StudentProfile(Base):
     embedding: Mapped[list[float] | None] = mapped_column(Vector(384), nullable=True)
 
     user: Mapped["User"] = relationship(back_populates="student_profile")  # ?
+
+    gamification: Mapped["StudentGamification | None"] = relationship(
+        back_populates="student_profile",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        uselist=False,
+		lazy="joined",
+    )
 
     __table_args__ = (
         UniqueConstraint("user_id", name="uq_student_profile_user_id"),

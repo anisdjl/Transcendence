@@ -9,6 +9,7 @@ import httpx
 import jwt
 import pyotp
 import qrcode
+import secrets
 from fastapi import APIRouter, Cookie, Depends, HTTPException, Request, Response, status
 from fastapi.security import OAuth2PasswordRequestForm
 from pwdlib import PasswordHash
@@ -18,6 +19,9 @@ from sqlalchemy.orm import Session
 
 from app.dependencies import get_current_user, get_db
 from app.settings import settings
+from app.services.game import get_or_create_gamification, create_award_if_not_present, add_xp, update_daily_presence
+from src.app.routers.admin import get_current_admin_staff_user
+from src.app.services.email import send_email_staff_acc
 
 from ..models import StudentProfile, User
 from ..ratelimiting import limiter
@@ -60,7 +64,6 @@ class Register_stud(BaseModel):
 
 class Register_staff(BaseModel):
     email: EmailStr
-    password: str
     login_staff: str
 
 
@@ -198,17 +201,11 @@ def register_staff(
     user: Register_staff,
     request: Request,
     response: Response,
+    current_user: Annotated[User, Depends(get_current_admin_staff_user)],
     db: Annotated[Session, Depends(get_db)],
 ):
     """Register the new user, check if the email, login is not already used /\
  check the psw if it contains maj min num"""
-
-    if validate_password(user.password) is False:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="invalid password, must contain at least 1 maj,\
- 1 min, 1 num, 1 special character",
-        )
 
     if check_email(user.email, db) is not None:
         raise HTTPException(
@@ -219,8 +216,8 @@ def register_staff(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST, detail="Login already used"
         )
-
-    hashed_password = password_hash.hash(user.password)
+    default_passwd = secrets.token_urlsafe(8) + "K*"
+    hashed_password = password_hash.hash(default_passwd)
 
     new_user = User(
         login=user.login_staff,
@@ -243,6 +240,7 @@ def register_staff(
         httponly=True,
         secure=True,
     )
+    send_email_staff_acc(user.email, user.login_staff, default_passwd)
 
     return {
         "user_id": new_user.id,
@@ -260,6 +258,8 @@ def get_user_by_login_or_email(db: Session, identifier: str) -> User | None:
 
 def authentificate_user(username: str, password: str, db: Session):
     user = get_user_by_login_or_email(db, username)
+    if not user or not user.password_hash:
+        return False
 
     if user:
         is_valid = password_hash.verify(password, user.password_hash)
@@ -319,7 +319,11 @@ def verify_2fa_code(
         data={"sub": str(user.id)},
     )
     response.delete_cookie(key="temp_auth_token")
-
+    
+    if getattr(user, "student_profile", None):
+        update_daily_presence(db, user.student_profile.id)
+        db.commit()
+    
     response.set_cookie(
         key="access_token",
         value=access_token,
@@ -371,6 +375,10 @@ def login_path(
         return {"require_2fa": True}
 
     access_token = create_access_token(data={"sub": str(user.id), "role": user.role})
+
+    if getattr(user, "student_profile", None):
+        update_daily_presence(db, user.student_profile.id)
+        db.commit()
 
     response.set_cookie(
         key="access_token",
@@ -576,6 +584,36 @@ def enable_2af(
 
     return {"message": "2fa enabled successfully"}
 
+@router.post("/2fa/disable")
+@limiter.limit("10/minute")
+def disable_2af(
+    payload: Verfiy2FARequest,
+    request: Request,
+    db: Annotated[Session, Depends(get_db)],
+    user: Annotated[User, Depends(get_current_user)],
+):
+    if not user.a2f:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="No pending 2fa configuration",
+        )
+
+    if user.is_a2f_enabled == False:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="2fa is already disable",
+        )
+
+    totp = pyotp.TOTP(user.a2f)
+
+    if not totp.verify(payload.code, valid_window=1):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid or expired token",
+        )
+    user.is_a2f_enabled = False
+    db.commit()
+    return {"message": "2fa disable successfully"}
 
 @router.post("/logout")
 @limiter.limit("10/minute")
