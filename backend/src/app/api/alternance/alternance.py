@@ -1,17 +1,15 @@
 from datetime import UTC, datetime, timedelta
 
-from fastapi import Depends
 from httpx import get
 from sqlalchemy import select
-from sqlalchemy.orm import Session
 
 from app.api.logo.logo import GetLogoUrl
-from app.database import get_db
+from app.dependencies import DbDep
 from app.models import Company, JobOffer, JobOfferImport, Source
 from app.settings import settings
 
 
-def is_alternance_sync_needed(db: Session = Depends(get_db)) -> bool:
+def is_alternance_sync_needed(db: DbDep) -> bool:
     alternance_source: Source | None = db.execute(
         select(Source).where(Source.code == "lba")
     ).scalar_one_or_none()
@@ -41,8 +39,8 @@ def GetSiren(siret) -> str | None:
 
 def GetCompanyAlternance(
     workplace: dict,
+    db: DbDep,
     existing_company: Company | None = None,
-    db: Session = Depends(get_db),
 ) -> Company:
 
     company = None
@@ -74,9 +72,7 @@ def GetCompanyAlternance(
 # mais en meme temps evite les problemes de prio sur l'info
 
 
-def alternance_sync_job(
-    job: dict, source: Source, db: Session = Depends(get_db)
-) -> None:
+def alternance_sync_job(job: dict, source: Source, db: DbDep) -> None:
 
     external_id = job["identifier"]["id"]
     import_data = db.execute(
@@ -112,7 +108,7 @@ def alternance_sync_job(
     db.flush()
 
 
-def alternance_sync(db: Session = Depends(get_db)) -> None:
+def alternance_sync(db: DbDep) -> None:
     if not is_alternance_sync_needed(db):
         return
 

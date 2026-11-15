@@ -30,14 +30,17 @@
 
 :root {
     color-scheme: light;
+    --color-chart-sage: #78988c;
+    --color-chart-light-sage: #b0c8bd;
+    --color-chart-pale-sage: #d4e1da;
 }
 
 :root[data-theme="dark"]
 {
     color-scheme: dark;
 
-    --color-page: #141817;
-    --color-ink: #f1f7f4;
+    --color-page:#141817;
+    --color-ink:#f1f7f4;
     --color-surface: #202725;
     --color-outline: #37433e;
 
@@ -65,6 +68,36 @@ body {
   -webkit-mask-repeat: no-repeat;
   -webkit-mask-position: center;
   -webkit-mask-size: contain;
+}
+
+.theme-icon-pair {
+  position: relative;
+  display: inline-block;
+}
+
+.theme-icon-pair img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.theme-icon-pair .theme-icon-light {
+  display: block;
+}
+
+.theme-icon-pair .theme-icon-dark {
+  display: none;
+}
+
+:root[data-theme="dark"] .theme-icon-pair .theme-icon-light {
+  display: none;
+}
+
+:root[data-theme="dark"] .theme-icon-pair .theme-icon-dark {
+  display: block;
 }
 
 @media (prefers-reduced-motion: no-preference) {

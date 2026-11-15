@@ -3,7 +3,7 @@
 /*                                                        :::      ::::::::   */
 /*   JobCard.tsx                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
+/*   By: ymoumene <ymoumene@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/12 16:54:12 by arouland          #+#    #+#             */
 /*   Updated: 2026/11/11 12:04:20 by arouland         ###   ########.fr       */
@@ -14,6 +14,7 @@ import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import type { JobOffer } from "../types/jobOffer";
 import { Link } from "react-router";
+import Logo from "./Logo"
 
 type JobCardProps = {
     offer: JobOffer;
@@ -41,11 +42,10 @@ export default function JobCard({offer, isSaved = false, isSaving = false, saveD
         <article aria-labelledby={titleId} className="flex min-w-0 flex-col gap-6 rounded-lg border border-outline bg-surface p-5 lg:flex-row">
             <div className="flex min-w-0 flex-1 flex-col gap-2">
                 <header className="flex items-center gap-3">
-                    <span aria-hidden="true"
-                        className="flex size-11 shrink-0 items-center justify-center rounded bg-tint text-[22px] leading-[31px] font-semibold text-accent">
-                            {/* TEMPORAIRE -> APRES ON METTRA LES LOGO !! */}
-                            {offer.company.name.trim().slice(0,1).toLocaleLowerCase()}
-                    </span>
+                  <Logo
+                    name={offer.company.name}
+                    url_logo={offer.company.url_logo}
+                  />
                     <div className="min-w-0">
                         <h2 id={titleId} className="text-[21px] leading-[30px] font-semibold [overflow-wrap:anywhere]">
                             {offer.title}

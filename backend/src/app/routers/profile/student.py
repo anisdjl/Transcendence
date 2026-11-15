@@ -2,9 +2,12 @@
 Endpoints for student profile.
 """
 
+from datetime import UTC, datetime
+
 from fastapi import APIRouter, HTTPException, Request, status
 
 from app.dependencies import CurrentUserDep, DbDep
+from app.models import StudentDaily
 from app.reco import hooks
 from app.schemas.users import UserOut, UserUpdate
 from app.services.profile import _check_new_email, apply_student_profile_update
@@ -13,7 +16,15 @@ router = APIRouter()
 
 
 @router.get("", response_model=UserOut)
-def get_profile(current_user: CurrentUserDep):
+def get_profile(current_user: CurrentUserDep, db: DbDep):
+    if current_user.role == "student" and current_user.student_profile is not None:
+        student_daily = StudentDaily(
+            student_id=current_user.student_profile.id,
+            day=datetime.now(UTC).date(),
+            campus=current_user.student_profile.campus,
+        )
+        db.add(student_daily)
+        db.commit()
     return current_user
 
 

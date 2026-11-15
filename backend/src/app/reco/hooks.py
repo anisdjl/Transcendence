@@ -2,8 +2,9 @@
 Hooks contains functions triggered by HTTP requests on users and items.
 """
 
-from datetime import datetime, timedelta
 import math
+from datetime import datetime, timedelta
+
 import numpy as np
 from fastapi import HTTPException, Request, status
 from sqlalchemy import exists, func, or_, select, text
@@ -295,8 +296,12 @@ def on_jobOffer_update(jobOffer: JobOffer, request: Request):
 
 
 def on_get_similar_jobOffers(
-    session: Session, jobOffer: JobOffer, student_id: int, page: int = 1, page_size: int = 5,
-	max_candidatures: int = 50
+    session: Session,
+    jobOffer: JobOffer,
+    student_id: int,
+    page: int = 1,
+    page_size: int = 5,
+    max_candidatures: int = 50,
 ) -> tuple[list[JobOffer], int, int]:
     """
     Returns the top k offers similar to jobOffer.
@@ -325,10 +330,7 @@ def on_get_similar_jobOffers(
         .where(
             JobOffer.published_at <= func.now(),
             JobOffer.published_at > func.now() - RECO_WINDOW,
-            or_(
-                JobOffer.expires_at > func.now(),
-                JobOffer.expires_at.is_(None)
-            ),
+            or_(JobOffer.expires_at > func.now(), JobOffer.expires_at.is_(None)),
         )
         .where(
             ~exists().where(
@@ -337,7 +339,7 @@ def on_get_similar_jobOffers(
                 or_(
                     StudentOfferInteraction.masked_at.is_not(None),
                     StudentOfferInteraction.applied_at.is_not(None),
-                    StudentOfferInteraction.saved_at.is_not(None)
+                    StudentOfferInteraction.saved_at.is_not(None),
                 ),
             )
         )
@@ -377,7 +379,11 @@ def on_get_similar_jobOffers(
 
 
 def on_get_recommended_jobOffers(
-    session: Session, student: StudentProfile, page: int = 1, page_size: int = 10,  max_candidatures: int = 100
+    session: Session,
+    student: StudentProfile,
+    page: int = 1,
+    page_size: int = 10,
+    max_candidatures: int = 100,
 ) -> tuple[list[JobOffer], int, int]:
     """
     Returns the top k closest offers to the student profile.
@@ -399,10 +405,7 @@ def on_get_recommended_jobOffers(
         .where(
             JobOffer.published_at <= func.now(),
             JobOffer.published_at > func.now() - RECO_WINDOW,
-            or_(
-                JobOffer.expires_at > func.now(),
-                JobOffer.expires_at.is_(None)
-            ),
+            or_(JobOffer.expires_at > func.now(), JobOffer.expires_at.is_(None)),
         )
         .where(
             ~exists().where(
@@ -411,7 +414,7 @@ def on_get_recommended_jobOffers(
                 or_(
                     StudentOfferInteraction.masked_at.is_not(None),
                     StudentOfferInteraction.applied_at.is_not(None),
-                    StudentOfferInteraction.saved_at.is_not(None)
+                    StudentOfferInteraction.saved_at.is_not(None),
                 ),
             )
         )

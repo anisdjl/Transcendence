@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   router.tsx                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
+/*   By: anis <anis@student.42.fr>                  +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/09 12:01:19 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/11 12:28:06 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/13 14:37:09 by anis             ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,8 +21,13 @@ import LoginPage from "../pages/LoginPage";
 import RequireAuth from "../components/RequireAuth";
 import ProfilePage from "../pages/ProfilePage";
 import AuthCallbackPage from "../pages/AuthCallbackPage";
+import PendingPage from "../pages/admin/PendingPage";
+import DataPage from "../pages/admin/DataPage";
+
 import SavedOffersPage from "../pages/SavedOffersPage";
+import CreateAdminPage from "../pages/CreateAdmin";
 import ApplicationsPage from "../pages/ApplicationsPage";
+import Rtfm from "../pages/Rtfm";
 
 
 type PagePlaceholderProps = {
@@ -73,11 +78,6 @@ export const router = createBrowserRouter([
                 handle: pageHandle("pages.login"),
             },
             {
-                path: "resources",
-                element: <PagePlaceholder titleKey="pages.resources" />,
-                handle: pageHandle("pages.resources"),
-            },
-            {
                 element: <RequireAuth />,
                 children: [
                     {
@@ -105,8 +105,32 @@ export const router = createBrowserRouter([
                         element: <PagePlaceholder titleKey="pages.submit" />,
                         handle: pageHandle("pages.submit"),
                     },
+                    {
+                        path: "resources",
+                        element: <Rtfm />,
+                        handle: pageHandle("pages.resources"),
+                    },
                 ],
             },
+            {
+                path: "admin/create",
+                element: <CreateAdminPage />,
+            },
+			{
+				path: "admin/pending-offers",
+				element: <PendingPage />,
+				handle: pageHandle("pages.pendingOffers"),
+			},
+			{
+				path: "admin/students",
+				element: <PagePlaceholder titleKey="pages.students" />,
+				handle: pageHandle("pages.students"),
+			},
+			{
+				path: "admin/analytics",
+				element: <DataPage />,
+				handle: pageHandle("pages.analytics"),
+			},
             {
                 path: "*",
                 element: <PagePlaceholder titleKey="pages.notFound" />,
