@@ -70,6 +70,36 @@ body {
   -webkit-mask-size: contain;
 }
 
+.theme-icon-pair {
+  position: relative;
+  display: inline-block;
+}
+
+.theme-icon-pair img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.theme-icon-pair .theme-icon-light {
+  display: block;
+}
+
+.theme-icon-pair .theme-icon-dark {
+  display: none;
+}
+
+:root[data-theme="dark"] .theme-icon-pair .theme-icon-light {
+  display: none;
+}
+
+:root[data-theme="dark"] .theme-icon-pair .theme-icon-dark {
+  display: block;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   :where(
     body,
