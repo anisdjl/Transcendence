@@ -37,4 +37,9 @@ make
 make re
 ```
 
+When podman is not running:
+```shell
+systemctl --user start podman.socket
+```
+
 ## Resources
