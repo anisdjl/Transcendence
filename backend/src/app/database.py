@@ -11,7 +11,7 @@ time_seconds = 10800
 
 def get_db_creds(force_restart: bool = True):
     global creds, creds_expiry
-    if creds is None or time.time() >= creds_expiry:
+    if force_restart or creds is None or time.time() >= creds_expiry:
             creds = get_vault_db_secrets()
             creds_expiry = time.time() + time_seconds
     return creds
