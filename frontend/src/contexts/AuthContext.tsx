@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/23 22:25:01 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/05 13:49:32 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/16 16:47:02 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,6 +18,11 @@ type AuthUser = {
     login: string;
     email: string;
     role: string;
+
+    is_a2f_enabled: boolean;
+    has_password: boolean;
+    profile_picture_url: string | null;
+    
     student_profile?: {
         first_name: string;
         last_name: string;
@@ -34,6 +39,7 @@ type AuthContextValue = {
     loginWith42: (code: string) => Promise<boolean>;
     logout: () => Promise<void>;
     clearSession: () => void;
+    refreshProfile: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -51,7 +57,9 @@ async function getProfile(): Promise<AuthUser | null>
         throw new Error("profileFailed");
 
     const user = await response.json();
-    if (!user || typeof user.id !== "number" || typeof user.login !== "string" || typeof user.email !== "string" || typeof user.role !== "string")
+    if (!user || typeof user.id !== "number" || typeof user.login !== "string" || typeof user.email !== "string" 
+        || typeof user.role !== "string" || typeof user.is_a2f_enabled !== "boolean" || typeof user.has_password !== "boolean" 
+        || (user.profile_picture_url !== null && typeof user.profile_picture_url !== "string"))
         throw new Error("invalidResponse");
 
     return user;
@@ -68,6 +76,19 @@ export function AuthProvider({ children }: { children: ReactNode })
         setUser(null);
         setSessionError(false);
     }, []);
+
+    const refreshProfile = useCallback(async (): Promise<void> => {
+        const profile = await getProfile();
+
+        if (profile === null)
+        {
+            clearSession();
+            throw new Error("sessionExpired");
+        }
+
+        setUser(profile);
+        setSessionError(false);
+    }, [clearSession]);
 
     useEffect(() => {
         let active = true;
@@ -191,7 +212,7 @@ export function AuthProvider({ children }: { children: ReactNode })
     }
 
     return (
-        <AuthContext.Provider value={{ user, loading, sessionError, login, loginWith42, logout, clearSession }}>
+        <AuthContext.Provider value={{ user, loading, sessionError, login, loginWith42, logout, clearSession, refreshProfile }}>
             {children}
         </AuthContext.Provider>
     );
