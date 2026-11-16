@@ -34,7 +34,7 @@ def vault_connection(dialect, conn_rec, cargs, cparams):
     cparams["password"] = creds.password
 
 @event.listens_for(engine, "handle_error")
-def handle_revoked_lease(exception):
+def handle_revoked(exception):
     err = exception.original_exception
     if err and ( "permission denied" in str(err)
         or "InsufficientPrivilege" in type(err).__name__):
