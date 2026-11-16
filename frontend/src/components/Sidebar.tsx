@@ -46,6 +46,13 @@ const navigationItems = [
         allowedRoles: ["student"],
     },
     {
+        id: "friends",
+        to: "/friends",
+        labelKey: "pages.friends",
+        icon: "/icons/users.svg",
+        allowedRoles: ["student"],
+    },
+    {
         id: "pending-offers",
         to: "/admin/pending-offers",
         labelKey: "pages.pendingOffers",
