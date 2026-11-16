@@ -74,7 +74,7 @@ def get_offers(
     skill_ids: Annotated[list[int] | None, Query()] = None,
     experience_ids: Annotated[list[int] | None, Query()] = None,
 ):
-    stmt = select(JobOffer).join(Company).where(JobOffer.is_confirmed == True and JobOffer.active == True)
+    stmt = (select(JobOffer).join(Company).where(JobOffer.is_confirmed.is_(True), JobOffer.active.is_(True)))
 
     if filters.q and filters.q.strip():
         term = f"%{filters.q.strip()}%"
