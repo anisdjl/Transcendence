@@ -9,7 +9,7 @@ creds = None
 creds_expiry = 0
 time_seconds = 10800
 
-def get_db_creds():
+def get_db_creds(force_restart: bool = True):
     global creds, creds_expiry
     if creds is None or time.time() >= creds_expiry:
             creds = get_vault_db_secrets()
@@ -32,6 +32,15 @@ def vault_connection(dialect, conn_rec, cargs, cparams):
     creds = get_db_creds()
     cparams["user"] = creds.username
     cparams["password"] = creds.password
+
+@event.listens_for(engine, "handle_error")
+def handle_revoked_lease(exception):
+    err = exception.original_exception
+    if err and ( "permission denied" in str(err)
+        or "InsufficientPrivilege" in type(err).__name__):
+        get_db_creds(force_restart=True)
+        exception.invalidate_pool_on_disconnect = True
+        exception.is_disconnect = True
 
 # Activate pgvector extension
 with engine.connect() as conn:
