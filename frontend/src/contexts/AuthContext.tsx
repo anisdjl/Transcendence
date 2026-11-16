@@ -19,6 +19,7 @@ type AuthUser = {
     email: string;
     role: string;
     student_profile?: {
+        id: number;
         first_name: string;
         last_name: string;
         campus: string;
