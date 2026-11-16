@@ -6,7 +6,6 @@ import OffersRankings from "../../components/analytics/OffersRankings";
 import StatCard from "../../components/analytics/StatCard";
 import DailyBarChart from "../../components/analytics/DailybarChart";
 import FilterBar from "../../components/analytics/FilterBar";
-import type { FilterOption } from "../../components/SearchBar";
 import type { AnalyticsFilters } from "../../components/analytics/FilterBar"
 
 export default function DataPage() 

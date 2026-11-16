@@ -1,5 +1,7 @@
 import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import ArchiveOfferDialog, { type ArchiveAction } from "../../components/ArchiveOfferDialog";
+import JobCardArchived from "../../components/JobCardArchived";
 import JobCardPending from "../../components/JobCardPending";
 import type { JobOfferAdmin } from "../../types/jobOffer";
 import { buttonClass } from "../OffersPage";
@@ -10,7 +12,6 @@ const PAGE_SIZES = [5, 10, 20, 50];
 const focusStyle = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
 type Mode = "pending" | "archived";
-
 
 async function getPendingOffers(page: number, size: number, mode : Mode)
 {
@@ -32,6 +33,7 @@ export default function PendingPage()
     const [pageCount, setPageCount] = useState(1);
     const [refresh, setRefresh] = useState(1)
     const [mode, setMode] = useState<Mode>("pending");
+    const [archiveAction, setArchiveAction] = useState<ArchiveAction | null>(null);
 
     useEffect(() =>
     {
@@ -50,6 +52,8 @@ export default function PendingPage()
 
     const firstOffer = totalOffers === 0 ? 0 : startIndex + 1;
     const lastOffer = Math.min(startIndex + pageSize, totalOffers);
+    const showPending = mode === "pending";
+    const visibleOffers = offers.filter(offer => offer.active === showPending);
 
     function changeMode(nextMode: Mode) {
         if (nextMode === mode) return;
@@ -95,11 +99,8 @@ export default function PendingPage()
             </header>
         
             
-            
-        <section aria-label={t("pages.pendingOffers")} className="flex min-w-0 flex-col gap-4">
-          <div role="group" aria-label={t("offersUi.mode", {
-              defaultValue: "Archived",
-          })} className="flex flex-wrap gap-2">
+        <section className="flex min-w-0 flex-col gap-4">
+          <div role="group" className="flex flex-wrap gap-2">
             <button type="button" aria-pressed={mode === "pending"}
                 onClick={() => changeMode("pending")}
                 className={`${buttonClass} ${mode === "pending" ? "!border-accent !bg-tint !text-accent" : ""}`}
@@ -126,14 +127,16 @@ export default function PendingPage()
                         </p>
                     </div>
                 ) : (
-                    <ul aria-label={t("pages.offers")} className="flex min-w-0 flex-col gap-3">
-                        {offers.map((offer) => (
+                    <ul className="flex min-w-0 flex-col gap-3">
+                        {visibleOffers.map((offer) => (
                             <li key={offer.id} className="min-w-0">
-                                <JobCardPending
-                                    offer={offer}
-                                    Accept={handleAccept}
-                                    Reject={handleReject}
-                                />
+                                {showPending ? (<JobCardPending offer={offer} Accept={handleAccept} Reject={handleReject} />
+                                ) : (<JobCardArchived
+                                        offer={offer}
+                                        Restore={() => setArchiveAction({ type: "restore", offer })}
+                                        Delete={() => setArchiveAction({ type: "delete", offer })}
+                                    />
+                                )}
                             </li>
                         ))}
                     </ul>
@@ -178,7 +181,15 @@ export default function PendingPage()
                     </nav>
                 </footer>
             </section>
-
+            {archiveAction && (<ArchiveOfferDialog
+                    action={archiveAction}
+                    Close={() => setArchiveAction(null)}
+                    Success={() => {
+                        setArchiveAction(null);
+                        setRefresh(refresh * -1);
+                    }}
+                />
+            )}
         </>
     )
 }
