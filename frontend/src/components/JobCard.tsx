@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   JobCard.tsx                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: ymoumene <ymoumene@student.42.fr>          +#+  +:+       +#+        */
+/*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/12 16:54:12 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/11 12:04:20 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/16 14:02:35 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,6 +23,10 @@ type JobCardProps = {
     saveDisabled?:boolean;
     onToggleSaved?: (id: number) => void;
     showNotRelevant?: boolean;
+
+    isHiding?: boolean;
+    hideDisabled?: boolean;
+    onHide?: (id: number) => void;
 }
 
 const tagClassName = `
@@ -30,7 +34,7 @@ const tagClassName = `
     text-xs leading-[17px] font-medium text-muted
     [overflow-wrap:anywhere]`;
 
-export default function JobCard({offer, isSaved = false, isSaving = false, saveDisabled = false, onToggleSaved, showNotRelevant = true,} : JobCardProps)
+export default function JobCard({offer, isSaved = false, isSaving = false, saveDisabled = false, onToggleSaved, showNotRelevant = true, isHiding = false, hideDisabled = false, onHide,} : JobCardProps)
 {
     const { t, i18n } = useTranslation();
     const titleId = useId();
@@ -123,11 +127,28 @@ export default function JobCard({offer, isSaved = false, isSaving = false, saveD
                     )}
 
 
-                    {showNotRelevant && (
+                    {showNotRelevant && onHide && (
                         <button type="button"
-                            className="min-h-10 w-full cursor-pointer rounded border px-3 py-2 text-sm leading-5 font-medium sm:w-[180px]">
-                            {/* PLACEHOLDER -> TO DO  */}
-                            {t("offer.notRelevant")}
+                            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-outline bg-surface px-3 py-2 text-sm font-medium text-ink
+                                hover:bg-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent
+                                disabled:cursor-wait disabled:opacity-50"
+                            disabled={hideDisabled || isHiding}
+                            aria-busy={isHiding}
+                            onClick={() => onHide(offer.id)}>
+                            <svg
+                                aria-hidden="true"
+                                focusable="false"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="1.75"
+                                strokeLinecap="round"
+                                className="size-4 shrink-0"
+                            >
+                                <circle cx="12" cy="12" r="9" />
+                                <path d="m5.6 5.6 12.8 12.8" />
+                            </svg>
+                            {t(isHiding ? "offer.hiding" : "offer.notRelevant")}
                         </button>
                     )}
                 </div>

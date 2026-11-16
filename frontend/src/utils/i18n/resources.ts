@@ -3,14 +3,12 @@
 /*                                                        :::      ::::::::   */
 /*   resources.ts                                       :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: anis <anis@student.42.fr>                  +#+  +:+       +#+        */
+/*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/09 18:40:10 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/13 19:14:50 by anis             ###   ########.fr       */
+/*   Updated: 2026/11/16 12:03:25 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
-
-import CreateAdminPage from "../../pages/CreateAdmin";
 
 export const resources = {
   fr: {
@@ -79,7 +77,9 @@ export const resources = {
         saving: "Enregistrement…",
         unsaveLabel: "Retirer des sauvegardes : {{title}}",
         saveError: "Impossible de modifier la sauvegarde. Réessaie.",
-        notRelevant: "Non pertinent",
+        notRelevant: "Pas pour moi",
+        hiding: "Masquage…",
+        hideError: "Impossible de confirmer le masquage. Réessaie ou actualise la page pour vérifier.",
       },
       offersUi: {
         contract: "Type de contrat",
@@ -348,7 +348,9 @@ export const resources = {
         saving: "Saving…",
         unsaveLabel: "Remove saved offer: {{title}}",
         saveError: "Unable to update the saved offer. Please try again.",
-        notRelevant: "Not relevant",
+        notRelevant: "Not for me",
+        hiding: "Hiding…",
+        hideError: "Could not confirm that the offer was hidden. Try again or refresh the page to check.",
       },
       offersUi: {
         contract: "Contract type",
@@ -617,7 +619,9 @@ export const resources = {
         saving: "Guardando…",
         unsaveLabel: "Quitar de las ofertas guardadas: {{title}}",
         saveError: "No se pudo actualizar la oferta guardada. Inténtalo de nuevo.",
-        notRelevant: "No relevante",
+        notRelevant: "No es para mí",
+        hiding: "Ocultando…",
+        hideError: "No se pudo confirmar que la oferta se haya ocultado. Inténtalo de nuevo o actualiza la página para comprobarlo.",
       },
       offersUi: {
         contract: "Tipo de contrato",
