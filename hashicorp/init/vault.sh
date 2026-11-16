@@ -18,10 +18,6 @@ if [ ! -f /vault/certs/vault_token.txt ]; then
     touch /vault/certs/vault_token.txt
 fi
 
-if [ ! -f /shared/vault_token ] && [ -f /vault/certs/vault_token.txt ]; then
-    cp /vault/certs/vault_token.txt /shared/vault_token
-fi
-
 sleep 8
 echo "[DEBUG] Attente du déverrouillage manuel de Vault..."
 until curl -sk --cacert $VAULT_CACERT $VAULT_ADDR/v1/sys/health | grep -q '"sealed":false'; do
@@ -50,24 +46,23 @@ if ! vault secrets list | grep -q "^database/"; then
       connection_url="postgresql://{{username}}:{{password}}@postgresql:5432/${POSTGRES_DB}?sslmode=disable" \
       username="${POSTGRES_USER}" \
       password="${DB_ROOT_PASSWORD}"
-
-    vault write database/roles/fastapi-role \
-      db_name=my-postgresql-database \
-      creation_statements="CREATE ROLE \"{{name}}\" WITH LOGIN PASSWORD '{{password}}' VALID UNTIL '{{expiration}}' SUPERUSER; GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO \"{{name}}\"; GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO \"{{name}}\";" \
-      revocation_statements="REASSIGN OWNED BY \"{{name}}\" TO \"${POSTGRES_USER}\"; DROP OWNED BY \"{{name}}\"; DROP ROLE \"{{name}}\";" \
-      default_ttl="4h" \
-      max_ttl="380h"
-
   vault write -f database/rotate-root/my-postgresql-database
 else
-  echo "[DEBUG] Deja active"
+    echo "[DEBUG] Deja active"
 fi
+
+vault write database/roles/fastapi-role \
+    db_name=my-postgresql-database \
+    creation_statements="CREATE ROLE \"{{name}}\" WITH LOGIN PASSWORD '{{password}}' VALID UNTIL '{{expiration}}' SUPERUSER INHERIT; GRANT \"${POSTGRES_USER}\" TO \"{{name}}\"; GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO \"{{name}}\"; GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO \"{{name}}\";" \
+    revocation_statements="REASSIGN OWNED BY \"{{name}}\" TO \"${POSTGRES_USER}\"; DROP OWNED BY \"{{name}}\"; DROP ROLE IF EXISTS \"{{name}}\";" \
+    default_ttl="4h" \
+    max_ttl="380h"
 
 echo "[DEBUG] Politique de role"
 
 vault policy write fastapi-policy - <<EOF
 path "database/creds/fastapi-role" {
-  capabilities = ["read"]
+    capabilities = ["read"]
 }
 EOF
 
@@ -87,16 +82,16 @@ echo "[DEBUG] Creation du compte"
 # Gestion de la politique admin
 vault policy write fastapi-policy - <<EOF
 path "database/creds/fastapi-role" {
-  capabilities = ["read"]
+    capabilities = ["read"]
 }
 path "secret/data/transcendance/backend" {
-  capabilities = ["read"]
+    capabilities = ["read"]
 }
 EOF
 
 vault policy write admin-policy - <<EOF
 path "*" {
-  capabilities = ["create", "read", "update", "delete", "list", "sudo"]
+    capabilities = ["create", "read", "update", "delete", "list", "sudo"]
 }
 EOF
 
