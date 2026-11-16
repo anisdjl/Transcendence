@@ -28,6 +28,8 @@ import SavedOffersPage from "../pages/SavedOffersPage";
 import CreateAdminPage from "../pages/CreateAdmin";
 import ApplicationsPage from "../pages/ApplicationsPage";
 import Rtfm from "../pages/Rtfm";
+import FriendsPage from "../pages/FriendsPage";
+import StudentProfilePage from "../pages/StudentProfilePage";
 
 
 type PagePlaceholderProps = {
@@ -99,6 +101,16 @@ export const router = createBrowserRouter([
                         path: "profile",
                         element: <ProfilePage />,
                         handle: pageHandle("pages.profile"),
+                    },
+                    {
+                        path: "friends",
+                        element: <FriendsPage />,
+                        handle: pageHandle("pages.friends"),
+                    },
+                    {
+                        path: "students/:studentId",
+                        element: <StudentProfilePage />,
+                        handle: pageHandle("pages.studentProfile"),
                     },
                     {
                         path: "submit",
