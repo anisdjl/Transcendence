@@ -18,6 +18,7 @@ from .routers import (
     activity,
     admin,
     auth,
+    companies,
     filters,
     friendship,
     interaction,
@@ -49,6 +50,7 @@ async def lifespan(app: FastAPI):
     The ML model is loaded only once.
     """
     await create_default_staff()
+    companies.seed_companies()
     # app.state.ml_model = SentenceTransformer(_MODEL_NAME)
     yield
     # del app.state.ml_model
@@ -80,3 +82,4 @@ app.include_router(friendship.router)
 app.include_router(students.router)
 app.include_router(activity.router)
 app.include_router(profile_picture.router)
+app.include_router(companies.router)

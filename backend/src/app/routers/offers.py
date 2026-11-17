@@ -78,12 +78,10 @@ def get_offers(
     stmt = select(JobOffer).join(Company).where(JobOffer.is_confirmed == True)
 
     if student is not None:
-        masked_offer_ids = select(
-            StudentOfferInteraction.job_offer_id
-            ).where(
-                StudentOfferInteraction.student_id == student.id,
-                StudentOfferInteraction.masked_at.is_not(None),
-            )
+        masked_offer_ids = select(StudentOfferInteraction.job_offer_id).where(
+            StudentOfferInteraction.student_id == student.id,
+            StudentOfferInteraction.masked_at.is_not(None),
+        )
         stmt = stmt.where(JobOffer.id.not_in(masked_offer_ids))
 
     if filters.q and filters.q.strip():
