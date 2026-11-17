@@ -1,9 +1,9 @@
+import csv
+import io
 from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
 import jwt
-import csv
-import io
 from fastapi import APIRouter, Cookie, Depends, HTTPException, Query, Response, status
 from jwt.exceptions import PyJWTError
 from pydantic import BaseModel
@@ -184,12 +184,9 @@ def export_admin_analytics(
     return Response(
         content=csv_content,
         media_type="text/csv; charset=utf-8",
-        headers={
-            "Content-Disposition": "attachment; filename=dashboard_analytics.csv"
-        },
+        headers={"Content-Disposition": "attachment; filename=dashboard_analytics.csv"},
     )
 
-    
 
 def get_all_campuses(db: DbDep) -> list[str]:
 
