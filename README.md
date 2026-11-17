@@ -9,7 +9,7 @@ _This project has been created as part of the 42 curriculum by adjelili, aroulan
 ### Set-Up
 
 ```shell
-cp .env.example .env \
+`cp .env.example .env \
 && mkdir -p secrets \
 && cp smtp.env.example secrets/smtp.env \
 && chmod 644 secrets/smtp.env \
@@ -20,7 +20,7 @@ cp .env.example .env \
 && openssl rand -hex 32 > secrets/vault_admin.txt \
 && chmod 644 secrets/vault_admin.txt \
 && openssl rand -hex 32 > secrets/init_role_id.txt \
-&& chmod 644 secrets/init_role_id.txt
+&& chmod 644 secrets/init_role_id.txt`
 ```
 
 To put the db password already in the volume:
