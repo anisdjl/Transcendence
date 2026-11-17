@@ -1,5 +1,3 @@
-import { useTranslation } from "react-i18next";
-
 type StatCardProps = {
   title: string;
   value: number;
