@@ -27,6 +27,7 @@ from .routers import (
     profile,
     profile_picture,
     rgpd,
+    students,
     users,
 )
 
@@ -78,5 +79,6 @@ app.include_router(profile.router)
 app.include_router(offers.router)
 app.include_router(filters.router)
 app.include_router(friendship.router)
+app.include_router(students.router)
 app.include_router(activity.router)
 app.include_router(profile_picture.router)

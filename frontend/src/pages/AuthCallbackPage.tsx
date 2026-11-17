@@ -12,6 +12,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
+import { authScreenClass } from "../components/authStyles";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../contexts/AuthContext";
 
@@ -87,7 +88,8 @@ export default function AuthCallbackPage()
     }, [loading, loginWith42, navigate]);
     
     return (
-        <section className="mx-auto flex w-full max-w-[540px] flex-col gap-4 py-6">
+        <main className={authScreenClass}>
+        <section className="flex w-full max-w-[540px] flex-col gap-4">
             <h1 className="text-2xl font-semibold text-ink">
                 {t("pages.login")}
             </h1>
@@ -107,5 +109,6 @@ export default function AuthCallbackPage()
                     <p role="status">{t("login.checkingSession")}</p>
                 )}
         </section>
+        </main>
     )
 }

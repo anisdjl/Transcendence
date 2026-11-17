@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   OffersPage.tsx                                     :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: ymoumene <ymoumene@student.42.fr>          +#+  +:+       +#+        */
+/*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/06 12:40:25 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/12 12:10:53 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/16 12:02:08 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -90,6 +90,9 @@ export default function OffersPage()
     const [locationOptions, setLocationOptions] = useState<FilterOption[]>([]);
     const [locationLoading, setLocationLoading] = useState(false);
     const [locationFailed, setLocationFailed] = useState(false);
+
+    const [hidingId, setHidingId] = useState<number | null>(null);
+    const [hideFailed, setHideFailed] = useState(false);
 
     useEffect(() => {
         const controller = new AbortController();
@@ -179,7 +182,6 @@ export default function OffersPage()
 
         setLoading(true);
         setErrorStatus(null);
-        setOffers([]);
 
         async function loadOffers() {
             try {
@@ -313,7 +315,12 @@ export default function OffersPage()
 
     function handleSearch(criteria : OfferSearch)
     {
+        if (savingId !== null || hidingId !== null) return;
+
+        setOffers([]);
+        setHideFailed(false);
         setLoading(true);
+
         setRequest({
             mode: "offers",
             search: {
@@ -327,8 +334,10 @@ export default function OffersPage()
     function changePage(page: number)
     {
 
-        if (loading || savingId !== null || page === request.page || page < 1 || page > totalPages) return;
+        if (loading || savingId !== null || hidingId !== null ||
+            page === request.page || page < 1 || page > totalPages) return;
 
+        setOffers([]);
         setLoading(true);
         setRequest((current) => ({
             ...current, page,
@@ -337,11 +346,14 @@ export default function OffersPage()
 
     function changeMode(mode: Mode)
     {
-        if (mode === request.mode || savingId !== null) return;
+        if (mode === request.mode || savingId !== null || hidingId !== null) return;
 
-        setLoading(true);
+        setOffers([]);
         setSaveFailed(false);
+        setHideFailed(false);
+        setLoading(true);
         setLocationQuery("");
+
         setRequest(current => ({
             ...current,
             mode,
@@ -351,7 +363,7 @@ export default function OffersPage()
 
     async function handleToggleSaved(id: number)
     {
-        if (!user?.student_profile || savingId !== null || loading) return;
+        if (!user?.student_profile || savingId !== null || hidingId !== null || loading) return;
 
         const offer = offers.find(offer => offer.id === id);
         if (!offer) return;
@@ -394,6 +406,59 @@ export default function OffersPage()
         }
         finally {
             setSavingId(null);
+        }
+    }
+
+    async function handleHideOffer(id: number)
+    {
+        if (!user?.student_profile || loading || savingId !== null || hidingId !== null) return;
+
+        setHidingId(id);
+        setHideFailed(false);
+
+        try {
+            const response = await fetch("/api/interaction/", {
+                method: "PATCH",
+                credentials: "same-origin",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    job_offer_id: id,
+                    masked_at: new Date().toISOString(),
+                }),
+            });
+
+            if (response.status === 401)
+            {
+                clearSession();
+                navigate("/login", {
+                    replace: true,
+                    state: {from: "/offers"},
+                });
+                return ;
+            }
+
+            if (!response.ok)
+                throw new Error("Unable to hide offer");
+
+            const interaction: {
+                job_offer_id: number;
+                masked_at: string | null;
+            } = await response.json();
+
+            if (!interaction || interaction.job_offer_id !== id || typeof interaction.masked_at !== "string")
+                throw new Error("Invalid hide response");
+
+            setOffers(current => current.filter(offer => offer.id !== id));
+            setLoading(true);
+            setRequest(current => ({...current}));
+        }
+        catch {
+            setHideFailed(true);
+        }
+        finally {
+            setHidingId(null);
         }
     }
 
@@ -484,7 +549,13 @@ export default function OffersPage()
                 </p>
             )}
 
-            {loading ? (
+            {hideFailed && (
+                <p role="alert" className="text-sm text-ink">
+                    {t("offer.hideError")}
+                </p>
+            )}
+
+            {loading && offers.length === 0 ? (
                 <p role="status">
                     {t("offersUi.loading", {
                         defaultValue: "Loading...",
@@ -539,8 +610,11 @@ export default function OffersPage()
                                 {offers.map(offer => (
                                     <li key={offer.id}>
                                         <JobCard offer={offer} isSaved={offer.is_saved} isSaving={savingId === offer.id}
-                                            saveDisabled={savingId !== null}
-                                            onToggleSaved={user?.student_profile ? handleToggleSaved : undefined}/>
+                                            saveDisabled={loading || savingId !== null || hidingId !== null}
+                                            onToggleSaved={user?.student_profile ? handleToggleSaved : undefined}
+                                            isHiding={hidingId === offer.id}
+                                            hideDisabled={loading || savingId !== null || hidingId !== null}
+                                            onHide={user?.student_profile ? handleHideOffer : undefined}/>
                                     </li>
                                 ))}
                             </ul>
@@ -556,7 +630,7 @@ export default function OffersPage()
                                     <nav aria-label={t("offersUi.pagination")}
                                         className="flex items-center gap-2"
                                     >
-                                        <button type="button" className={buttonClass} disabled={loading || savingId !== null || request.page <= 1}
+                                        <button type="button" className={buttonClass} disabled={loading || savingId !== null || hidingId !== null || request.page <= 1}
                                             onClick={() => changePage(request.page -1)}
                                         >
                                             {t("offersUi.previous")}
@@ -569,7 +643,7 @@ export default function OffersPage()
                                             })}
                                         </span>
 
-                                        <button type="button" className={buttonClass} disabled={loading || savingId !== null || request.page >= totalPages}
+                                        <button type="button" className={buttonClass} disabled={loading || savingId !== null || hidingId !== null || request.page >= totalPages}
                                             onClick={() => changePage(request.page + 1)}
                                         >
                                             {t("offersUi.next")}

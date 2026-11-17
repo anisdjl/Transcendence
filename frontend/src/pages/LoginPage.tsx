@@ -17,13 +17,8 @@ import type { FormEvent } from "react";
 import { useAuth } from "../contexts/AuthContext";
 
 import ThemeIcon from "../components/ThemeIcon";
+import { authScreenClass, inputClass, primaryClass, secondaryClass } from "../components/authStyles";
 
-const inputClass = `min-h-11 w-full rounded border border-outline bg-surface px-3 py-2 text-sm text-ink
-        placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`;
-
-const secondaryClass = `flex min-h-11 items-center justify-center rounded border border-outline px-3 py-2 text-center text-sm
-                        hover:bg-subtle
-                        focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`
 
 type LoginErrorKey = | "login.invalidCredentials" | "login.invalidCode" | "login.codeExpired" | "login.networkError" | "login.serverError" | "login.oauthUnavailable";
 
@@ -150,7 +145,11 @@ export default function LoginPage()
 
     if (loading)
     {
-        return <p role="status">{t("login.checkingSession")}</p>
+        return (
+            <main className={authScreenClass}>
+                <p role="status">{t("login.checkingSession")}</p>
+            </main>
+        );
     }
 
     if (user)
@@ -159,7 +158,8 @@ export default function LoginPage()
     }
 
     return (
-        <section aria-labelledby="login-title" className="mx-auto w-full max-w-[540px] py-6 sm:py-12">
+        <main className={authScreenClass}>
+        <section aria-labelledby="login-title" className="w-full max-w-[540px]">
             <form className="flex flex-col gap-5 rounded-lg border border-outline bg-surface p-4 sm:p-6"
                 aria-busy={isSubmitting}
                 onSubmit={handleSubmit} 
@@ -223,8 +223,7 @@ export default function LoginPage()
                         </p>
                     )}
 
-                    <button type="submit" disabled={isSubmitting} className="min-h-11 rounded bg-primary px-4 py-2 text-sm font-semibold text-[#182824]
-                        disabled:cursor-wait disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+                    <button type="submit" disabled={isSubmitting} className={primaryClass}>
                         {submitLabel}
                     </button>
 
@@ -234,12 +233,14 @@ export default function LoginPage()
                         </button>
                     )}
 
-                    <Link to="/offers" className="flex min-h-11 items-center justify-center rounded border border-outline px-3 py-2 text-center text-sm
-                        focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
-                        {t("login.back")}
-                    </Link>
+                    {!needsCode && (
+                        <Link to="/register" state={{ from: redirectTo }} className={secondaryClass}>
+                            {t("login.createAccount")}
+                        </Link>
+                    )}
             </form>
                 
         </section>
+        </main>
     )
 }

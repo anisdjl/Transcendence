@@ -2,6 +2,8 @@ from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
 import jwt
+import csv
+import io
 from fastapi import APIRouter, Cookie, Depends, HTTPException, Query, Response, status
 from jwt.exceptions import PyJWTError
 from pydantic import BaseModel
@@ -136,6 +138,58 @@ def update_admin(
         "all_campuses": get_all_campuses(db),
     }
 
+
+def dashboard_csv(data: dict) -> str:
+    output = io.StringIO()
+    writer = csv.writer(output)
+
+    sections = [
+        ("STATS", [data["stats"]]),
+        ("OFFERS PER CONTRACT TYPE", data["offer_per_contract_type"]),
+        ("TOP VIEWED OFFERS", data["rankings"]["viewed_offers"]),
+        ("TOP SAVED OFFERS", data["rankings"]["saved_offers"]),
+        ("TOP COMPANIES", data["rankings"]["companies"]),
+    ]
+
+    for title, rows in sections:
+        writer.writerow([f"# {title}"])
+        if rows:
+            writer.writerow(rows[0].keys())
+            for row in rows:
+                writer.writerow(row.values())
+        writer.writerow([])
+
+    all_campuses = data["all_campuses"]
+    writer.writerow(["# DAILY VISITS"])
+    writer.writerow(["day", "total", *all_campuses])
+    for row in data["daily_visit"]:
+        per_campus = row.get("per_campus") or {}
+        writer.writerow(
+            [row["day"], row["total"], *[per_campus.get(c, 0) for c in all_campuses]]
+        )
+    return output.getvalue()
+
+
+@router.get("/dashboard/analytics/export")
+def export_admin_analytics(
+    db: DbDep,
+    user: Annotated[User, Depends(get_current_admin_staff_user)],
+    campuses: Annotated[list[str] | None, Query()] = None,
+    contract_types: Annotated[list[str] | None, Query()] = None,
+    periods: int = 0,
+):
+    data = update_admin(db, user, campuses, contract_types, periods)
+    csv_content = dashboard_csv(data)
+
+    return Response(
+        content=csv_content,
+        media_type="text/csv; charset=utf-8",
+        headers={
+            "Content-Disposition": "attachment; filename=dashboard_analytics.csv"
+        },
+    )
+
+    
 
 def get_all_campuses(db: DbDep) -> list[str]:
 

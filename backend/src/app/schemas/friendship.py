@@ -32,10 +32,14 @@ class StudentPublicOut(BaseModel):
         validation_alias=AliasPath("user", "profile_picture"),
         exclude=True,
     )
+    login: str = Field(validation_alias=AliasPath("user", "login"))
+    role: str = Field(validation_alias=AliasPath("user", "role"))
     first_name: str
     last_name: str
     bio: str | None = None
     campus: str
+    # Lets the frontend know which schema it received.
+    is_friend: Literal[False] = False
     # Infos about the badges, xp for the leaderboard
 
     @computed_field
@@ -60,6 +64,8 @@ class StudentFriendOut(BaseModel):
         validation_alias=AliasPath("user", "profile_picture"),
         exclude=True,
     )
+    login: str = Field(validation_alias=AliasPath("user", "login"))
+    role: str = Field(validation_alias=AliasPath("user", "role"))
     first_name: str
     last_name: str
     bio: str | None = None
@@ -67,6 +73,7 @@ class StudentFriendOut(BaseModel):
     campus: str
     # Not stored in db: filled by the route from the presence registry.
     status: Literal["online", "offline"] = "offline"
+    is_friend: Literal[True] = True
     # Infos about the badges, xp for the leaderboard
 
     @computed_field
