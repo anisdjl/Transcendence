@@ -5,7 +5,7 @@ Endpoints for student profile.
 from datetime import UTC, datetime
 
 from fastapi import APIRouter, HTTPException, Request, status
-
+from sqlalchemy.dialects.postgresql import insert
 from app.dependencies import CurrentUserDep, DbDep
 from app.models import StudentDaily
 from app.reco import hooks
@@ -18,13 +18,12 @@ router = APIRouter()
 @router.get("", response_model=UserOut)
 def get_profile(current_user: CurrentUserDep, db: DbDep):
     if current_user.role == "student" and current_user.student_profile is not None:
-        student_daily = StudentDaily(
-            student_id=current_user.student_profile.id,
-            day=datetime.now(UTC).date(),
-            campus=current_user.student_profile.campus,
-        )
-        db.add(student_daily)
-        db.commit()
+        stmt = insert(StudentDaily).values(
+                student_id=current_user.student_profile.id,
+                day=datetime.now(UTC).date(),
+                campus=current_user.student_profile.campus,
+        ).on_conflict_do_nothing()
+        db.execute(stmt)
     return current_user
 
 
