@@ -59,13 +59,13 @@ const navigationItems = [
         icon: "/icons/pending-offers.svg",
         allowedRoles: ["staff", "admin"],
     },
-    {
-        id: "students",
-        to: "/admin/students",
-        labelKey: "pages.students",
-        icon: "/icons/students-search.svg",
-        allowedRoles: ["staff", "admin"],
-    },
+    // {
+    //     id: "students",
+    //     to: "/admin/students",
+    //     labelKey: "pages.students",
+    //     icon: "/icons/students-search.svg",
+    //     allowedRoles: ["staff", "admin"],
+    // },
     {
         id: "analytics",
         to: "/admin/analytics",
@@ -81,18 +81,18 @@ const navigationItems = [
         allowedRoles: ["student", "staff", "admin"],
     },
     {
-        id: "submit",
-        to: "/submit",
-        labelKey: "pages.submit",
-        icon: "/icons/plus.svg",
-        allowedRoles: ["student", "staff", "admin"],
-    },
-    {
       id: "createAdmin",
       to: "/admin/create",
       labelKey: "createAdmin.title",
       icon: "/icons/admin-create.svg",
       allowedRoles: ["staff", "admin"]
+    },
+    {
+        id: "submit",
+        to: "/submit",
+        labelKey: "pages.submit",
+        icon: "/icons/plus.svg",
+        allowedRoles: ["student", "staff", "admin", "guest"],
     },
 ]
 

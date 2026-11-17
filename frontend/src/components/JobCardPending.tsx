@@ -93,7 +93,6 @@ export default function JobCardPending({offer, Accept, Reject} : JobCardProps)
                         </ul>
                     </div>
                 )}
-
                 <div className="flex flex-wrap gap-3">
                     <Link to={`/offers/${offer.id}`}
                         className="inline-flex min-h-10 w-full items-center justify-center rounded bg-primary px-3 py-2 text-sm leading-5 font-medium text-white
@@ -124,10 +123,8 @@ export default function JobCardPending({offer, Accept, Reject} : JobCardProps)
                     </button>
                 </div>
             </div>
-
             {publishedDate && (
-                <p className="text-xs leading-[17px] text-muted
-                    lg:w-[280px] lg:shrink-0 lg:self-end lg:text-right">
+                <p className="text-xs leading-[17px] text-muted lg:w-[320px] lg:shrink-0 lg:self-end lg:text-right">
                     <time dateTime={publishedDate.toISOString()}>
                         {t("offer.published", {
                             date: new Intl.DateTimeFormat(i18n.resolvedLanguage, {dateStyle: "medium"},).format(publishedDate)
