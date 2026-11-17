@@ -127,7 +127,45 @@ def test_register_student_invalid_password(client):
     }
     response = client.post("/api/auth/register/student", json=payload)
     assert response.status_code == 400
-    assert "invalid password" in response.json()["detail"].lower()
+    assert response.json()["detail"] == "Invalid password"
+
+
+def test_register_student_minimal_payload_logs_in(client, db_session):
+    """Self-registration from the frontend form: no level/phone/bio."""
+    payload = {
+        "first_name": "Ada",
+        "last_name": "Lovelace",
+        "login_stud": "alovelace",
+        "email": "ada@example.com",
+        "password": "Password123!",
+        "campus": "Paris",
+    }
+    response = client.post("/api/auth/register/student", json=payload)
+    assert response.status_code == 201
+    assert "access_token" in response.cookies
+
+    user = db_session.execute(
+        select(User).where(User.login == "alovelace")
+    ).scalar_one()
+    assert user.student_profile.level == 0
+
+    # The cookie set on register authenticates the following requests
+    profile = client.get("/api/profile")
+    assert profile.status_code == 200
+    assert profile.json()["login"] == "alovelace"
+
+
+def test_register_student_empty_campus(client):
+    payload = {
+        "first_name": "Ada",
+        "last_name": "Lovelace",
+        "login_stud": "alovelace2",
+        "email": "ada2@example.com",
+        "password": "Password123!",
+        "campus": "",
+    }
+    response = client.post("/api/auth/register/student", json=payload)
+    assert response.status_code == 422
 
 
 def test_register_student_duplicate_email(client, test_user):

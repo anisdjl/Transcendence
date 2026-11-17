@@ -58,8 +58,8 @@ class Register_stud(BaseModel):
     login_stud: str
     email: EmailStr
     password: str
-    level: float
-    campus: str
+    level: float = 0.0
+    campus: str = Field(min_length=1)
     phone: str | None = None
     bio: str | None = None
 
@@ -139,8 +139,9 @@ def register_student(
     if validate_password(user.password) is False:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="invalid password, must contain at least 1 maj, 1 min,\
- 1 num, 1 special character",
+            # Stable code, mapped by the frontend. Rules: >= 8 chars,
+            # 1 upper, 1 lower, 1 digit, 1 special character.
+            detail="Invalid password",
         )
 
     if check_email(user.email, db) is not None:
