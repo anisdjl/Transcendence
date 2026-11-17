@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/23 22:25:01 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/16 16:47:02 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/16 17:05:15 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,6 +28,47 @@ type AuthUser = {
         last_name: string;
         campus: string;
         phone: string | null;
+        bio: string | null;
+        cv_file: string | null;
+
+        desired_roles : string[] | null;
+        accepted_remote_levels: number[];
+
+        contract_types: {
+            contract_type: {
+                id: number;
+                name: string;
+            };
+        }[];
+
+        skills: {
+            skill: {
+                id: number;
+                name: string;
+                slug: string;
+            };
+        }[];
+
+        work_experiences: {
+            id: number;
+            title: string;
+            organization: string | null;
+            description: string | null;
+            start_date: string | null;
+            end_date: string | null;
+        }[];
+
+        education: {
+            id: number;
+            title: string;
+            school: string | null;
+            degree: string | null;
+            field_of_study: string | null;
+            description: string | null;
+            start_date: string | null;
+            end_date: string | null;
+        }[];
+
     } | null;
 };
 

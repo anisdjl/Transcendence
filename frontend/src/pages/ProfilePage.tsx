@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/27 14:46:46 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/05 14:01:31 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/17 19:47:00 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,10 +16,14 @@ import { useAuth } from "../contexts/AuthContext";
 
 export default function ProfilePage()
 {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const { user, logout } = useAuth();
     const [isLoggingOut, setIsLoggingOut] = useState(false);
     const [logoutError, setLogoutError] = useState(false);
+
+    const [failedPicture, setFailedPicture] = useState<string | null>(null);
+
+    const cardClass = "min-w-0 rounded-md border border-outline bg-surface p-5 sm:p-6"
 
     async function handleLogout()
     {
@@ -39,10 +43,43 @@ export default function ProfilePage()
         }
     }
 
+    function formatDate(value: string | null)
+    {
+        if (!value)
+            return t("profileOverview.notSpecified");
+
+        const date = new Date(`${value}T00:00:00`);
+
+        if (Number.isNaN(date.getTime()))
+            return t("profileOverview.notSpecified");
+
+        return date.toLocaleDateString(i18n.resolvedLanguage, {
+            month: "long",
+            year: "numeric",
+        })
+    }
+
+    function formatPeriod(start: string | null, end: string | null)
+    {
+        if (!start && !end)
+            return t("profileOverview.datesNotSpecified");
+
+        return `${formatDate(start)} - ${formatDate(end)}`;
+    }
+
     if (!user)
     {
         return null;
     }
+
+    const profile = user.student_profile;
+    const picture = user.profile_picture_url;
+
+    const fullName = profile ? `${profile.first_name} ${profile.last_name}`.trim() || user.login : user.login;
+
+    const initials = profile ? (
+        `${profile.first_name.charAt(0)}${profile.last_name.charAt(0)}` || user.login.slice(0, 2)
+    ).toUpperCase() : user.login.slice(0, 2).toUpperCase();
 
     let role = user.role;
     if (user.role === "student")
@@ -52,78 +89,234 @@ export default function ProfilePage()
     else if (user.role === "admin")
         role = t("roles.admin");
 
+    const remoteLabels: Record<number, string> = {
+        0: t("offerDetails.onSite"),
+        1: t("offerDetails.hybrid"),
+        2: t("offerDetails.fullRemote"),
+    };
+
     return (
-        <section className="w-full max-w-3xl">
+        <section className="min-w-0 w-full space-y-4 text-ink">
             <h1 className="mb-6 text-3xl font-semibold">
                 {t("pages.profile")}
             </h1>
 
-            <dl className="grid grid-cols-1 gap-6 rounded-lg border border-outline bg-surface p-4 sm:grid-cols-2 sm:p-6">
-                {user.student_profile && (
-                    <>
-                        <div>
-                            <dt className="text-sm text-muted">
-                                {t("profile.firstName")}
-                            </dt>
-                            <dd className="mt-1 break-words font-medium">
-                                {user.student_profile.first_name}
-                            </dd>
-                        </div>
+            <section className={cardClass} aria-labelledby="profile-identity">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+                    <div aria-hidden="true" className="flex size-18 shrink-0 items-center justify-center overflow-hidden bg-primary
+                        text-2xl font-semibold text-white">
+                            {picture && picture !== failedPicture ? (
+                                <img src={picture} alt="" className="size-full object-cover"
+                                    onError={() => setFailedPicture(picture)}
+                                />
+                            ) : (
+                                initials
+                            )}
+                    </div>
 
-                        <div>
-                            <dt className="text-sm text-muted">
-                                {t("profile.lastName")}
-                            </dt>
-                            <dd className="mt-1 break-words font-medium">
-                                {user.student_profile.last_name}
-                            </dd>
-                        </div>
-                    </>
-                )}
+                    <div className="min-w-0">
+                        <h2 id="profile-identity" className="break-words text-2xl font-semibold">
+                            {fullName}
+                        </h2>
 
-                <div>
-                    <dt className="text-sm text-muted">
-                        {t("profile.username")}
-                    </dt>
-                    <dd className="mt-1 break-words font-medium">
-                        {user.login}
-                    </dd>
+                        <p className="mt-1 break-words text-sm text-muted">
+                            {user.login}
+                            {profile?.campus && ` · ${profile.campus}`}
+                        </p>
+
+                        <p className="mt-1 text-sm text-muted">
+                            {role}
+                        </p>
+                    </div>
                 </div>
 
-                <div>
-                    <dt className="text-sm text-muted">
-                        {t("profile.email")}
-                    </dt>
-                    <dd className="mt-1 break-words font-medium">
-                        {user.email}
-                    </dd>
+                <div className="mt-6 flex flex-col gap-2 text-sm text-muted sm:flex-row sm:flex-wrap sm:gap-x-6">
+                    <p className="break-words">{user.email}</p>
+
+                    {profile?.phone && (
+                        <p className="break-words">{profile.phone}</p>
+                    )}
                 </div>
 
-                <div>
-                    <dt className="text-sm text-muted">
-                        {t("profile.role")}
-                    </dt>
-                    <dd className="mt-1 font-medium">
-                        {role}
-                    </dd>
-                </div>
-
-            </dl>
-
-            <div className="mt-6 flex flex-col items-start gap-3">
-                <button type="button" onClick={handleLogout} disabled={isLoggingOut}
-                    className="min-h-11 w-full rounded border border-outline bg-surface px-4 py-2 text-sm font-medium text-ink sm:w-auto
-                        enabled:hover:bg-subtle disabled:cursor-wait disabled:opacity-60
-                        focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
-                    {t(isLoggingOut ? "login.loggingOut" : "login.logout")}
-                </button>
-
-                {logoutError && (
-                    <p role="alert" className="text-sm text-ink">
-                        {t("login.logoutFailed")}
+                {profile?.bio && (
+                    <p className="mt-4 whitespace-pre-wrap break-words text-sm leading-6">
+                        {profile.bio}
                     </p>
                 )}
+            </section>
+
+            <div className={profile ? "grid gap-4 xl:grid-cols-3" : ""}>
+                {profile && (
+                    <div className="min-w-0 space-y-4 xl:col-span-2">
+                        <section className={cardClass}>
+                            <h2 className="text-xl font-semibold">
+                                {t("profileOverview.cv")}
+                            </h2>
+
+                            <p className="mt-4 text-sm text-muted">
+                                {t(profile.cv_file ? "profileOverview.cvAvailable" : "profileOverview.noCv")}
+                            </p>
+                        </section>
+
+                        <section className={cardClass}>
+                            <h2 className="text-xl font-semibold">
+                                {t("profileOverview.experiences")}
+                            </h2>
+
+                            {profile.work_experiences.length === 0 ? (
+                                <p className="mt-4 text-sm text-muted">
+                                    {t("profileOverview.noExperiences")}
+                                </p>
+                            ) : (
+                                <ul className="mt-4 divide-y divide-outline">
+                                    {profile.work_experiences.map((experience) => (
+                                        <li key={experience.id} className="py-4 first:pt-0 last:pb-0">
+                                            <h3 className="break-words font-medium">
+                                                {experience.title}
+                                                {experience.organization && ` · ${experience.organization}`}
+                                            </h3>
+
+                                            <p className="mt-2 text-sm text-muted">
+                                                {formatPeriod(experience.start_date, experience.end_date)}
+                                            </p>
+
+                                            {experience.description && (
+                                                <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-6">
+                                                    {experience.description}
+                                                </p>
+                                            )}
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                        </section>
+
+                        <section className={cardClass}>
+                            <h2 className="text-xl font-semibold">
+                                {t("profileOverview.education")}
+                            </h2>
+
+                            {profile.education.length === 0 ? (
+                                <p className="mt-4 text-sm text-muted">
+                                    {t("profileOverview.noEducation")}
+                                </p>
+                            ) : (
+                                <ul className="mt-4 divide-y divide-outline">
+                                    {profile.education.map((education) => (
+                                        <li key={education.id} className="py-4 first:pt-0 last:pb-0">
+                                            <h3 className="break-words font-medium">
+                                                {education.school && `${education.school} · `}
+                                                {education.title}
+                                            </h3>
+
+                                            {(education.degree || education.field_of_study) && (
+                                                <p className="mt-2 break-words text-sm">
+                                                    {education.degree}
+                                                    {education.degree && education.field_of_study && " · "}
+                                                    {education.field_of_study}
+                                                </p>
+                                            )}
+
+                                            <p className="mt-2 text-sm text-muted">
+                                                {formatPeriod(education.start_date, education.end_date)}
+                                            </p>
+
+                                            {education.description && (
+                                                <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-6">
+                                                    {education.description}
+                                                </p>
+                                            )}
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                        </section>
+                    </div>
+                )}
+
+                <div className="min-w-0 space-y-4">
+                    {profile && (
+                        <>
+                            <section className="min-w-0 rounded-md border border-outline bg-tint p-5 sm:p-6">
+                                <h2 className="text-xl font-semibold">
+                                    {t("profileOverview.preferences")}
+                                </h2>
+
+                                <dl className="mt-4 space-y-4 text-sm">
+                                    <div>
+                                        <dt className="text-muted">
+                                            {t("profileOverview.desiredRoles")}
+                                        </dt>
+                                        <dd className="mt-1 break-words">
+                                            {profile.desired_roles?.join(" · ") || t("profileOverview.notSpecified")}
+                                        </dd>
+                                    </div>
+
+                                    <div>
+                                        <dt className="text-muted">
+                                            {t("profileOverview.contractTypes")}
+                                        </dt>
+                                        <dd className="mt-1 break-words">
+                                            {profile.contract_types.map((item) => item.contract_type.name).join(" · ")
+                                                || t("profileOverview.notSpecified")}
+                                        </dd>
+                                    </div>
+
+                                    <div>
+                                        <dt className="text-muted">
+                                            {t("profileOverview.remoteLevels")}
+                                        </dt>
+                                        <dd className="mt-1 break-words">
+                                            {profile.accepted_remote_levels.map((level) => remoteLabels[level] ?? t("profileOverview.notSpecified")).join(" · ")
+                                                || t("profileOverview.notSpecified")}
+                                        </dd>
+                                    </div>
+                                </dl>
+                            </section>
+
+                            <section className={cardClass}>
+                                <h2 className="text-xl font-semibold">
+                                    {t("profileOverview.skills")}
+                                </h2>
+
+                                {profile.skills.length === 0 ? (
+                                    <p className="mt-4 text-sm text-muted">
+                                        {t("profileOverview.noSkills")}
+                                    </p>
+                                ) : (
+                                    <ul className="mt-4 flex flex-wrap gap-2">
+                                        {profile.skills.map(({skill}) => (
+                                            <li key={skill.id} className="max-w-full break-words rounded bg-tint px-2 py-1 text-sm text-accent">
+                                                {skill.name}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                )}
+                            </section>
+                        </>
+                    )}
+
+                    <section className={cardClass}>
+                        <h2 className="text-lg font-semibold">
+                            {t("profileOverview.account")}
+                        </h2>
+
+                        <button type="button" onClick={handleLogout} disabled={isLoggingOut}
+                            className="mt-4 min-h-11 w-full rounded border border-outline bg-surface px-4 py-2 text-sm font-medium text-ink
+                                enabled:hover:bg-subtle disabled:cursor-wait disabled:opacity-60
+                                focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                        >
+                            {t(isLoggingOut ? "login.loggingOut" : "login.logout")}
+                        </button>
+
+                        {logoutError && (
+                            <p role="alert" className="mt-3 text-sm">
+                                {t("login.logoutFailed")}
+                            </p>
+                        )}
+                    </section>
+                </div>
             </div>
         </section>
-    )
+    );
 }

@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/09 18:40:10 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/16 12:03:25 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/17 19:23:45 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -224,6 +224,24 @@ export const resources = {
         username: "Identifiant",
         email: "Email",
         role: "Rôle",
+      },
+      profileOverview: {
+        cv: "CV",
+        cvAvailable: "Un CV est associé à ton profil.",
+        noCv: "Aucun CV ajouté.",
+        experiences: "Expériences",
+        noExperiences: "Aucune expérience renseignée.",
+        education: "Formations",
+        noEducation: "Aucune formation renseignée.",
+        preferences: "Préférences",
+        desiredRoles: "Métiers recherchés",
+        contractTypes: "Types de contrat",
+        remoteLevels: "Modes de travail",
+        skills: "Compétences",
+        noSkills: "Aucune compétence renseignée.",
+        account: "Données du compte",
+        notSpecified: "Non renseigné",
+        datesNotSpecified: "Dates non renseignées",
       },
       savedOffers: {
         browse: "Parcourir les offres",
@@ -496,6 +514,24 @@ export const resources = {
         email: "Email",
         role: "Role",
       },
+      profileOverview: {
+        cv: "CV",
+        cvAvailable: "A CV is attached to your profile.",
+        noCv: "No CV added.",
+        experiences: "Experience",
+        noExperiences: "No work experience added.",
+        education: "Education",
+        noEducation: "No education added.",
+        preferences: "Preferences",
+        desiredRoles: "Desired roles",
+        contractTypes: "Contract types",
+        remoteLevels: "Work arrangements",
+        skills: "Skills",
+        noSkills: "No skills added.",
+        account: "Account data",
+        notSpecified: "Not specified",
+        datesNotSpecified: "Dates not specified",
+      },
       savedOffers: {
         browse: "Browse offers",
         loading: "Loading saved offers…",
@@ -766,6 +802,24 @@ export const resources = {
         username: "Usuario",
         email: "Correo electrónico",
         role: "Rol",
+      },
+      profileOverview: {
+        cv: "CV",
+        cvAvailable: "Hay un CV asociado a tu perfil.",
+        noCv: "No has añadido ningún CV.",
+        experiences: "Experiencia",
+        noExperiences: "No has añadido experiencia laboral.",
+        education: "Formación",
+        noEducation: "No has añadido formación.",
+        preferences: "Preferencias",
+        desiredRoles: "Puestos deseados",
+        contractTypes: "Tipos de contrato",
+        remoteLevels: "Modalidades de trabajo",
+        skills: "Competencias",
+        noSkills: "No has añadido competencias.",
+        account: "Datos de la cuenta",
+        notSpecified: "Sin especificar",
+        datesNotSpecified: "Fechas sin especificar",
       },
       savedOffers: {
         browse: "Explorar ofertas",
