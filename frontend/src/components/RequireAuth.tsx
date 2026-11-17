@@ -21,15 +21,19 @@ export default function RequireAuth()
     const { t } = useTranslation();
 
     if (loading) {
-        return <p role="status">{t("login.checkingSession")}</p>;
+        return (
+            <div className="flex min-h-screen items-center justify-center bg-page px-4 font-sans text-ink">
+                <p role="status">{t("login.checkingSession")}</p>
+            </div>
+        );
     }
 
     if (sessionError) {
         return (
-            <div className="flex flex-col gap-3">
+            <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-page px-4 font-sans text-ink">
                 <p role="alert">{t("login.sessionFailed")}</p>
                 <button type="button" onClick={() => window.location.reload()}
-                    className="self-start rounded border border-outline bg-surface px-4 py-2 text-ink
+                    className="rounded border border-outline bg-surface px-4 py-2 text-ink
                         focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                     {t("login.retry")}

@@ -5,11 +5,13 @@ Frienship endpoints.
 from fastapi import APIRouter, HTTPException, Response, status
 from sqlalchemy import and_, delete, or_, select
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import selectinload
 
 from app.dependencies import DbDep, StudentDep
 from app.models.student import StudentProfile
 from app.models.student_friendship import Friendship
-from app.schemas.friendship import FriendshipOut, StudentFriendOut
+from app.models.user import User
+from app.schemas.friendship import FriendshipOut, StudentFriendOut, StudentPublicOut
 from app.services.presence import manager
 
 router = APIRouter(prefix="/api/friends", tags=["friends"])
@@ -50,6 +52,7 @@ def get_friends_list(profile: StudentDep, db: DbDep) -> list[StudentFriendOut]:
                 ),
             ),
         )
+        .options(selectinload(StudentProfile.user))
         .order_by(Friendship.created_at.desc())
     )
 
@@ -58,6 +61,33 @@ def get_friends_list(profile: StudentDep, db: DbDep) -> list[StudentFriendOut]:
     online = manager.online_among({friend.id for friend in friends})
 
     return [_to_friend_out(friend, friend.id in online) for friend in friends]
+
+
+# GET /friends/others -> return the students that are not friends with the logged one
+# Must be declared before /{friend_id}, otherwise "others" is parsed as an int.
+@router.get("/others", response_model=list[StudentPublicOut])
+def get_non_friends_list(profile: StudentDep, db: DbDep) -> list[StudentPublicOut]:
+
+    friend_a_ids = select(Friendship.student_b_id).where(
+        Friendship.student_a_id == profile.id
+    )
+    friend_b_ids = select(Friendship.student_a_id).where(
+        Friendship.student_b_id == profile.id
+    )
+
+    stmt = (
+        select(StudentProfile)
+        .join(StudentProfile.user)
+        .where(
+            StudentProfile.id != profile.id,
+            StudentProfile.id.not_in(friend_a_ids),
+            StudentProfile.id.not_in(friend_b_ids),
+        )
+        .options(selectinload(StudentProfile.user))
+        .order_by(User.login)
+    )
+
+    return [StudentPublicOut.model_validate(s) for s in db.scalars(stmt).all()]
 
 
 # Pertinent ou alors get student profile et info differente si ami ou non ?
