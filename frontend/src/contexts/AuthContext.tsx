@@ -27,12 +27,51 @@ type AuthUser = {
     } | null;
 };
 
+export type RegisterPayload = {
+    first_name: string;
+    last_name: string;
+    login_stud: string;
+    email: string;
+    password: string;
+    campus: string;
+};
+
+export type RegisterErrorCode = "emailUsed" | "loginUsed" | "weakPassword" | "invalidEmail" | "validation" | "rateLimited" | "registerFailed";
+
+export class RegisterError extends Error {
+    code: RegisterErrorCode;
+
+    constructor(code: RegisterErrorCode) {
+        super(code);
+        this.code = code;
+    }
+}
+
+function getRegisterErrorCode(status: number, detail: unknown): RegisterErrorCode
+{
+    if (status === 429)
+        return "rateLimited";
+    if (detail === "Email already used")
+        return "emailUsed";
+    if (detail === "Login already used")
+        return "loginUsed";
+    if (detail === "Invalid password")
+        return "weakPassword";
+    if (status === 422 && Array.isArray(detail))
+    {
+        const emailIssue = detail.some((issue) => Array.isArray(issue?.loc) && issue.loc.includes("email"));
+        return emailIssue ? "invalidEmail" : "validation";
+    }
+    return "registerFailed";
+}
+
 type AuthContextValue = {
     user: AuthUser | null;
     loading: boolean;
     sessionError: boolean;
     login: (identifier: string, password: string, code?: string) => Promise<boolean>;
     loginWith42: (code: string) => Promise<boolean>;
+    register: (payload: RegisterPayload) => Promise<void>;
     logout: () => Promise<void>;
     clearSession: () => void;
 };
@@ -177,6 +216,38 @@ export function AuthProvider({ children }: { children: ReactNode })
         return false;
     }, [])
 
+    async function register(payload: RegisterPayload): Promise<void>
+    {
+        const response = await fetch("/api/auth/register/student", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify(payload),
+        });
+
+        if (!response.ok)
+        {
+            let detail: unknown = null;
+            try {
+                detail = (await response.json())?.detail;
+            }
+            catch {
+                detail = null;
+            }
+            throw new RegisterError(getRegisterErrorCode(response.status, detail));
+        }
+
+        // Le backend pose déjà le cookie access_token : on récupère le profil
+        const profile = await getProfile();
+        if (!profile)
+            throw new RegisterError("registerFailed");
+
+        setUser(profile);
+        setSessionError(false);
+    }
+
     async function logout(): Promise<void>
     {
         const response = await fetch("/api/auth/logout", {
@@ -192,7 +263,7 @@ export function AuthProvider({ children }: { children: ReactNode })
     }
 
     return (
-        <AuthContext.Provider value={{ user, loading, sessionError, login, loginWith42, logout, clearSession }}>
+        <AuthContext.Provider value={{ user, loading, sessionError, login, loginWith42, register, logout, clearSession }}>
             {children}
         </AuthContext.Provider>
     );
