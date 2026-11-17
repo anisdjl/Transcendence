@@ -22,21 +22,21 @@ const navigationItems = [
         to: "/offers",
         labelKey: "pages.offers",
         icon: "/icons/search.svg",
-        allowedRoles: ["student", "staff", "admin", "guest"],
+        allowedRoles: ["student", "staff", "admin"],
     },
     {
         id: "saved",
         to: "/saved",
         labelKey: "pages.saved",
         icon: "/icons/heart.svg",
-        allowedRoles: ["student", "guest"],
+        allowedRoles: ["student"],
     },
     {
         id: "applications",
         to: "/applications",
         labelKey: "pages.applications",
         icon: "/icons/briefcase.svg",
-        allowedRoles: ["student", "guest"],
+        allowedRoles: ["student"],
     },
     {
         id: "profile",
@@ -85,7 +85,7 @@ const navigationItems = [
         to: "/submit",
         labelKey: "pages.submit",
         icon: "/icons/plus.svg",
-        allowedRoles: ["student", "staff", "admin", "guest"],
+        allowedRoles: ["student", "staff", "admin"],
     },
     {
       id: "createAdmin",
@@ -102,7 +102,7 @@ export default function Sidebar()
     const { user } = useAuth();
 
     let name = "";
-    let role = t("login.guest");
+    let role = "";
 
     if (user)
     {
@@ -120,11 +120,8 @@ export default function Sidebar()
             role = t("roles.admin");
     }
 
-    const visibleItems = navigationItems.filter((item) => item.allowedRoles.includes(user ? user.role : "guest"));
+    const visibleItems = navigationItems.filter((item) => user !== null && item.allowedRoles.includes(user.role));
     
-    const authButtonClass = `flex min-h-10 w-full shrink-0 items-center justify-center rounded border border-outline bg-surface px-3 py-2 text-sm font-medium text-ink
-        hover:bg-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`;
-
     return (
         <aside className="flex w-full shrink-0 flex-col gap-6 bg-sidebar p-4
             md:sticky md:top-0 md:h-dvh md:w-56 md:self-start md:overflow-y-auto">
@@ -167,12 +164,6 @@ export default function Sidebar()
                                 <p className="truncate text-xs text-muted">
                                     {user.login}
                                 </p>
-                            </Link>
-                        )}
-
-                        {!user && (
-                            <Link to="/login" className={authButtonClass}>
-                                {t("login.submit")}
                             </Link>
                         )}
                     </div>
