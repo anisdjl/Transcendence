@@ -74,6 +74,7 @@ def get_offers(
     skill_ids: Annotated[list[int] | None, Query()] = None,
     experience_ids: Annotated[list[int] | None, Query()] = None,
 ):
+    student = current_user.student_profile
     stmt = (select(JobOffer).join(Company).where(JobOffer.is_confirmed.is_(True), JobOffer.active.is_(True)))
 
     if student is not None:

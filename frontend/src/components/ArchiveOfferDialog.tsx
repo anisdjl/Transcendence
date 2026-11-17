@@ -103,7 +103,7 @@ export default function ArchiveOfferDialog({ action, Close, Success }: Props)
                 {is_restore  && (
                     <div className="mt-5 flex flex-col gap-2">
                         <label  className="text-sm font-medium">{t("archiveOffers.expiresAt")}</label>
-                        <input  name="expires_at" type="datetime-loca" required autoFocus
+                        <input  name="expires_at" type="datetime-local" required autoFocus
                             disabled={submitting} aria-invalid={error === "invalidExpiry"}
                             className="min-h-10 w-full rounded border border-outline bg-surface px-3 text-sm text-ink
                                 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent
