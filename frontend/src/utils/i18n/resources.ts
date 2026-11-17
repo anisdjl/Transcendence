@@ -10,8 +10,6 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-import CreateAdminPage from "../../pages/CreateAdmin";
-
 export const resources = {
   fr: {
     translation: {
@@ -81,6 +79,16 @@ export const resources = {
         unsaveLabel: "Retirer des sauvegardes : {{title}}",
         saveError: "Impossible de modifier la sauvegarde. Réessaie.",
         notRelevant: "Non pertinent",
+      },
+      archiveOffers: {
+        restore: "Restaurer",
+        delete: "Supprimer définitivement",
+        deleteWarning: "L’offre et les interactions étudiantes associées seront supprimées. Cette action est irréversible.",
+        expiresAt: "Nouvelle date et heure d’expiration",
+        invalidExpiry: "Choisis une date et une heure dans le futur.",
+        actionError: "Impossible de terminer l’action. Réessaie ou actualise la liste.",
+        cancel: "Annuler",
+        close: "Fermer",
       },
       offersUi: {
         contract: "Type de contrat",
@@ -352,6 +360,16 @@ export const resources = {
         saveError: "Unable to update the saved offer. Please try again.",
         notRelevant: "Not relevant",
       },
+      archiveOffers: {
+        restore: "Restore",
+        delete: "Delete permanently",
+        deleteWarning: "This will delete the offer and all associated student interactions. This action cannot be undone.",
+        expiresAt: "New expiration date and time",
+        invalidExpiry: "Choose a date and time in the future.",
+        actionError: "Unable to complete the action. Try again or refresh the list.",
+        cancel: "Cancel",
+        close: "Close",
+      },
       offersUi: {
         contract: "Contract type",
         location: "City and country",
@@ -621,6 +639,16 @@ export const resources = {
         unsaveLabel: "Quitar de las ofertas guardadas: {{title}}",
         saveError: "No se pudo actualizar la oferta guardada. Inténtalo de nuevo.",
         notRelevant: "No relevante",
+      },
+      archiveOffers: {
+        restore: "Restaurar",
+        delete: "Eliminar definitivamente",
+        deleteWarning: "Se eliminarán la oferta y las interacciones asociadas de los estudiantes. Esta acción es irreversible.",
+        expiresAt: "Nueva fecha y hora de vencimiento",
+        invalidExpiry: "Elige una fecha y hora futuras.",
+        actionError: "No se pudo completar la acción. Inténtalo de nuevo o actualiza la lista.",
+        cancel: "Cancelar",
+        close: "Cerrar",
       },
       offersUi: {
         contract: "Tipo de contrato",

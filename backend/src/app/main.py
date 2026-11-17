@@ -22,6 +22,7 @@ from .routers import (
     friendship,
     interaction,
     offers,
+    offers_management,
     password,
     profile,
     profile_picture,
@@ -70,6 +71,7 @@ app.include_router(auth.router)
 app.include_router(users.router)
 app.include_router(password.router)
 app.include_router(admin.router)
+app.include_router(offers_management.router)
 app.include_router(rgpd.router)
 app.include_router(interaction.router)
 app.include_router(profile.router)
