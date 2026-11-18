@@ -330,6 +330,10 @@ export const resources = {
         applicationSaving: "Enregistrement…",
         applicationRecorded: "Candidature déclarée",
         applicationError: "Impossible de confirmer l’enregistrement. Réessaie ou actualise la page pour vérifier.",
+        archive: "Archiver l’offre",
+        archiving: "Archivage en cours…",
+        archiveError: "Impossible d’archiver cette offre.",
+        archivedNotice: "Cette offre est archivée.",
       },
       applicationsUi: {
         browse: "Parcourir les offres",
@@ -664,6 +668,10 @@ export const resources = {
         applicationSaving: "Saving…",
         applicationRecorded: "Application recorded",
         applicationError: "Could not confirm that your application was saved. Try again or refresh the page to check.",
+        archive: "Archive offer",
+        archiving: "Archiving…",
+        archiveError: "Unable to archive this offer.",
+        archivedNotice: "This offer is archived.",
       },
       applicationsUi: {
         browse: "Browse offers",
@@ -998,6 +1006,10 @@ export const resources = {
         applicationSaving: "Guardando…",
         applicationRecorded: "Candidatura registrada",
         applicationError: "No se pudo confirmar el registro. Inténtalo de nuevo o actualiza la página para comprobarlo.",
+        archive: "Archivar oferta",
+        archiving: "Archivando…",
+        archiveError: "No se pudo archivar esta oferta.",
+        archivedNotice: "Esta oferta está archivada.",
       },
       applicationsUi: {
         browse: "Ver ofertas",

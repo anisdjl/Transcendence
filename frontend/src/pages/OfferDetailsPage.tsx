@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   OfferDetailsPage.tsx                               :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
+/*   By: anis <anis@student.42.fr>                  +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/14 15:56:31 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/12 11:59:08 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/18 21:25:05 by anis             ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,10 +23,10 @@ import type { JobOfferStudent, JobOfferStudentDetail } from "../types/jobOffer";
 type ConsultationField = | "clicked_at" | "viewed_10s_at" | "site_visited_at";
 type InteractionChanges = {
     clicked_at?: string;
-    viewed_10s_at?:string;
-    site_visited_at?:string;
+    viewed_10s_at?: string;
+    site_visited_at?: string;
     saved_at?: string | null;
-	applied_at?: string;
+    applied_at?: string;
 };
 
 type SimilarOffersResponse = {
@@ -37,8 +37,7 @@ type SimilarOffersResponse = {
     total_pages: number;
 }
 
-function patchInteraction(offerId: number, changes: InteractionChanges, signal?: AbortSignal) : Promise<Response>
-{
+function patchInteraction(offerId: number, changes: InteractionChanges, signal?: AbortSignal): Promise<Response> {
     return fetch("/api/interaction/", {
         method: "PATCH",
         credentials: "same-origin",
@@ -49,12 +48,11 @@ function patchInteraction(offerId: number, changes: InteractionChanges, signal?:
             job_offer_id: offerId,
             ...changes,
         }),
-		signal,
+        signal,
     });
 }
 
-async function trackConsultation(offerId: number, field: ConsultationField,) : Promise<void>
-{
+async function trackConsultation(offerId: number, field: ConsultationField,): Promise<void> {
     try {
         const response = await patchInteraction(offerId, {
             [field]: new Date().toISOString(),
@@ -68,10 +66,9 @@ async function trackConsultation(offerId: number, field: ConsultationField,) : P
     }
 }
 
-export default function OfferDetailsPage()
-{
+export default function OfferDetailsPage() {
     const { t, i18n } = useTranslation();
-    const { offerId } = useParams<{ offerId: string}>();
+    const { offerId } = useParams<{ offerId: string }>();
     const navigate = useNavigate();
     const { clearSession } = useAuth();
 
@@ -83,34 +80,64 @@ export default function OfferDetailsPage()
     const [saving, setSaving] = useState(false);
     const [saveFailed, setSaveFailed] = useState(false);
 
-	const [similarOffers, setSimilarOffers] = useState<JobOfferStudent[]>([])
-	const [similarLoading, setSimilarLoading] = useState(true);
-	const [similarFailed, setSimilarFailed] = useState(false);
-	const [similarReloadCount, setSimilarReloadCount] = useState(0);
+    const [similarOffers, setSimilarOffers] = useState<JobOfferStudent[]>([])
+    const [similarLoading, setSimilarLoading] = useState(true);
+    const [similarFailed, setSimilarFailed] = useState(false);
+    const [similarReloadCount, setSimilarReloadCount] = useState(0);
 
-	const [similarSavingId, setSimilarSavingId] = useState<number | null>(null);
-	const [similarSaveFailed, setSimilarSaveFailed] = useState(false);
+    const [similarSavingId, setSimilarSavingId] = useState<number | null>(null);
+    const [similarSaveFailed, setSimilarSaveFailed] = useState(false);
 
     const lastOpenedOfferId = useRef<number | null>(null);
 
-	const [showApplicationConfirm, setShowApplicationConfirm] = useState(false);
-	const [applying, setApplying] = useState(false);
-	const [applicationFailed, setApplicationFailed] = useState(false);
+    const [showApplicationConfirm, setShowApplicationConfirm] = useState(false);
+    const [applying, setApplying] = useState(false);
+    const [applicationFailed, setApplicationFailed] = useState(false);
 
-	const applicationRequest = useRef<AbortController | null>(null);
-	const applicationDate = useRef<string | null>(null);
+    const applicationRequest = useRef<AbortController | null>(null);
+    const applicationDate = useRef<string | null>(null);
 
-	useEffect(() => {
-		setShowApplicationConfirm(false);
-		setApplying(false);
-		setApplicationFailed(false);
-		applicationDate.current = null;
+    const { user } = useAuth();
+    const isStaffOrAdmin = user?.role === "staff" || user?.role === "admin";
 
-		return () => {
-			applicationRequest.current?.abort();
-			applicationRequest.current = null;
-		};
-	}, [offerId, reloadCount])
+    const [archiving, setArchiving] = useState(false);
+    const [archiveFailed, setArchiveFailed] = useState(false);
+
+    async function handleArchiveOffer() {
+        if (!offer || archiving) return;
+        
+        setArchiving(true);
+        setArchiveFailed(false);
+
+        try {
+            const response = await fetch(`/api/admin/offers/${offer.id}/archive`, {
+                method: "POST",
+                credentials: "same-origin",
+            });
+            
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+
+            setOffer(prev => prev ? { ...prev, active: false} : null);
+        } catch {
+            setArchiveFailed(true);
+        } finally {
+            setArchiving(false);
+        }
+    }
+    
+    useEffect(() => {
+        setShowApplicationConfirm(false);
+        setApplying(false);
+        setApplicationFailed(false);
+        applicationDate.current = null;
+
+        return () => {
+            applicationRequest.current?.abort();
+            applicationRequest.current = null;
+        };
+    }, [offerId, reloadCount])
 
     useEffect(() => {
         const controller = new AbortController();
@@ -122,15 +149,13 @@ export default function OfferDetailsPage()
 
         setSaveFailed(false);
 
-        if (!Number.isSafeInteger(id) || id <= 0)
-        {
+        if (!Number.isSafeInteger(id) || id <= 0) {
             setErrorStatus(404);
             setLoading(false);
-            return ;
+            return;
         }
 
-        async function loadOffer()
-        {
+        async function loadOffer() {
             try {
                 const response = await fetch(`/api/offers/${id}`, {
                     credentials: "same-origin",
@@ -139,20 +164,18 @@ export default function OfferDetailsPage()
 
                 if (controller.signal.aborted) return;
 
-                if (response.status === 401)
-                {
+                if (response.status === 401) {
                     clearSession();
                     navigate("/login", {
                         replace: true,
-                        state: {from: `/offers/${id}`},
+                        state: { from: `/offers/${id}` },
                     });
-                    return ;
+                    return;
                 }
 
-                if (!response.ok)
-                {
+                if (!response.ok) {
                     setErrorStatus(response.status);
-                    return ;
+                    return;
                 }
 
                 const data: JobOfferStudentDetail = await response.json();
@@ -164,8 +187,7 @@ export default function OfferDetailsPage()
 
                 setOffer(data);
 
-                if (lastOpenedOfferId.current !== id)
-                {
+                if (lastOpenedOfferId.current !== id) {
                     lastOpenedOfferId.current = id;
                     trackConsultation(id, "clicked_at");
                 }
@@ -185,132 +207,122 @@ export default function OfferDetailsPage()
         return () => controller.abort();
     }, [offerId, reloadCount, clearSession, navigate]);
 
-	const loadedOfferId = offer?.id;
+    const loadedOfferId = offer?.id;
 
-	useEffect(() => {
-		if (loadedOfferId === undefined || loadedOfferId !== Number(offerId)) return;
+    useEffect(() => {
+        if (loadedOfferId === undefined || loadedOfferId !== Number(offerId)) return;
 
-		const id = loadedOfferId;
+        const id = loadedOfferId;
 
-		let remaining = 10_000;
-		let startedAt: number | null = null;
-		let timer : number | undefined;
-		let recorded = false;
+        let remaining = 10_000;
+        let startedAt: number | null = null;
+        let timer: number | undefined;
+        let recorded = false;
 
-		function pauseTimer()
-		{
-			window.clearTimeout(timer);
+        function pauseTimer() {
+            window.clearTimeout(timer);
 
-			if (startedAt !== null)
-			{
-				const elapsed = performance.now() - startedAt;
-				remaining = Math.max(0, remaining - elapsed);
-				startedAt = null;
-			}
-		}
+            if (startedAt !== null) {
+                const elapsed = performance.now() - startedAt;
+                remaining = Math.max(0, remaining - elapsed);
+                startedAt = null;
+            }
+        }
 
-		function startTimer()
-		{
-			if (recorded || startedAt !== null || document.visibilityState !== "visible") return ;
+        function startTimer() {
+            if (recorded || startedAt !== null || document.visibilityState !== "visible") return;
 
-			startedAt = performance.now();
+            startedAt = performance.now();
 
-			timer = window.setTimeout(() => {
-				if (document.visibilityState !== "visible") {
-					pauseTimer();
-					return ;
-				}
+            timer = window.setTimeout(() => {
+                if (document.visibilityState !== "visible") {
+                    pauseTimer();
+                    return;
+                }
 
-				recorded = true;
+                recorded = true;
 
-				trackConsultation(id, "viewed_10s_at");
-			}, remaining);
-		}
+                trackConsultation(id, "viewed_10s_at");
+            }, remaining);
+        }
 
-		function handleVisibilityChange()
-		{
-			if (document.visibilityState === "visible")
-			{
-				startTimer();
-			}
-			else
-			{
-				pauseTimer();
-			}
-		}
+        function handleVisibilityChange() {
+            if (document.visibilityState === "visible") {
+                startTimer();
+            }
+            else {
+                pauseTimer();
+            }
+        }
 
-		document.addEventListener("visibilitychange", handleVisibilityChange,);
-		startTimer();
+        document.addEventListener("visibilitychange", handleVisibilityChange,);
+        startTimer();
 
-		return () => {
-			pauseTimer();
-			document.removeEventListener("visibilitychange", handleVisibilityChange,);
-		}
-	}, [loadedOfferId, offerId]);
+        return () => {
+            pauseTimer();
+            document.removeEventListener("visibilitychange", handleVisibilityChange,);
+        }
+    }, [loadedOfferId, offerId]);
 
-	useEffect(() => {
-		setSimilarOffers([]);
-		setSimilarFailed(false);
-		setSimilarSaveFailed(false);
-		setSimilarLoading(true);
+    useEffect(() => {
+        setSimilarOffers([]);
+        setSimilarFailed(false);
+        setSimilarSaveFailed(false);
+        setSimilarLoading(true);
 
-		if (loadedOfferId === undefined || loadedOfferId !== Number(offerId)) return;
+        if (loadedOfferId === undefined || loadedOfferId !== Number(offerId)) return;
 
-		const id = loadedOfferId;
-		const controller = new AbortController();
+        const id = loadedOfferId;
+        const controller = new AbortController();
 
-		async function loadSimilarOffers()
-		{
-			try {
-				const response = await fetch(`/api/offers/${id}/similar-offers?page=1&page_size=5`, {
-					credentials: "same-origin",
-					signal: controller.signal,
-				});
+        async function loadSimilarOffers() {
+            try {
+                const response = await fetch(`/api/offers/${id}/similar-offers?page=1&page_size=5`, {
+                    credentials: "same-origin",
+                    signal: controller.signal,
+                });
 
-				if (controller.signal.aborted) return;
+                if (controller.signal.aborted) return;
 
-				if (response.status === 401)
-                {
+                if (response.status === 401) {
                     clearSession();
                     navigate("/login", {
                         replace: true,
-                        state: {from: `/offers/${id}`},
+                        state: { from: `/offers/${id}` },
                     });
-                    return ;
+                    return;
                 }
 
                 if (!response.ok)
-					throw new Error(`Similar offers: HTTP ${response.status}`)
+                    throw new Error(`Similar offers: HTTP ${response.status}`)
 
                 const data: SimilarOffersResponse = await response.json();
 
                 if (controller.signal.aborted) return;
 
-                if (!data || !Array.isArray(data.items) || data.items.some(item => typeof item.is_saved !== "boolean"))
-				{
-					throw new Error("Invalid similar offers response");
-				}
+                if (!data || !Array.isArray(data.items) || data.items.some(item => typeof item.is_saved !== "boolean")) {
+                    throw new Error("Invalid similar offers response");
+                }
 
                 setSimilarOffers(data.items);
-			}
-			catch {
-				if (!controller.signal.aborted)
-					setSimilarFailed(true);
-			}
-			finally {
-				if (!controller.signal.aborted)
-					setSimilarLoading(false);
-			}
-		}
+            }
+            catch {
+                if (!controller.signal.aborted)
+                    setSimilarFailed(true);
+            }
+            finally {
+                if (!controller.signal.aborted)
+                    setSimilarLoading(false);
+            }
+        }
 
-		loadSimilarOffers();
+        loadSimilarOffers();
 
-		return () => controller.abort();
+        return () => controller.abort();
 
-	}, [loadedOfferId, offerId, similarReloadCount, clearSession, navigate]);
+    }, [loadedOfferId, offerId, similarReloadCount, clearSession, navigate]);
 
-    async function handleToggleSaved()
-    {
+    async function handleToggleSaved() {
         if (!offer || saving) return;
 
         const id = offer.id;
@@ -323,21 +335,20 @@ export default function OfferDetailsPage()
                 saved_at: offer.is_saved ? null : new Date().toISOString(),
             });
 
-            if (response.status === 401)
-            {
+            if (response.status === 401) {
                 clearSession();
                 navigate("/login", {
                     replace: true,
-                    state: {from: `/offers/${id}`},
+                    state: { from: `/offers/${id}` },
                 });
 
-                return ;
+                return;
             }
 
             if (!response.ok)
                 throw new Error("Unable to update saved offer");
 
-            const interaction: {saved_at: string | null} = await response.json();
+            const interaction: { saved_at: string | null } = await response.json();
 
             setOffer(current => current?.id === id ? {
                 ...current,
@@ -352,119 +363,113 @@ export default function OfferDetailsPage()
         }
     }
 
-	async function handleToggleSimilarSaved(id: number)
-	{
-		if (similarSavingId !== null || similarLoading) return ;
+    async function handleToggleSimilarSaved(id: number) {
+        if (similarSavingId !== null || similarLoading) return;
 
-		const selectedOffer = similarOffers.find(item => item.id === id);
-		if (!selectedOffer) return;
+        const selectedOffer = similarOffers.find(item => item.id === id);
+        if (!selectedOffer) return;
 
-		setSimilarSavingId(id);
-		setSimilarSaveFailed(false);
+        setSimilarSavingId(id);
+        setSimilarSaveFailed(false);
 
-		try {
-			const response = await patchInteraction(id, {
-				saved_at: selectedOffer.is_saved ? null : new Date().toISOString(),
-			});
+        try {
+            const response = await patchInteraction(id, {
+                saved_at: selectedOffer.is_saved ? null : new Date().toISOString(),
+            });
 
-			if (response.status === 401)
-			{
-				clearSession();
-				navigate("/login", {
-					replace: true,
-					state: {from: `/offers/${offerId}`},
-				});
-				return;
-			}
+            if (response.status === 401) {
+                clearSession();
+                navigate("/login", {
+                    replace: true,
+                    state: { from: `/offers/${offerId}` },
+                });
+                return;
+            }
 
-			if (!response.ok)
-				throw new Error("Unable to update saved offer");
+            if (!response.ok)
+                throw new Error("Unable to update saved offer");
 
-			const interaction: {
-				saved_at: string | null;
-			} = await response.json();
+            const interaction: {
+                saved_at: string | null;
+            } = await response.json();
 
-			setSimilarOffers(current =>
-				current.map(item => item.id === id ? {
-					...item,
-					is_saved: interaction.saved_at !== null,
-				} : item)
-			);
-		}
-		catch {
-			setSimilarSaveFailed(true);
-		}
-		finally {
-			setSimilarSavingId(null);
-		}
-	}
+            setSimilarOffers(current =>
+                current.map(item => item.id === id ? {
+                    ...item,
+                    is_saved: interaction.saved_at !== null,
+                } : item)
+            );
+        }
+        catch {
+            setSimilarSaveFailed(true);
+        }
+        finally {
+            setSimilarSavingId(null);
+        }
+    }
 
-	async function handleConfirmApplication()
-	{
-		if (!offer || offer.id !== Number(offerId) || offer.applied_at !== null || !showApplicationConfirm || applicationRequest.current !== null) return;
+    async function handleConfirmApplication() {
+        if (!offer || offer.id !== Number(offerId) || offer.applied_at !== null || !showApplicationConfirm || applicationRequest.current !== null) return;
 
-		const id = offer.id;
-		const controller = new AbortController();
+        const id = offer.id;
+        const controller = new AbortController();
 
-		applicationRequest.current = controller;
+        applicationRequest.current = controller;
 
-		if (applicationDate.current === null)
-			applicationDate.current = new Date().toISOString();
+        if (applicationDate.current === null)
+            applicationDate.current = new Date().toISOString();
 
-		setApplying(true);
-		setApplicationFailed(false);
+        setApplying(true);
+        setApplicationFailed(false);
 
-		try {
-			const response = await patchInteraction(
-				id,
-				{ applied_at: applicationDate.current },
-				controller.signal,
-			);
+        try {
+            const response = await patchInteraction(
+                id,
+                { applied_at: applicationDate.current },
+                controller.signal,
+            );
 
-			if (controller.signal.aborted) return;
+            if (controller.signal.aborted) return;
 
-			if (response.status === 401)
-			{
-				clearSession();
-				navigate("/login", {
-					replace:true,
-					state: { from: `/offers/${id}`},
-				});
-				return ;
-			}
+            if (response.status === 401) {
+                clearSession();
+                navigate("/login", {
+                    replace: true,
+                    state: { from: `/offers/${id}` },
+                });
+                return;
+            }
 
-			if (!response.ok)
-				throw new Error("Unable to record application");
+            if (!response.ok)
+                throw new Error("Unable to record application");
 
-			const interaction: {job_offer_id: number; applied_at: string | null;} = await response.json();
+            const interaction: { job_offer_id: number; applied_at: string | null; } = await response.json();
 
-			if (controller.signal.aborted) return;
+            if (controller.signal.aborted) return;
 
-			if (!interaction || interaction.job_offer_id !== id || typeof interaction.applied_at !== "string"
-					|| Number.isNaN(Date.parse(interaction.applied_at)))
-			{
-				throw new Error("Invalid application response");
-			}
+            if (!interaction || interaction.job_offer_id !== id || typeof interaction.applied_at !== "string"
+                || Number.isNaN(Date.parse(interaction.applied_at))) {
+                throw new Error("Invalid application response");
+            }
 
-			setOffer(current => current?.id === id ? {
-				...current,
-				applied_at: interaction.applied_at,
-			} : current);
+            setOffer(current => current?.id === id ? {
+                ...current,
+                applied_at: interaction.applied_at,
+            } : current);
 
-			setShowApplicationConfirm(false);
-		}
-		catch {
-			if (!controller.signal.aborted)
-				setApplicationFailed(true);
-		}
-		finally {
-			if (applicationRequest.current === controller)
-			{
-				applicationRequest.current = null;
-				setApplying(false);
-			}
-		}
-	}
+            setShowApplicationConfirm(false);
+        }
+        catch {
+            if (!controller.signal.aborted)
+                setApplicationFailed(true);
+        }
+        finally {
+            if (applicationRequest.current === controller) {
+                applicationRequest.current = null;
+                setApplying(false);
+            }
+        }
+    }
 
     const changingOffer = offer !== null && offer.id !== Number(offerId);
 
@@ -481,13 +486,11 @@ export default function OfferDetailsPage()
         </Link>
     );
 
-    if (loading || changingOffer)
-    {
+    if (loading || changingOffer) {
         return <p role="status">{t("offerDetails.loading")}</p>
     }
 
-    if (errorStatus !== null)
-    {
+    if (errorStatus !== null) {
         const errorKey = errorStatus === 404 ? "offer.notFound" : errorStatus === 403 ? "offerDetails.forbidden" : "offerDetails.loadError";
 
         return (
@@ -525,18 +528,15 @@ export default function OfferDetailsPage()
     const numberFormat = new Intl.NumberFormat(i18n.resolvedLanguage);
     let salary = t("offerDetails.unspecified");
 
-    if (offer.salary_min !== null && offer.salary_max !== null)
-    {
+    if (offer.salary_min !== null && offer.salary_max !== null) {
         salary = offer.salary_min === offer.salary_max ? numberFormat.format(offer.salary_min) : `${numberFormat.format(offer.salary_min)} - ${numberFormat.format(offer.salary_max)}`
     }
-    else if (offer.salary_min !== null)
-    {
+    else if (offer.salary_min !== null) {
         salary = t("offerDetails.salaryFrom", {
             amount: numberFormat.format(offer.salary_min),
         });
     }
-    else if (offer.salary_max !== null)
-    {
+    else if (offer.salary_max !== null) {
         salary = t("offerDetails.salaryUpTo", {
             amount: numberFormat.format(offer.salary_max),
         });
@@ -652,12 +652,12 @@ export default function OfferDetailsPage()
                         {applicationUrl ? (
                             <a href={applicationUrl} target="_blank" rel="noopener noreferrer"
                                 className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded bg-primary px-3 py-2 text-center text-sm font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-								onClick={() => {
-									trackConsultation(offer.id, "site_visited_at");
+                                onClick={() => {
+                                    trackConsultation(offer.id, "site_visited_at");
 
-									if (offer.applied_at === null)
-										setShowApplicationConfirm(true);
-								}}>
+                                    if (offer.applied_at === null)
+                                        setShowApplicationConfirm(true);
+                                }}>
                                 {t("offerDetails.apply")}
                             </a>
                         ) : (
@@ -666,45 +666,45 @@ export default function OfferDetailsPage()
                             </p>
                         )}
 
-						{offer.applied_at !== null ? (
-							<p role="status" className="w-full text-center text-sm font-medium text-accent">
-								{t("offerDetails.applicationRecorded")}
-							</p>
-						) : (
-							<button type="button"
-								onClick={() => setShowApplicationConfirm(true)}
-								disabled={applying}
-								 className="inline-flex min-h-10 w-full items-center justify-center
+                        {offer.applied_at !== null ? (
+                            <p role="status" className="w-full text-center text-sm font-medium text-accent">
+                                {t("offerDetails.applicationRecorded")}
+                            </p>
+                        ) : (
+                            <button type="button"
+                                onClick={() => setShowApplicationConfirm(true)}
+                                disabled={applying}
+                                className="inline-flex min-h-10 w-full items-center justify-center
 									gap-2 rounded border border-outline bg-subtle px-3 py-2
 									text-sm font-medium text-muted
 									transition-colors enabled:hover:bg-surface enabled:hover:text-ink
 									focus-visible:outline-2 focus-visible:outline-offset-2
 									focus-visible:outline-accent
 									disabled:cursor-wait disabled:opacity-60"
-							>
-								 <svg
-									aria-hidden="true"
-									viewBox="0 0 24 24"
-									fill="none"
-									stroke="currentColor"
-									strokeWidth={1.8}
-									strokeLinecap="round"
-									strokeLinejoin="round"
-									className="size-4 shrink-0"
-								>
-									<circle cx="12" cy="12" r="9" />
-									<path d="M9.5 9a2.5 2.5 0 0 1 5 .5c0 1.5-2.5 2-2.5 3.5" />
-									<path d="M12 16.5h.01" />
-								</svg>
-								{t("offerDetails.declareApplication")}
-							</button>
-						)}
+                            >
+                                <svg
+                                    aria-hidden="true"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth={1.8}
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    className="size-4 shrink-0"
+                                >
+                                    <circle cx="12" cy="12" r="9" />
+                                    <path d="M9.5 9a2.5 2.5 0 0 1 5 .5c0 1.5-2.5 2-2.5 3.5" />
+                                    <path d="M12 16.5h.01" />
+                                </svg>
+                                {t("offerDetails.declareApplication")}
+                            </button>
+                        )}
 
-                        <button type="button" disabled={saving} aria-pressed={offer.is_saved} aria-busy={saving} aria-label={t(offer.is_saved ? "offer.unsaveLabel" : "offer.saveLabel", {title: offer.title},)}
+                        <button type="button" disabled={saving} aria-pressed={offer.is_saved} aria-busy={saving} aria-label={t(offer.is_saved ? "offer.unsaveLabel" : "offer.saveLabel", { title: offer.title },)}
                             onClick={handleToggleSaved}
                             className={`${buttonClass} w-full ${offer.is_saved ? "!border-accent !bg-tint !text-accent" : ""}`}
                         >
-                             <span aria-hidden="true">
+                            <span aria-hidden="true">
                                 {offer.is_saved ? "❤️" : "♡"}
                             </span>
 
@@ -714,6 +714,32 @@ export default function OfferDetailsPage()
                         {saveFailed && (
                             <p role="alert" className="text-sm">
                                 {t("offer.saveError")}
+                            </p>
+                        )}
+
+                        {isStaffOrAdmin && offer.active && (
+                            <div className="flex flex-col gap-2">
+                                <button
+                                    type="button"
+                                    disabled={archiving}
+                                    onClick={handleArchiveOffer}
+                                    className={`${buttonClass} w-full !border-red-500/40 !bg-red-500/10 !text-red-600 hover:!bg-red-500/20`}
+                                >
+                                    <span aria-hidden="true">📦</span>
+                                    {t(archiving ? "offerDetails.archiving" : "offerDetails.archive")}
+                                </button>
+
+                                {archiveFailed && (
+                                    <p role="alert" className="text-center text-sm text-red-500">
+                                        {t("offerDetails.archiveError")}
+                                    </p>
+                                )}
+                            </div>
+                        )}
+
+                        {!offer.active && (
+                            <p className="rounded border border-outline bg-subtle p-3 text-center text-sm font-medium text-muted">
+                                {t("offerDetails.archivedNotice")}
                             </p>
                         )}
                     </div>
@@ -739,65 +765,65 @@ export default function OfferDetailsPage()
                 </aside>
             </div>
 
-			<section aria-labelledby="similar-offers-title"
-				className="mt-6 flex min-w-0 flex-col gap-4">
-				<h2 id="similar-offers-title"
-					className="text-[23px] font-semibold leading-[33px]"
-				>
-					{t("offerDetails.similarTitle")}
-				</h2>
+            <section aria-labelledby="similar-offers-title"
+                className="mt-6 flex min-w-0 flex-col gap-4">
+                <h2 id="similar-offers-title"
+                    className="text-[23px] font-semibold leading-[33px]"
+                >
+                    {t("offerDetails.similarTitle")}
+                </h2>
 
-				{similarSaveFailed && (
-					<p role="alert">
-						{t("offer.saveError")}
-					</p>
-				)}
+                {similarSaveFailed && (
+                    <p role="alert">
+                        {t("offer.saveError")}
+                    </p>
+                )}
 
-				{similarLoading ? (
-					<p role="status">
-						{t("offersUi.loading")}
-					</p>
-				) : similarFailed ? (
-					<div role="alert" className="flex flex-col items-start gap-3">
-						<p>{t("offerDetails.similarError")}</p>
-						<button type="button" className={buttonClass}
-							onClick={() => {
-								setSimilarLoading(true);
-								setSimilarReloadCount(count => count +1);
-							}}
-						>
-							{t("offersUi.retry")}
-						</button>
-					</div>
-				) : similarOffers.length === 0 ? (
-					<p className="rounded border border-outline bg-surface p-5 text-muted">
-						{t("offerDetails.similarEmpty")}
-					</p>
-				) : (
-					<ul className="flex min-w-0 flex-col gap-3">
-						{similarOffers.map(similarOffer => (
-							<li key={similarOffer.id}>
-								<JobCard offer={similarOffer} isSaved={similarOffer.is_saved}
-									isSaving={similarSavingId === similarOffer.id}
-									saveDisabled={similarSavingId !== null}
-									onToggleSaved={handleToggleSimilarSaved} />
-							</li>
-						))}
-					</ul>
-				)}
+                {similarLoading ? (
+                    <p role="status">
+                        {t("offersUi.loading")}
+                    </p>
+                ) : similarFailed ? (
+                    <div role="alert" className="flex flex-col items-start gap-3">
+                        <p>{t("offerDetails.similarError")}</p>
+                        <button type="button" className={buttonClass}
+                            onClick={() => {
+                                setSimilarLoading(true);
+                                setSimilarReloadCount(count => count + 1);
+                            }}
+                        >
+                            {t("offersUi.retry")}
+                        </button>
+                    </div>
+                ) : similarOffers.length === 0 ? (
+                    <p className="rounded border border-outline bg-surface p-5 text-muted">
+                        {t("offerDetails.similarEmpty")}
+                    </p>
+                ) : (
+                    <ul className="flex min-w-0 flex-col gap-3">
+                        {similarOffers.map(similarOffer => (
+                            <li key={similarOffer.id}>
+                                <JobCard offer={similarOffer} isSaved={similarOffer.is_saved}
+                                    isSaving={similarSavingId === similarOffer.id}
+                                    saveDisabled={similarSavingId !== null}
+                                    onToggleSaved={handleToggleSimilarSaved} />
+                            </li>
+                        ))}
+                    </ul>
+                )}
 
-			</section>
+            </section>
 
-			{showApplicationConfirm && offer.applied_at === null && (
-				<ApplicationConfirmModal
-					applying={applying} failed={applicationFailed}
-					onConfirm={handleConfirmApplication}
-					onClose={() => {
-						setShowApplicationConfirm(false);
-						setApplicationFailed(false);
-					}}
-				/>
-			)}
+            {showApplicationConfirm && offer.applied_at === null && (
+                <ApplicationConfirmModal
+                    applying={applying} failed={applicationFailed}
+                    onConfirm={handleConfirmApplication}
+                    onClose={() => {
+                        setShowApplicationConfirm(false);
+                        setApplicationFailed(false);
+                    }}
+                />
+            )}
 
         </section>
     );

@@ -31,14 +31,10 @@ from .routers import (
     students,
     users,
 )
+from app.api.geo.geo import generate_locations
+from app.seed_offers import seed_job_offers
 
 _MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
-
-try:
-    generate_locations()
-    # alternance_sync()
-except Exception:
-    print("IMPORT ERROR")
 
 class DummyMLModel:
     def encode(self, text):
@@ -55,6 +51,14 @@ async def lifespan(app: FastAPI):
     """
     await create_default_staff()
     companies.seed_companies()
+    try:
+        generate_locations()
+    except Exception as e:
+        print(f"[GEO] generate_locations error: {e}")
+    try:
+        seed_job_offers()
+    except Exception as e:
+        print(f"[SEED] seed_job_offers error: {e}")
     # app.state.ml_model = SentenceTransformer(_MODEL_NAME)
     app.state.ml_model = DummyMLModel()
     yield
