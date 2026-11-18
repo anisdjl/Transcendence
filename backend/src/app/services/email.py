@@ -156,3 +156,29 @@ def send_email_staff_acc(email_to: str, username: str, password: str) -> None:
         vault_secrets = get_vault_secrets_sync()
         server.login(vault_secrets.smtp_user, vault_secrets.smtp_password)
         server.send_message(msg)
+
+def send_email_welcome(email_to: str, username: str) -> None:
+    msg = EmailMessage()
+    msg["Subject"] = "Bienvenue sur Transcendance !"
+    msg["From"] = settings.email_from
+    msg["To"] = email_to
+
+    body = inspect.cleandoc(f"""
+        Hello {username},
+
+        Your student account has been successfully created on Transcendance!
+
+        You can now log in and complete your profile to discover internship and work-study
+        opportunities.
+
+        See you soon,
+        The team
+    """)
+
+    msg.set_content(body)
+
+    with smtplib.SMTP(settings.smtp_host, settings.smtp_port) as server:
+        server.starttls()
+        vault_secrets = get_vault_secrets_sync()
+        server.login(vault_secrets.smtp_user, vault_secrets.smtp_password)
+        server.send_message(msg)

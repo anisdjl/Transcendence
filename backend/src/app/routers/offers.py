@@ -78,12 +78,10 @@ def get_offers(
     stmt = (select(JobOffer).join(Company).where(JobOffer.is_confirmed.is_(True), JobOffer.active.is_(True)))
 
     if student is not None:
-        masked_offer_ids = select(
-            StudentOfferInteraction.job_offer_id
-            ).where(
-                StudentOfferInteraction.student_id == student.id,
-                StudentOfferInteraction.masked_at.is_not(None),
-            )
+        masked_offer_ids = select(StudentOfferInteraction.job_offer_id).where(
+            StudentOfferInteraction.student_id == student.id,
+            StudentOfferInteraction.masked_at.is_not(None),
+        )
         stmt = stmt.where(JobOffer.id.not_in(masked_offer_ids))
 
     if filters.q and filters.q.strip():
@@ -171,7 +169,7 @@ def get_offers(
 
 # GET - saved offers
 @router.get("/saved", response_model=PageResponse[JobOfferOut])
-@limiter.limit("10/minute")
+# @limiter.limit("10/minute")
 def get_saved_offers(
     request: Request,
     db: Annotated[Session, Depends(get_db)],
@@ -239,7 +237,7 @@ def get_saved_offers(
 
 
 @router.get("/applied", response_model=PageResponse[JobOfferOutStudentDetails])
-@limiter.limit("10/minute")
+# @limiter.limit("10/minute")
 def get_applied_offers(
     request: Request,
     db: Annotated[Session, Depends(get_db)],
@@ -319,7 +317,7 @@ def get_applied_offers(
 
 # GET - recommended offers
 @router.get("/recommended", response_model=PageResponse[JobOfferOut])
-@limiter.limit("10/minute")
+# @limiter.limit("10/minute")
 def get_recommended_offers(
     request: Request,
     db: Annotated[Session, Depends(get_db)],
@@ -353,7 +351,7 @@ def get_recommended_offers(
 @router.get(
     "/{offer_id}/similar-offers", response_model=PageResponse[JobOfferOutStudent]
 )
-@limiter.limit("10/minute")
+# @limiter.limit("10/minute")
 def get_similar_offers(
     request: Request,
     offer_id: int,
@@ -403,7 +401,7 @@ def get_similar_offers(
 
 
 @router.get("/{offer_id}")
-@limiter.limit("10/minute")
+# @limiter.limit("10/minute")
 def get_job_offer_by_id(
     request: Request,
     offer_id: int,
@@ -523,7 +521,7 @@ def _load_offer_references(db: Session, offer: JobOfferIn) -> dict:
 
 
 @router.post("/", response_model=JobOfferOut, status_code=status.HTTP_201_CREATED)
-@limiter.limit("10/minute")
+# @limiter.limit("10/minute")
 def create_job_offer(
     offer: JobOfferIn,
     db: Annotated[Session, Depends(get_db)],

@@ -9,7 +9,16 @@ import httpx
 import jwt
 import pyotp
 import qrcode
-from fastapi import APIRouter, Cookie, Depends, HTTPException, Request, Response, status, BackgroundTasks
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Cookie,
+    Depends,
+    HTTPException,
+    Request,
+    Response,
+    status,
+)
 from fastapi.security import OAuth2PasswordRequestForm
 from pwdlib import PasswordHash
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
@@ -18,7 +27,7 @@ from sqlalchemy.orm import Session
 
 from app.dependencies import get_current_user, get_db
 from app.routers.admin import get_current_admin_staff_user
-from app.services.email import send_email_staff_acc
+from app.services.email import send_email_staff_acc, send_email_welcome
 from app.services.game import (
     update_daily_presence,
 )
@@ -126,6 +135,7 @@ def register_student(
     user: Register_stud,
     request: Request,
     response: Response,
+    background_tasks: BackgroundTasks,
     db: Annotated[Session, Depends(get_db)],
 ):
     """
@@ -190,7 +200,7 @@ def register_student(
         httponly=True,
         secure=True,
     )
-
+    background_tasks.add_task(send_email_welcome, new_user.email, new_user.login)
     return {
         "user_id": new_user.id,
         "role": new_user.role,
@@ -234,7 +244,9 @@ def register_staff(
     db.commit()
     db.refresh(new_user)
 
-    background_tasks.add_task(send_email_staff_acc, user.email, user.login_staff, default_passwd)
+    background_tasks.add_task(
+        send_email_staff_acc, user.email, user.login_staff, default_passwd
+    )
 
     return {
         "user_id": new_user.id,

@@ -1,10 +1,14 @@
+import csv
+import io
 from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
 import jwt
+import json
 import csv
 import io
 from fastapi import APIRouter, Cookie, Depends, HTTPException, Query, Response, status
+from fastapi.encoders import jsonable_encoder
 from jwt.exceptions import PyJWTError
 from pydantic import BaseModel
 from sqlalchemy import func, select
@@ -138,40 +142,58 @@ def update_admin(
         "all_campuses": get_all_campuses(db),
     }
 
-
 def dashboard_csv(data: dict) -> str:
     output = io.StringIO()
     writer = csv.writer(output)
 
-    sections = [
-        ("STATS", [data["stats"]]),
-        ("OFFERS PER CONTRACT TYPE", data["offer_per_contract_type"]),
-        ("TOP VIEWED OFFERS", data["rankings"]["viewed_offers"]),
-        ("TOP SAVED OFFERS", data["rankings"]["saved_offers"]),
-        ("TOP COMPANIES", data["rankings"]["companies"]),
-    ]
+    stats_offers = [data["stats"]]
+    contracts_offers = data["offer_per_contract_type"]
+    viewed_offers = data["rankings"]["viewed_offers"]
+    saved_offers = data["rankings"]["saved_offers"]
+    companies_offers = data["rankings"]["companies"]
+    all_campuses = data["all_campuses"]
 
-    for title, rows in sections:
+    daily_visits = []
+    for visit in data["daily_visit"]:
+        per_campus = visit.get("per_campus") or {}
+        line = {"day": visit["day"], "total": visit["total"]}
+        for campus in all_campuses:
+            line[campus] = per_campus.get(campus, 0)
+        daily_visits.append(line)
+    sections = [
+        (
+            "STATS", stats_offers,
+            ["total_users", "pending_job_offers", "total_offers_count", "recent_offers_count"], ),
+        (
+            "OFFERS_PER_CONTRACT_TYPE", contracts_offers,
+            ["contract_type", "count"], ),
+        (
+            "VIEWED_OFFERS", viewed_offers,
+            ["id", "title", "company", "views"], ),
+        (
+            "SAVED_OFFERS", saved_offers,
+            ["id", "title", "company", "saves"], ),
+        (
+            "COMPANIES", companies_offers,
+            ["id", "name", "offers_count"], ),
+        (
+            "DAILY_VISITS", daily_visits,
+            ["day", "total"] + all_campuses, ),
+    ]
+    for title, rows, default_headers in sections:
         writer.writerow([f"# {title}"])
         if rows:
             writer.writerow(rows[0].keys())
             for row in rows:
                 writer.writerow(row.values())
+        else:
+            writer.writerow(default_headers)
         writer.writerow([])
-
-    all_campuses = data["all_campuses"]
-    writer.writerow(["# DAILY VISITS"])
-    writer.writerow(["day", "total", *all_campuses])
-    for row in data["daily_visit"]:
-        per_campus = row.get("per_campus") or {}
-        writer.writerow(
-            [row["day"], row["total"], *[per_campus.get(c, 0) for c in all_campuses]]
-        )
     return output.getvalue()
 
 
-@router.get("/dashboard/analytics/export")
-def export_admin_analytics(
+@router.get("/dashboard/analytics/export_csv")
+def export_admin_analytics_csv(
     db: DbDep,
     user: Annotated[User, Depends(get_current_admin_staff_user)],
     campuses: Annotated[list[str] | None, Query()] = None,
@@ -184,12 +206,31 @@ def export_admin_analytics(
     return Response(
         content=csv_content,
         media_type="text/csv; charset=utf-8",
-        headers={
-            "Content-Disposition": "attachment; filename=dashboard_analytics.csv"
-        },
+        headers={"Content-Disposition": "attachment; filename=dashboard_analytics.csv"},
     )
 
-    
+def dashboard_json(data: dict) -> str:
+    clean_data = jsonable_encoder(data)
+    return json.dumps(clean_data, indent=4, ensure_ascii=False)
+
+@router.get("/dashboard/analytics/export_json")
+def export_admin_analytics_json(
+    db: DbDep,
+    user: Annotated[User, Depends(get_current_admin_staff_user)],
+    campuses: Annotated[list[str] | None, Query()] = None,
+    contract_types: Annotated[list[str] | None, Query()] = None,
+    periods: int = 0,
+):
+    data = update_admin(db, user, campuses, contract_types, periods)
+    json_content = dashboard_json(data)
+
+    return Response(
+        content=json_content,
+        media_type="text/json; charset=utf-8",
+        headers={
+            "Content-Disposition": "attachment; filename=dashboard_analytics.json"
+        },
+    )
 
 def get_all_campuses(db: DbDep) -> list[str]:
 
