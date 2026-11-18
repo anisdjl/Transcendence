@@ -6,24 +6,43 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/27 14:46:46 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/17 19:47:00 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/18 00:37:05 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { useAuth } from "../contexts/AuthContext";
+import ChangePasswordForm from "../components/ChangePasswordForm";
+
+import type { FormEvent } from "react";
 
 export default function ProfilePage()
 {
     const { t, i18n } = useTranslation();
-    const { user, logout } = useAuth();
+    const { user, logout, refreshProfile, clearSession } = useAuth();
     const [isLoggingOut, setIsLoggingOut] = useState(false);
     const [logoutError, setLogoutError] = useState(false);
 
     const [failedPicture, setFailedPicture] = useState<string | null>(null);
 
+    const [isEditing, setIsEditing] = useState(false);
+    const [isSaving, setIsSaving] = useState(false);
+    const [editError, setEditError] = useState<string | null>(null);
+    const [profileSaved, setProfileSaved] = useState(false);
+
     const cardClass = "min-w-0 rounded-md border border-outline bg-surface p-5 sm:p-6"
+
+    const inputClass = 
+        `min-h-11 w-full rounded border border-outline bg-surface px-3 py-2 text-sm text-ink
+        placeholder:text-muted
+        focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`;
+
+    const buttonClass = 
+        `min-h-11 rounded border border-outline bg-surface px-4 py-2 text-sm font-medium text-ink
+        enabled:hover:bg-subtle
+        disabled:cursor-wait disabled:opacity-60
+        focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`
 
     async function handleLogout()
     {
@@ -65,6 +84,95 @@ export default function ProfilePage()
             return t("profileOverview.datesNotSpecified");
 
         return `${formatDate(start)} - ${formatDate(end)}`;
+    }
+
+    async function handleSaveProfile(event: FormEvent<HTMLFormElement>)
+    {
+        event.preventDefault();
+
+        if (!user || isSaving) return;
+
+        setEditError(null);
+        setProfileSaved(false);
+
+        const formData = new FormData(event.currentTarget);
+
+        const email = String(formData.get("email") ?? "").trim();
+        const firstName = String(formData.get("first_name") ?? "").trim();
+        const lastName = String(formData.get("last_name") ?? "").trim();
+        const phone = String(formData.get("phone") ?? "").trim();
+        const bio = String(formData.get("bio") ?? "").trim();
+
+        if (!email || (user.student_profile && (!firstName || !lastName)))
+        {
+            setEditError("profileEdit.invalidFields");
+            return ;
+        }
+
+        const body = {
+            email,
+            ...(user.student_profile ? {
+                student_update: {
+                    first_name: firstName,
+                    last_name: lastName,
+                    phone: phone || null,
+                    bio: bio || null,
+                },
+            } : {}),
+        };
+
+        setIsSaving(true);
+
+        try {
+            const response = await fetch("/api/profile/edit", {
+                method: "PATCH",
+                credentials: "same-origin",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify(body),
+            });
+
+            if (response.status === 401)
+            {
+                clearSession();
+                return;
+            }
+
+            if (response.status === 409)
+            {
+                setEditError("profileEdit.emailUsed");
+                return ;
+            }
+
+            if (response.status === 400 || response.status === 422)
+            {
+                setEditError("profileEdit.invalidFields")
+                return ;
+            }
+
+            if (!response.ok)
+            {
+                setEditError("profileEdit.saveFailed")
+                return ;
+            }
+
+            setIsEditing(false);
+
+            try {
+                await refreshProfile();
+                setProfileSaved(true);
+            }
+            catch {
+                setEditError("profileEdit.refreshFailed");
+            }
+        }
+        catch {
+            setEditError("profileEdit.saveFailed");
+        }
+        finally {
+            setIsSaving(false);
+        }
     }
 
     if (!user)
@@ -141,6 +249,109 @@ export default function ProfilePage()
                 {profile?.bio && (
                     <p className="mt-4 whitespace-pre-wrap break-words text-sm leading-6">
                         {profile.bio}
+                    </p>
+                )}
+
+                {!isEditing && (
+                    <div className="mt-6 flex justify-end">
+                        <button type="button" disabled={isSaving} 
+                            className={`${buttonClass} w-full sm:w-auto`}
+                            onClick={() => {
+                                setEditError(null);
+                                setProfileSaved(false);
+                                setIsEditing(true);
+                            }}
+                        >
+                            {t("profileEdit.edit")}
+                        </button>
+                    </div>
+                )}
+
+                {isEditing && (
+                    <form onSubmit={handleSaveProfile} aria-labelledby="profile-edit-title"
+                        className="mt-6 border-t border-outline pt-6">
+                        <h3 id="profile-edit-title" className="text-lg font-semibold">
+                            {t("profileEdit.edit")}
+                        </h3>
+
+                        <fieldset disabled={isSaving} className="mt-4 grid min-w-0 gap-4 sm:grid-cols-2">
+                            <div className="min-w-0 sm:col-span-2">
+                                <label htmlFor="profile-email" className="mb-2 block text-sm font-medium">{t("profile.email")}</label>
+                                <input id="profile-email" name="email" type="email" autoComplete="email" defaultValue={user.email} required className={inputClass}/>
+                            </div>
+
+                            {profile && (
+                                <>
+                                    <div className="min-w-0">
+                                        <label htmlFor="profile-first-name" className="mb-2 block text-sm font-medium">
+                                            {t("profile.firstName")}
+                                        </label>
+                                        <input id="profile-first-name" name="first_name" type="text" autoComplete="given-name" defaultValue={profile.first_name}
+                                            maxLength={120} required className={inputClass}
+                                        />
+                                    </div>
+                                    
+                                    <div className="min-w-0">
+                                        <label htmlFor="profile-last-name" className="mb-2 block text-sm font-medium">
+                                            {t("profile.lastName")}
+                                        </label>
+                                        <input id="profile-last-name" name="last_name" type="text" autoComplete="family-name" defaultValue={profile.last_name}
+                                            maxLength={120} required className={inputClass}
+                                        />
+                                    </div>
+
+                                    <div className="min-w-0 sm:col-span-2">
+                                        <label htmlFor="profile-phone" className="mb-2 block text-sm font-medium">{t("profileEdit.phone")}</label>
+                                        <input id="profile-phone" name="phone" type="tel" autoComplete="tel" defaultValue={profile.phone ?? ""} aria-describedby="profile-phone-hint" className={inputClass} placeholder="+33612345678"/>
+                                        <p id="profile-phone-hint" className="mt-2 text-sm text-muted">
+                                            {t("profileEdit.phoneHint")}
+                                        </p>
+                                    </div>
+
+                                    <div className="min-w-0 sm:col-span-2">
+                                        <label htmlFor="profile-bio" className="mb-2 block text-sm font-medium">
+                                            {t("profileEdit.bio")}
+                                        </label>
+
+                                        <textarea id="profile-bio" name="bio" defaultValue={profile.bio ?? ""}
+                                            maxLength={500} rows={4} className={`${inputClass} resize-y`}
+                                        />
+                                    </div>
+                                </>
+                            )}
+
+                            <div className="flex flex-col gap-3 sm:col-span-2 sm:flex-row sm:justify-end">
+                                <button type="button" className={buttonClass}
+                                    onClick={() => {
+                                        setIsEditing(false);
+                                        setEditError(null);
+                                    }}
+                                >
+                                    {t("profileEdit.cancel")}
+                                </button>
+
+                                <button type="submit"
+                                    className="min-h-11 rounded bg-primary px-4 py-2 text-sm font-semibold text-ink
+                                        enabled:hover:opacity-90
+                                        disabled:cursor-wait disabled:opacity-60
+                                        focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                                >
+                                    {t(isSaving ? "profileEdit.saving" : "profileEdit.save")}
+                                </button>
+                            </div>
+                        </fieldset>
+                    </form>
+                )}
+
+                {editError && (
+                    <p role="alert" className="mt-4 text-sm">
+                        {t(editError)}
+                    </p>
+                )}
+
+                {profileSaved && (
+                    <p role="status" className="mt-4 text-sm text-accent">
+                        {t("profileEdit.saved")}
                     </p>
                 )}
             </section>
@@ -295,6 +506,8 @@ export default function ProfilePage()
                             </section>
                         </>
                     )}
+
+                    <ChangePasswordForm />
 
                     <section className={cardClass}>
                         <h2 className="text-lg font-semibold">
