@@ -19,7 +19,6 @@ from app.schemas.company import CompanyOut
 from app.schemas.interaction import (
     StudentOfferInteractionOut,
 )
-from app.schemas.student_contract_type import ContractTypeOut
 from app.schemas.student_skill import SkillOut
 
 # Date Validators
@@ -157,6 +156,12 @@ class JobOfferIn(BaseModel):
         ):
             raise ValueError("salary_max must be greater than or equal to salary_min")
         return self
+
+
+class JobOfferRestoreIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    expires_at: Annotated[AwareDatetime, AfterValidator(check_date_g_now)]
 
 
 # Pydantic Model for JobOfferUpdate

@@ -53,7 +53,7 @@ const emptySearch: OfferSearch = {
     experienceLevels: [],
 };
 
-const buttonClass = `min-h-10 rounded border border-outline bg-surface px-3 text-sm text-ink
+export const buttonClass = `min-h-10 rounded border border-outline bg-surface px-3 text-sm text-ink
                     disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`;
 
 export default function OffersPage()

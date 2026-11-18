@@ -1,0 +1,668 @@
+[
+  {
+    "name": "Google",
+    "siren": "443061841",
+    "url_website": "https://about.google",
+    "url_logo": "https://img.logo.dev/about.google"
+  },
+  {
+    "name": "Apple",
+    "siren": "322989641",
+    "url_website": "https://apple.com",
+    "url_logo": "https://img.logo.dev/apple.com"
+  },
+  {
+    "name": "Microsoft",
+    "siren": "327733184",
+    "url_website": "https://microsoft.com",
+    "url_logo": "https://img.logo.dev/microsoft.com"
+  },
+  {
+    "name": "Amazon",
+    "siren": "428741001",
+    "url_website": "https://amazon.fr",
+    "url_logo": "https://img.logo.dev/amazon.fr"
+  },
+  {
+    "name": "Meta (Facebook)",
+    "siren": "499478931",
+    "url_website": "https://meta.com",
+    "url_logo": "https://img.logo.dev/meta.com"
+  },
+  {
+    "name": "Netflix",
+    "siren": "880757943",
+    "url_website": "https://netflix.com",
+    "url_logo": "https://img.logo.dev/netflix.com"
+  },
+  {
+    "name": "Nvidia",
+    "siren": "519782577",
+    "url_website": "https://nvidia.com",
+    "url_logo": "https://img.logo.dev/nvidia.com"
+  },
+  {
+    "name": "Tesla",
+    "siren": "524950367",
+    "url_website": "https://tesla.com",
+    "url_logo": "https://img.logo.dev/tesla.com"
+  },
+  {
+    "name": "Twitter / X",
+    "siren": "789218682",
+    "url_website": "https://x.com",
+    "url_logo": "https://img.logo.dev/x.com"
+  },
+  {
+    "name": "IBM",
+    "siren": "552118465",
+    "url_website": "https://ibm.com",
+    "url_logo": "https://img.logo.dev/ibm.com"
+  },
+  {
+    "name": "Oracle",
+    "siren": "380387431",
+    "url_website": "https://oracle.com",
+    "url_logo": "https://img.logo.dev/oracle.com"
+  },
+  {
+    "name": "Salesforce",
+    "siren": "483983221",
+    "url_website": "https://salesforce.com",
+    "url_logo": "https://img.logo.dev/salesforce.com"
+  },
+  {
+    "name": "Cisco",
+    "siren": "394944946",
+    "url_website": "https://cisco.com",
+    "url_logo": "https://img.logo.dev/cisco.com"
+  },
+  {
+    "name": "Intel",
+    "siren": "662052026",
+    "url_website": "https://intel.com",
+    "url_logo": "https://img.logo.dev/intel.com"
+  },
+  {
+    "name": "Uber",
+    "siren": "537505275",
+    "url_website": "https://uber.com",
+    "url_logo": "https://img.logo.dev/uber.com"
+  },
+  {
+    "name": "Airbnb",
+    "siren": "750373243",
+    "url_website": "https://airbnb.com",
+    "url_logo": "https://img.logo.dev/airbnb.com"
+  },
+  {
+    "name": "Adobe",
+    "siren": "350868840",
+    "url_website": "https://adobe.com",
+    "url_logo": "https://img.logo.dev/adobe.com"
+  },
+  {
+    "name": "Spotify",
+    "siren": "504781444",
+    "url_website": "https://spotify.com",
+    "url_logo": "https://img.logo.dev/spotify.com"
+  },
+  {
+    "name": "PayPal",
+    "siren": "481577900",
+    "url_website": "https://paypal.com",
+    "url_logo": "https://img.logo.dev/paypal.com"
+  },
+  {
+    "name": "SAP",
+    "siren": "342939949",
+    "url_website": "https://sap.com",
+    "url_logo": "https://img.logo.dev/sap.com"
+  },
+  {
+    "name": "Dell",
+    "siren": "351528401",
+    "url_website": "https://dell.com",
+    "url_logo": "https://img.logo.dev/dell.com"
+  },
+  {
+    "name": "HP",
+    "siren": "448694133",
+    "url_website": "https://hp.com",
+    "url_logo": "https://img.logo.dev/hp.com"
+  },
+  {
+    "name": "Air Liquide",
+    "siren": "552096281",
+    "url_website": "https://airliquide.com",
+    "url_logo": "https://img.logo.dev/airliquide.com"
+  },
+  {
+    "name": "Airbus",
+    "siren": "383474814",
+    "url_website": "https://airbus.com",
+    "url_logo": "https://img.logo.dev/airbus.com"
+  },
+  {
+    "name": "Alstom",
+    "siren": "389058447",
+    "url_website": "https://alstom.com",
+    "url_logo": "https://img.logo.dev/alstom.com"
+  },
+  {
+    "name": "ArcelorMittal",
+    "siren": "562091983",
+    "url_website": "https://corporate.arcelormittal.com",
+    "url_logo": "https://img.logo.dev/corporate.arcelormittal.com"
+  },
+  {
+    "name": "AXA",
+    "siren": "572093920",
+    "url_website": "https://axa.com",
+    "url_logo": "https://img.logo.dev/axa.com"
+  },
+  {
+    "name": "BNP Paribas",
+    "siren": "662042449",
+    "url_website": "https://group.bnpparibas",
+    "url_logo": "https://img.logo.dev/group.bnpparibas"
+  },
+  {
+    "name": "Bouygues",
+    "siren": "572015246",
+    "url_website": "https://bouygues.com",
+    "url_logo": "https://img.logo.dev/bouygues.com"
+  },
+  {
+    "name": "Capgemini",
+    "siren": "330703844",
+    "url_website": "https://capgemini.com",
+    "url_logo": "https://img.logo.dev/capgemini.com"
+  },
+  {
+    "name": "Carrefour",
+    "siren": "652014051",
+    "url_website": "https://carrefour.com",
+    "url_logo": "https://img.logo.dev/carrefour.com"
+  },
+  {
+    "name": "Crédit Agricole",
+    "siren": "784608416",
+    "url_website": "https://credit-agricole.com",
+    "url_logo": "https://img.logo.dev/credit-agricole.com"
+  },
+  {
+    "name": "Danone",
+    "siren": "552032534",
+    "url_website": "https://danone.com",
+    "url_logo": "https://img.logo.dev/danone.com"
+  },
+  {
+    "name": "Dassault Systèmes",
+    "siren": "322306440",
+    "url_website": "https://3ds.com",
+    "url_logo": "https://img.logo.dev/3ds.com"
+  },
+  {
+    "name": "Edenred",
+    "siren": "527945398",
+    "url_website": "https://edenred.com",
+    "url_logo": "https://img.logo.dev/edenred.com"
+  },
+  {
+    "name": "Eiffage",
+    "siren": "709804553",
+    "url_website": "https://eiffage.com",
+    "url_logo": "https://img.logo.dev/eiffage.com"
+  },
+  {
+    "name": "Engie",
+    "siren": "542107651",
+    "url_website": "https://engie.com",
+    "url_logo": "https://img.logo.dev/engie.com"
+  },
+  {
+    "name": "EssilorLuxottica",
+    "siren": "712049618",
+    "url_website": "https://essilorluxottica.com",
+    "url_logo": "https://img.logo.dev/essilorluxottica.com"
+  },
+  {
+    "name": "Eurofins Scientific",
+    "siren": "390848810",
+    "url_website": "https://eurofins.com",
+    "url_logo": "https://img.logo.dev/eurofins.com"
+  },
+  {
+    "name": "Hermès",
+    "siren": "572076396",
+    "url_website": "https://hermes.com",
+    "url_logo": "https://img.logo.dev/hermes.com"
+  },
+  {
+    "name": "Kering",
+    "siren": "552075020",
+    "url_website": "https://kering.com",
+    "url_logo": "https://img.logo.dev/kering.com"
+  },
+  {
+    "name": "L'Oréal",
+    "siren": "632012100",
+    "url_website": "https://loreal.com",
+    "url_logo": "https://img.logo.dev/loreal.com"
+  },
+  {
+    "name": "Legrand",
+    "siren": "582005336",
+    "url_website": "https://legrandgroup.com",
+    "url_logo": "https://img.logo.dev/legrandgroup.com"
+  },
+  {
+    "name": "LVMH",
+    "siren": "775670417",
+    "url_website": "https://lvmh.fr",
+    "url_logo": "https://img.logo.dev/lvmh.fr"
+  },
+  {
+    "name": "Michelin",
+    "siren": "855200887",
+    "url_website": "https://michelin.com",
+    "url_logo": "https://img.logo.dev/michelin.com"
+  },
+  {
+    "name": "Orange",
+    "siren": "380129866",
+    "url_website": "https://orange.com",
+    "url_logo": "https://img.logo.dev/orange.com"
+  },
+  {
+    "name": "Pernod Ricard",
+    "siren": "582041943",
+    "url_website": "https://pernod-ricard.com",
+    "url_logo": "https://img.logo.dev/pernod-ricard.com"
+  },
+  {
+    "name": "Publicis Groupe",
+    "siren": "542080601",
+    "url_website": "https://publicisgroupe.com",
+    "url_logo": "https://img.logo.dev/publicisgroupe.com"
+  },
+  {
+    "name": "Renault",
+    "siren": "441639465",
+    "url_website": "https://renaultgroup.com",
+    "url_logo": "https://img.logo.dev/renaultgroup.com"
+  },
+  {
+    "name": "Safran",
+    "siren": "562082909",
+    "url_website": "https://safran-group.com",
+    "url_logo": "https://img.logo.dev/safran-group.com"
+  },
+  {
+    "name": "Saint-Gobain",
+    "siren": "542039532",
+    "url_website": "https://saint-gobain.com",
+    "url_logo": "https://img.logo.dev/saint-gobain.com"
+  },
+  {
+    "name": "Sanofi",
+    "siren": "395030844",
+    "url_website": "https://sanofi.fr",
+    "url_logo": "https://img.logo.dev/sanofi.fr"
+  },
+  {
+    "name": "Schneider Electric",
+    "siren": "542048574",
+    "url_website": "https://se.com",
+    "url_logo": "https://img.logo.dev/se.com"
+  },
+  {
+    "name": "Société Générale",
+    "siren": "552120222",
+    "url_website": "https://societegenerale.com",
+    "url_logo": "https://img.logo.dev/societegenerale.com"
+  },
+  {
+    "name": "Stellantis",
+    "siren": "542065479",
+    "url_website": "https://stellantis.com",
+    "url_logo": "https://img.logo.dev/stellantis.com"
+  },
+  {
+    "name": "STMicroelectronics",
+    "siren": "395079361",
+    "url_website": "https://st.com",
+    "url_logo": "https://img.logo.dev/st.com"
+  },
+  {
+    "name": "Teleperformance",
+    "siren": "342940251",
+    "url_website": "https://teleperformance.com",
+    "url_logo": "https://img.logo.dev/teleperformance.com"
+  },
+  {
+    "name": "Thales",
+    "siren": "552059024",
+    "url_website": "https://thalesgroup.com",
+    "url_logo": "https://img.logo.dev/thalesgroup.com"
+  },
+  {
+    "name": "TotalEnergies",
+    "siren": "542051180",
+    "url_website": "https://totalenergies.com",
+    "url_logo": "https://img.logo.dev/totalenergies.com"
+  },
+  {
+    "name": "Unibail-Rodamco-Westfield",
+    "siren": "682024096",
+    "url_website": "https://urw.com",
+    "url_logo": "https://img.logo.dev/urw.com"
+  },
+  {
+    "name": "Veolia",
+    "siren": "403210032",
+    "url_website": "https://veolia.com",
+    "url_logo": "https://img.logo.dev/veolia.com"
+  },
+  {
+    "name": "Vinci",
+    "siren": "552037806",
+    "url_website": "https://vinci.com",
+    "url_logo": "https://img.logo.dev/vinci.com"
+  },
+  {
+    "name": "Doctolib",
+    "siren": "801454556",
+    "url_website": "https://doctolib.fr",
+    "url_logo": "https://img.logo.dev/doctolib.fr"
+  },
+  {
+    "name": "Deezer",
+    "siren": "538965858",
+    "url_website": "https://deezer.com",
+    "url_logo": "https://img.logo.dev/deezer.com"
+  },
+  {
+    "name": "BlaBlaCar",
+    "siren": "491904546",
+    "url_website": "https://blablacar.fr",
+    "url_logo": "https://img.logo.dev/blablacar.fr"
+  },
+  {
+    "name": "OVHcloud",
+    "siren": "424761419",
+    "url_website": "https://ovhcloud.com",
+    "url_logo": "https://img.logo.dev/ovhcloud.com"
+  },
+  {
+    "name": "Back Market",
+    "siren": "807758794",
+    "url_website": "https://backmarket.fr",
+    "url_logo": "https://img.logo.dev/backmarket.fr"
+  },
+  {
+    "name": "Swile",
+    "siren": "824012977",
+    "url_website": "https://swile.co",
+    "url_logo": "https://img.logo.dev/swile.co"
+  },
+  {
+    "name": "Ledger",
+    "siren": "808637078",
+    "url_website": "https://ledger.com",
+    "url_logo": "https://img.logo.dev/ledger.com"
+  },
+  {
+    "name": "Qonto",
+    "siren": "819489626",
+    "url_website": "https://qonto.com",
+    "url_logo": "https://img.logo.dev/qonto.com"
+  },
+  {
+    "name": "Payfit",
+    "siren": "814681649",
+    "url_website": "https://payfit.com",
+    "url_logo": "https://img.logo.dev/payfit.com"
+  },
+  {
+    "name": "Alan",
+    "siren": "818373796",
+    "url_website": "https://alan.com",
+    "url_logo": "https://img.logo.dev/alan.com"
+  },
+  {
+    "name": "Mirakl",
+    "siren": "538466170",
+    "url_website": "https://mirakl.com",
+    "url_logo": "https://img.logo.dev/mirakl.com"
+  },
+  {
+    "name": "ManoMano",
+    "siren": "752979930",
+    "url_website": "https://manomano.fr",
+    "url_logo": "https://img.logo.dev/manomano.fr"
+  },
+  {
+    "name": "Contentsquare",
+    "siren": "539655615",
+    "url_website": "https://contentsquare.com",
+    "url_logo": "https://img.logo.dev/contentsquare.com"
+  },
+  {
+    "name": "Voodoo",
+    "siren": "792497796",
+    "url_website": "https://voodoo.io",
+    "url_logo": "https://img.logo.dev/voodoo.io"
+  },
+  {
+    "name": "Lydia",
+    "siren": "539626863",
+    "url_website": "https://lydia-app.com",
+    "url_logo": "https://img.logo.dev/lydia-app.com"
+  },
+  {
+    "name": "Pennylane",
+    "siren": "881618821",
+    "url_website": "https://pennylane.com",
+    "url_logo": "https://img.logo.dev/pennylane.com"
+  },
+  {
+    "name": "Spendesk",
+    "siren": "821893260",
+    "url_website": "https://spendesk.com",
+    "url_logo": "https://img.logo.dev/spendesk.com"
+  },
+  {
+    "name": "Malt Community",
+    "siren": "791354899",
+    "url_website": "https://malt.fr",
+    "url_logo": "https://img.logo.dev/malt.fr"
+  },
+  {
+    "name": "OpenClassrooms",
+    "siren": "493561363",
+    "url_website": "https://openclassrooms.com",
+    "url_logo": "https://img.logo.dev/openclassrooms.com"
+  },
+  {
+    "name": "Criteo",
+    "siren": "484786413",
+    "url_website": "https://criteo.com",
+    "url_logo": "https://img.logo.dev/criteo.com"
+  },
+  {
+    "name": "Dailymotion",
+    "siren": "483487849",
+    "url_website": "https://dailymotion.com",
+    "url_logo": "https://img.logo.dev/dailymotion.com"
+  },
+  {
+    "name": "Sorare",
+    "siren": "844358291",
+    "url_website": "https://sorare.com",
+    "url_logo": "https://img.logo.dev/sorare.com"
+  },
+  {
+    "name": "Vestiaire Collective",
+    "siren": "517838836",
+    "url_website": "https://vestiairecollective.com",
+    "url_logo": "https://img.logo.dev/vestiairecollective.com"
+  },
+  {
+    "name": "Meero",
+    "siren": "819583717",
+    "url_website": "https://meero.com",
+    "url_logo": "https://img.logo.dev/meero.com"
+  },
+  {
+    "name": "Algolia",
+    "siren": "789721792",
+    "url_website": "https://algolia.com",
+    "url_logo": "https://img.logo.dev/algolia.com"
+  },
+  {
+    "name": "Dataiku",
+    "siren": "790076046",
+    "url_website": "https://dataiku.com",
+    "url_logo": "https://img.logo.dev/dataiku.com"
+  },
+  {
+    "name": "Brevo (Sendinblue)",
+    "siren": "498019298",
+    "url_website": "https://brevo.com",
+    "url_logo": "https://img.logo.dev/brevo.com"
+  },
+  {
+    "name": "Younited Credit",
+    "siren": "517586376",
+    "url_website": "https://younited-credit.com",
+    "url_logo": "https://img.logo.dev/younited-credit.com"
+  },
+  {
+    "name": "Ivalua",
+    "siren": "428800924",
+    "url_website": "https://ivalua.com",
+    "url_logo": "https://img.logo.dev/ivalua.com"
+  },
+  {
+    "name": "Ubisoft",
+    "siren": "347956385",
+    "url_website": "https://ubisoft.com",
+    "url_logo": "https://img.logo.dev/ubisoft.com"
+  },
+  {
+    "name": "Atos",
+    "siren": "542097902",
+    "url_website": "https://atos.net",
+    "url_logo": "https://img.logo.dev/atos.net"
+  },
+  {
+    "name": "Sopra Steria",
+    "siren": "326827508",
+    "url_website": "https://soprasteria.com",
+    "url_logo": "https://img.logo.dev/soprasteria.com"
+  },
+  {
+    "name": "Worldline",
+    "siren": "378901946",
+    "url_website": "https://worldline.com",
+    "url_logo": "https://img.logo.dev/worldline.com"
+  },
+  {
+    "name": "Iliad (Free)",
+    "siren": "342376332",
+    "url_website": "https://iliad.fr",
+    "url_logo": "https://img.logo.dev/iliad.fr"
+  },
+  {
+    "name": "SFR",
+    "siren": "343059564",
+    "url_website": "https://sfr.fr",
+    "url_logo": "https://img.logo.dev/sfr.fr"
+  },
+  {
+    "name": "Bouygues Telecom",
+    "siren": "397633565",
+    "url_website": "https://bouyguestelecom.fr",
+    "url_logo": "https://img.logo.dev/bouyguestelecom.fr"
+  },
+  {
+    "name": "SNCF",
+    "siren": "808332670",
+    "url_website": "https://sncf.com",
+    "url_logo": "https://img.logo.dev/sncf.com"
+  },
+  {
+    "name": "RATP",
+    "siren": "775663438",
+    "url_website": "https://ratp.fr",
+    "url_logo": "https://img.logo.dev/ratp.fr"
+  },
+  {
+    "name": "Air France-KLM",
+    "siren": "552043002",
+    "url_website": "https://airfranceklm.com",
+    "url_logo": "https://img.logo.dev/airfranceklm.com"
+  },
+  {
+    "name": "CMA CGM",
+    "siren": "562024422",
+    "url_website": "https://cma-cgm.com",
+    "url_logo": "https://img.logo.dev/cma-cgm.com"
+  },
+  {
+    "name": "EDF",
+    "siren": "552081317",
+    "url_website": "https://edf.fr",
+    "url_logo": "https://img.logo.dev/edf.fr"
+  },
+  {
+    "name": "La Poste",
+    "siren": "356000000",
+    "url_website": "https://laposte.fr",
+    "url_logo": "https://img.logo.dev/laposte.fr"
+  },
+  {
+    "name": "Auchan",
+    "siren": "410409460",
+    "url_website": "https://auchan-retail.com",
+    "url_logo": "https://img.logo.dev/auchan-retail.com"
+  },
+  {
+    "name": "Decathlon",
+    "siren": "306138900",
+    "url_website": "https://decathlon.fr",
+    "url_logo": "https://img.logo.dev/decathlon.fr"
+  },
+  {
+    "name": "Fnac Darty",
+    "siren": "055800267",
+    "url_website": "https://fnacdarty.com",
+    "url_logo": "https://img.logo.dev/fnacdarty.com"
+  },
+  {
+    "name": "Leroy Merlin",
+    "siren": "384560942",
+    "url_website": "https://leroymerlin.fr",
+    "url_logo": "https://img.logo.dev/leroymerlin.fr"
+  },
+  {
+    "name": "Dassault Aviation",
+    "siren": "712042456",
+    "url_website": "https://dassault-aviation.com",
+    "url_logo": "https://img.logo.dev/dassault-aviation.com"
+  },
+  {
+    "name": "Crédit Mutuel",
+    "siren": "588505503",
+    "url_website": "https://creditmutuel.fr",
+    "url_logo": "https://img.logo.dev/creditmutuel.fr"
+  },
+  {
+    "name": "BPCE",
+    "siren": "493455042",
+    "url_website": "https://groupebpce.com",
+    "url_logo": "https://img.logo.dev/groupebpce.com"
+  }
+]

@@ -5,13 +5,12 @@ Endpoints for student profile.
 from datetime import UTC, datetime
 
 from fastapi import APIRouter, HTTPException, Request, status
-
+from sqlalchemy.dialects.postgresql import insert
 from app.dependencies import CurrentUserDep, DbDep
 from app.models import StudentDaily
 from app.reco import hooks
 from app.schemas.users import UserOut, UserUpdate
 from app.services.profile import _check_new_email, apply_student_profile_update
-from sqlalchemy.dialects.postgresql import insert
 
 router = APIRouter()
 

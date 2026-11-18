@@ -1,14 +1,15 @@
+import csv
+import io
 from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
 import jwt
-from fastapi import APIRouter, Cookie, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Cookie, Depends, HTTPException, Query, Response, status
 from jwt.exceptions import PyJWTError
 from pydantic import BaseModel
 from sqlalchemy import func, select
 
 from app.dependencies import DbDep
-from app.models import ContractType
 from app.models.job import ContractType
 from app.models.student import StudentProfile
 from app.schemas.student_contract_type import OfferPerContractOut
@@ -18,7 +19,6 @@ from ..schemas.company import CompanyOut
 from ..settings import settings
 
 router = APIRouter(prefix="/api/admin", tags=["admin"])
-
 
 class AdminStatsOverviw(BaseModel):
     total_users: int
@@ -139,11 +139,58 @@ def update_admin(
     }
 
 
+def dashboard_csv(data: dict) -> str:
+    output = io.StringIO()
+    writer = csv.writer(output)
+
+    sections = [
+        ("STATS", [data["stats"]]),
+        ("OFFERS PER CONTRACT TYPE", data["offer_per_contract_type"]),
+        ("TOP VIEWED OFFERS", data["rankings"]["viewed_offers"]),
+        ("TOP SAVED OFFERS", data["rankings"]["saved_offers"]),
+        ("TOP COMPANIES", data["rankings"]["companies"]),
+    ]
+
+    for title, rows in sections:
+        writer.writerow([f"# {title}"])
+        if rows:
+            writer.writerow(rows[0].keys())
+            for row in rows:
+                writer.writerow(row.values())
+        writer.writerow([])
+
+    all_campuses = data["all_campuses"]
+    writer.writerow(["# DAILY VISITS"])
+    writer.writerow(["day", "total", *all_campuses])
+    for row in data["daily_visit"]:
+        per_campus = row.get("per_campus") or {}
+        writer.writerow(
+            [row["day"], row["total"], *[per_campus.get(c, 0) for c in all_campuses]]
+        )
+    return output.getvalue()
+
+
+@router.get("/dashboard/analytics/export")
+def export_admin_analytics(
+    db: DbDep,
+    user: Annotated[User, Depends(get_current_admin_staff_user)],
+    campuses: Annotated[list[str] | None, Query()] = None,
+    contract_types: Annotated[list[str] | None, Query()] = None,
+    periods: int = 0,
+):
+    data = update_admin(db, user, campuses, contract_types, periods)
+    csv_content = dashboard_csv(data)
+
+    return Response(
+        content=csv_content,
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": "attachment; filename=dashboard_analytics.csv"},
+    )
+
+
 def get_all_campuses(db: DbDep) -> list[str]:
 
-    return db.scalars(
-        select(StudentDaily.campus).distinct().order_by(StudentDaily.campus)
-    ).all()
+    return db.scalars(select(StudentDaily.campus).distinct().order_by(StudentDaily.campus)).all()
 
 
 def get_daily_visit(db: DbDep, periods: int, campuses: list[str] | None = None):
@@ -310,45 +357,3 @@ def get_top_companies(db: DbDep, periods: int):
             JobOffer.created_at >= datetime.now(UTC) - timedelta(days=periods)
         )
     return [dict(row) for row in db.execute(stmt).mappings()]
-
-
-def get_pending_offer(db: DbDep, offer_id: int) -> JobOffer:
-    offer = db.execute(
-        select(JobOffer).where(JobOffer.id == offer_id).with_for_update()
-    ).scalar_one_or_none()  # with pour eviter la concurrence
-    if offer is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Offer not found",
-        )
-    if offer.is_confirmed or not offer.active:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="Offer already reviewed or closed",
-        )
-    return offer
-
-
-@router.post("/offers/{offer_id}/accept")
-def accept_offer(
-    offer_id: int,
-    user: Annotated[User, Depends(get_current_admin_staff_user)],
-    db: DbDep,
-):
-    offer = get_pending_offer(db, offer_id)
-    offer.is_confirmed = True
-    db.commit()
-
-
-@router.post("/offers/{offer_id}/reject")
-def reject_offer(
-    offer_id: int,
-    user: Annotated[User, Depends(get_current_admin_staff_user)],
-    db: DbDep,
-):
-    offer = get_pending_offer(db, offer_id)
-    offer.active = False
-    offer.closed_at = datetime.now(
-        UTC
-    )  # on garde en archive pour l'instant les offres, on supprime si pas d'utilisation
-    db.commit()
