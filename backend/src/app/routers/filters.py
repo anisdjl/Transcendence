@@ -127,10 +127,12 @@ def get_offers_admin(
     filters: Annotated[JobOffersFilters, Depends()],
     user: Annotated[User, Depends(get_current_admin_staff_user)],
     db: Annotated[Session, Depends(get_db)],
+    mode: Literal["pending", "archived"] = Query(default="pending"),
 ):
-    stmt = select(JobOffer).where(
-        JobOffer.is_confirmed == False, JobOffer.active == True
-    )
+    if mode == "archived":
+        stmt = select(JobOffer).where(JobOffer.active.is_(False))
+    else:
+        stmt = select(JobOffer).where( JobOffer.active.is_(True),JobOffer.is_confirmed.is_(False))
 
     if filters.q:
         term = f"%{filters.q}"

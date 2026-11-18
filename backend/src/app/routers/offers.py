@@ -75,7 +75,7 @@ def get_offers(
     experience_ids: Annotated[list[int] | None, Query()] = None,
 ):
     student = current_user.student_profile
-    stmt = select(JobOffer).join(Company).where(JobOffer.is_confirmed == True)
+    stmt = (select(JobOffer).join(Company).where(JobOffer.is_confirmed.is_(True), JobOffer.active.is_(True)))
 
     if student is not None:
         masked_offer_ids = select(StudentOfferInteraction.job_offer_id).where(
@@ -408,7 +408,7 @@ def get_job_offer_by_id(
     db: Annotated[Session, Depends(get_db)],
     current_user: Annotated[User, Depends(get_current_user)],
 ) -> JobOfferOutStudentDetails:
-    if current_user.student_profile is None:
+    if current_user.student_profile is None and current_user.role not in ("staff", "admin"):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Only students can get an offer",
@@ -419,20 +419,21 @@ def get_job_offer_by_id(
             status_code=status.HTTP_404_NOT_FOUND, detail="Offer not found"
         )
 
-    interaction = db.scalar(
-        select(StudentOfferInteraction).where(
-            StudentOfferInteraction.student_id == current_user.student_profile.id,
-            StudentOfferInteraction.job_offer_id == offer_id,
+    if current_user.student_profile is not None:
+        interaction = db.scalar(
+            select(StudentOfferInteraction).where(
+                StudentOfferInteraction.student_id == current_user.student_profile.id,
+                StudentOfferInteraction.job_offer_id == offer_id,
+            )
         )
-    )
+        
+        if interaction is not None:
+            is_saved = interaction.saved_at is not None
+            applied_at = interaction.applied_at
 
     is_saved = False
     applied_at = None
-
-    if interaction is not None:
-        is_saved = interaction.saved_at is not None
-        applied_at = interaction.applied_at
-
+    
     data = JobOfferOut.model_validate(job_offer).model_dump()
 
     return JobOfferOutStudentDetails(

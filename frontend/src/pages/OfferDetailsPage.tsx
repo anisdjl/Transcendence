@@ -16,6 +16,7 @@ import { useTranslation } from "react-i18next";
 import { useAuth } from "../contexts/AuthContext";
 
 import JobCard from "../components/JobCard";
+import Logo from "../components/Logo";
 import ApplicationConfirmModal from "../components/ApplicationConfirmModal";
 import type { JobOfferStudent, JobOfferStudentDetail } from "../types/jobOffer";
 
@@ -566,16 +567,7 @@ export default function OfferDetailsPage()
             </header>
 
             <div className="flex min-w-0 items-center gap-3">
-                {offer.company.url_logo ? (
-                    <img src={offer.company.url_logo} alt="" className="size-7 shrink-0 rounded object-contain"/>
-                ) : (
-                    <span aria-hidden="true"
-                        className="flex size-7 shrink-0 items-center justify-center rounded bg-tint text-xs font-medium text-accent">
-                        {offer.company.name.trim().slice(0,1)}
-                    </span>
-                )
-                }
-
+                <Logo name={offer.company.name} url_logo={offer.company.url_logo} />
                 <p className="min-w-0 text-[22px] font-semibold leading-[31px] [overflow-wrap:anywhere]">
                     {offer.company.name}
                 </p>
