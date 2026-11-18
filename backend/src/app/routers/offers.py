@@ -75,15 +75,13 @@ def get_offers(
     experience_ids: Annotated[list[int] | None, Query()] = None,
 ):
     student = current_user.student_profile
-    stmt = select(JobOffer).join(Company).where(JobOffer.is_confirmed == True)
+    stmt = (select(JobOffer).join(Company).where(JobOffer.is_confirmed.is_(True), JobOffer.active.is_(True)))
 
     if student is not None:
-        masked_offer_ids = select(
-            StudentOfferInteraction.job_offer_id
-            ).where(
-                StudentOfferInteraction.student_id == student.id,
-                StudentOfferInteraction.masked_at.is_not(None),
-            )
+        masked_offer_ids = select(StudentOfferInteraction.job_offer_id).where(
+            StudentOfferInteraction.student_id == student.id,
+            StudentOfferInteraction.masked_at.is_not(None),
+        )
         stmt = stmt.where(JobOffer.id.not_in(masked_offer_ids))
 
     if filters.q and filters.q.strip():
@@ -171,7 +169,7 @@ def get_offers(
 
 # GET - saved offers
 @router.get("/saved", response_model=PageResponse[JobOfferOut])
-@limiter.limit("10/minute")
+# @limiter.limit("10/minute")
 def get_saved_offers(
     request: Request,
     db: Annotated[Session, Depends(get_db)],
@@ -239,7 +237,7 @@ def get_saved_offers(
 
 
 @router.get("/applied", response_model=PageResponse[JobOfferOutStudentDetails])
-@limiter.limit("10/minute")
+# @limiter.limit("10/minute")
 def get_applied_offers(
     request: Request,
     db: Annotated[Session, Depends(get_db)],
@@ -319,7 +317,7 @@ def get_applied_offers(
 
 # GET - recommended offers
 @router.get("/recommended", response_model=PageResponse[JobOfferOut])
-@limiter.limit("10/minute")
+# @limiter.limit("10/minute")
 def get_recommended_offers(
     request: Request,
     db: Annotated[Session, Depends(get_db)],
@@ -353,7 +351,7 @@ def get_recommended_offers(
 @router.get(
     "/{offer_id}/similar-offers", response_model=PageResponse[JobOfferOutStudent]
 )
-@limiter.limit("10/minute")
+# @limiter.limit("10/minute")
 def get_similar_offers(
     request: Request,
     offer_id: int,
@@ -403,14 +401,14 @@ def get_similar_offers(
 
 
 @router.get("/{offer_id}")
-@limiter.limit("10/minute")
+# @limiter.limit("10/minute")
 def get_job_offer_by_id(
     request: Request,
     offer_id: int,
     db: Annotated[Session, Depends(get_db)],
     current_user: Annotated[User, Depends(get_current_user)],
 ) -> JobOfferOutStudentDetails:
-    if current_user.student_profile is None:
+    if current_user.student_profile is None and current_user.role not in ("staff", "admin"):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Only students can get an offer",
@@ -421,20 +419,21 @@ def get_job_offer_by_id(
             status_code=status.HTTP_404_NOT_FOUND, detail="Offer not found"
         )
 
-    interaction = db.scalar(
-        select(StudentOfferInteraction).where(
-            StudentOfferInteraction.student_id == current_user.student_profile.id,
-            StudentOfferInteraction.job_offer_id == offer_id,
+    if current_user.student_profile is not None:
+        interaction = db.scalar(
+            select(StudentOfferInteraction).where(
+                StudentOfferInteraction.student_id == current_user.student_profile.id,
+                StudentOfferInteraction.job_offer_id == offer_id,
+            )
         )
-    )
+        
+        if interaction is not None:
+            is_saved = interaction.saved_at is not None
+            applied_at = interaction.applied_at
 
     is_saved = False
     applied_at = None
-
-    if interaction is not None:
-        is_saved = interaction.saved_at is not None
-        applied_at = interaction.applied_at
-
+    
     data = JobOfferOut.model_validate(job_offer).model_dump()
 
     return JobOfferOutStudentDetails(
@@ -522,7 +521,7 @@ def _load_offer_references(db: Session, offer: JobOfferIn) -> dict:
 
 
 @router.post("/", response_model=JobOfferOut, status_code=status.HTTP_201_CREATED)
-@limiter.limit("10/minute")
+# @limiter.limit("10/minute")
 def create_job_offer(
     offer: JobOfferIn,
     db: Annotated[Session, Depends(get_db)],

@@ -18,6 +18,7 @@ import { pageHandle } from "./pageTitles";
 import type { PageTitleKey } from "./pageTitles";
 import OfferDetailsPage from "../pages/OfferDetailsPage";
 import LoginPage from "../pages/LoginPage";
+import RegisterPage from "../pages/RegisterPage";
 import RequireAuth from "../components/RequireAuth";
 import ProfilePage from "../pages/ProfilePage";
 import AuthCallbackPage from "../pages/AuthCallbackPage";
@@ -28,6 +29,8 @@ import SavedOffersPage from "../pages/SavedOffersPage";
 import CreateAdminPage from "../pages/CreateAdmin";
 import ApplicationsPage from "../pages/ApplicationsPage";
 import Rtfm from "../pages/Rtfm";
+import FriendsPage from "../pages/FriendsPage";
+import StudentProfilePage from "../pages/StudentProfilePage";
 
 
 type PagePlaceholderProps = {
@@ -55,31 +58,36 @@ function PagePlaceholder({titleKey}: PagePlaceholderProps)
 
 export const router = createBrowserRouter([
     {
-        path: "/",
-        element: <App />,
+        path: "/login",
+        element: <LoginPage />,
+        handle: pageHandle("pages.login"),
+    },
+    {
+        path: "/register",
+        element: <RegisterPage />,
+        handle: pageHandle("pages.register"),
+    },
+    {
+        path: "/auth/callback",
+        element: <AuthCallbackPage />,
+        handle: pageHandle("pages.login"),
+    },
+    {
+        element: <RequireAuth />,
         children: [
             {
-                index: true,
-                element: <Navigate to="/offers" replace />,
-            },
-            {
-                path: "offers",
-                element: <OffersPage />,
-                handle: pageHandle("pages.offers"),
-            },
-            {
-                path: "login",
-                element: <LoginPage />,
-                handle: pageHandle("pages.login"),
-            },
-            {
-                path: "auth/callback",
-                element: <AuthCallbackPage />,
-                handle: pageHandle("pages.login"),
-            },
-            {
-                element: <RequireAuth />,
+                path: "/",
+                element: <App />,
                 children: [
+                    {
+                        index: true,
+                        element: <Navigate to="/offers" replace />,
+                    },
+                    {
+                        path: "offers",
+                        element: <OffersPage />,
+                        handle: pageHandle("pages.offers"),
+                    },
                     {
                         path: "offers/:offerId",
                         element: <OfferDetailsPage />,
@@ -101,6 +109,16 @@ export const router = createBrowserRouter([
                         handle: pageHandle("pages.profile"),
                     },
                     {
+                        path: "friends",
+                        element: <FriendsPage />,
+                        handle: pageHandle("pages.friends"),
+                    },
+                    {
+                        path: "students/:studentId",
+                        element: <StudentProfilePage />,
+                        handle: pageHandle("pages.studentProfile"),
+                    },
+                    {
                         path: "submit",
                         element: <PagePlaceholder titleKey="pages.submit" />,
                         handle: pageHandle("pages.submit"),
@@ -110,32 +128,32 @@ export const router = createBrowserRouter([
                         element: <Rtfm />,
                         handle: pageHandle("pages.resources"),
                     },
+                    {
+                        path: "admin/create",
+                        element: <CreateAdminPage />,
+                    },
+                    {
+                        path: "admin/pending-offers",
+                        element: <PendingPage />,
+                        handle: pageHandle("pages.pendingOffers"),
+                    },
+                    {
+                        path: "admin/students",
+                        element: <PagePlaceholder titleKey="pages.students" />,
+                        handle: pageHandle("pages.students"),
+                    },
+                    {
+                        path: "admin/analytics",
+                        element: <DataPage />,
+                        handle: pageHandle("pages.analytics"),
+                    },
+                    {
+                        path: "*",
+                        element: <PagePlaceholder titleKey="pages.notFound" />,
+                        handle: pageHandle("pages.notFound"),
+                    },
                 ],
             },
-            {
-                path: "admin/create",
-                element: <CreateAdminPage />,
-            },
-			{
-				path: "admin/pending-offers",
-				element: <PendingPage />,
-				handle: pageHandle("pages.pendingOffers"),
-			},
-			{
-				path: "admin/students",
-				element: <PagePlaceholder titleKey="pages.students" />,
-				handle: pageHandle("pages.students"),
-			},
-			{
-				path: "admin/analytics",
-				element: <DataPage />,
-				handle: pageHandle("pages.analytics"),
-			},
-            {
-                path: "*",
-                element: <PagePlaceholder titleKey="pages.notFound" />,
-                handle: pageHandle("pages.notFound"),
-            },
-        ]
-    }
+        ],
+    },
 ]);

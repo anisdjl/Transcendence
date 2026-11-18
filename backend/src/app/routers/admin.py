@@ -1,3 +1,5 @@
+import csv
+import io
 from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
@@ -12,7 +14,6 @@ from pydantic import BaseModel
 from sqlalchemy import func, select
 
 from app.dependencies import DbDep
-from app.models import ContractType
 from app.models.job import ContractType
 from app.models.student import StudentProfile
 from app.schemas.student_contract_type import OfferPerContractOut
@@ -22,7 +23,6 @@ from ..schemas.company import CompanyOut
 from ..settings import settings
 
 router = APIRouter(prefix="/api/admin", tags=["admin"])
-
 
 class AdminStatsOverviw(BaseModel):
     total_users: int
@@ -206,9 +206,7 @@ def export_admin_analytics_csv(
     return Response(
         content=csv_content,
         media_type="text/csv; charset=utf-8",
-        headers={
-            "Content-Disposition": "attachment; filename=dashboard_analytics.csv"
-        },
+        headers={"Content-Disposition": "attachment; filename=dashboard_analytics.csv"},
     )
 
 def dashboard_json(data: dict) -> str:
@@ -236,9 +234,7 @@ def export_admin_analytics_json(
 
 def get_all_campuses(db: DbDep) -> list[str]:
 
-    return db.scalars(
-        select(StudentDaily.campus).distinct().order_by(StudentDaily.campus)
-    ).all()
+    return db.scalars(select(StudentDaily.campus).distinct().order_by(StudentDaily.campus)).all()
 
 
 def get_daily_visit(db: DbDep, periods: int, campuses: list[str] | None = None):
@@ -405,45 +401,3 @@ def get_top_companies(db: DbDep, periods: int):
             JobOffer.created_at >= datetime.now(UTC) - timedelta(days=periods)
         )
     return [dict(row) for row in db.execute(stmt).mappings()]
-
-
-def get_pending_offer(db: DbDep, offer_id: int) -> JobOffer:
-    offer = db.execute(
-        select(JobOffer).where(JobOffer.id == offer_id).with_for_update()
-    ).scalar_one_or_none()  # with pour eviter la concurrence
-    if offer is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Offer not found",
-        )
-    if offer.is_confirmed or not offer.active:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="Offer already reviewed or closed",
-        )
-    return offer
-
-
-@router.post("/offers/{offer_id}/accept")
-def accept_offer(
-    offer_id: int,
-    user: Annotated[User, Depends(get_current_admin_staff_user)],
-    db: DbDep,
-):
-    offer = get_pending_offer(db, offer_id)
-    offer.is_confirmed = True
-    db.commit()
-
-
-@router.post("/offers/{offer_id}/reject")
-def reject_offer(
-    offer_id: int,
-    user: Annotated[User, Depends(get_current_admin_staff_user)],
-    db: DbDep,
-):
-    offer = get_pending_offer(db, offer_id)
-    offer.active = False
-    offer.closed_at = datetime.now(
-        UTC
-    )  # on garde en archive pour l'instant les offres, on supprime si pas d'utilisation
-    db.commit()

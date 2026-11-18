@@ -76,4 +76,4 @@ re: down all
 # Warning: delete the volumes
 reset: fclean all
 
-.PHONY: all up secrets down build logs lint format clean fclean re reset test test-db test-db-down test-auth test-cov up down build logs
+.PHONY: all up secrets down build logs lint format clean fclean re reset test test-db test-db-down test-auth test-cov up down build logs seed-dashboard

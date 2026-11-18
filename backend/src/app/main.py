@@ -18,14 +18,17 @@ from .routers import (
     activity,
     admin,
     auth,
+    companies,
     filters,
     friendship,
     interaction,
     offers,
+    offers_management,
     password,
     profile,
     profile_picture,
     rgpd,
+    students,
     users,
 )
 
@@ -37,6 +40,9 @@ try:
 except Exception:
     print("IMPORT ERROR")
 
+class DummyMLModel:
+    def encode(self, text):
+        return [0.0] * 384
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -48,10 +54,18 @@ async def lifespan(app: FastAPI):
     The ML model is loaded only once.
     """
     await create_default_staff()
+    companies.seed_companies()
     # app.state.ml_model = SentenceTransformer(_MODEL_NAME)
+    app.state.ml_model = DummyMLModel()
     yield
-    # del app.state.ml_model
+    del app.state.ml_model
 
+# app = FastAPI( a mettre pour la correction
+#     docs_url=None,
+#     redoc_url=None,
+#     openapi_url=None,  # coupe aussi le schéma JSON brut
+#     lifespan=lifespan,
+# )
 
 app = FastAPI(redirect_slashes=True, lifespan=lifespan)
 app.state.limiter = limiter
@@ -70,11 +84,14 @@ app.include_router(auth.router)
 app.include_router(users.router)
 app.include_router(password.router)
 app.include_router(admin.router)
+app.include_router(offers_management.router)
 app.include_router(rgpd.router)
 app.include_router(interaction.router)
 app.include_router(profile.router)
 app.include_router(offers.router)
 app.include_router(filters.router)
 app.include_router(friendship.router)
+app.include_router(students.router)
 app.include_router(activity.router)
 app.include_router(profile_picture.router)
+app.include_router(companies.router)
