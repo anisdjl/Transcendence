@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/27 14:46:46 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/18 00:37:05 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/18 12:10:56 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -515,9 +515,9 @@ export default function ProfilePage()
                         </h2>
 
                         <button type="button" onClick={handleLogout} disabled={isLoggingOut}
-                            className="mt-4 min-h-11 w-full rounded border border-outline bg-surface px-4 py-2 text-sm font-medium text-ink
-                                enabled:hover:bg-subtle disabled:cursor-wait disabled:opacity-60
-                                focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                            className="mt-4 min-h-11 w-full rounded border border-red-700 bg-red-700 px-4 py-2 text-sm font-medium text-white
+                                enabled:hover:border-red-800 enabled:hover:bg-red-800 disabled:cursor-wait disabled:opacity-60
+                                focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
                         >
                             {t(isLoggingOut ? "login.loggingOut" : "login.logout")}
                         </button>
