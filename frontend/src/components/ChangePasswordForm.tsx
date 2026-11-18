@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/17 23:45:23 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/18 10:31:53 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/18 11:23:03 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -40,7 +40,83 @@ export default function ChangePasswordForm()
 
         const form = event.currentTarget;
         const formData = new FormData(form);
+
+        const currentPassword = String(formData.get("current_password") ?? "");
+        const newPassword = String(formData.get("new_password") ?? "");
+        const confirmation = String(formData.get("confirmation") ?? "");
+
+        if (newPassword !== confirmation)
+        {
+            setErrorKey("profilePassword.mismatch");
+            return ;
+        }
+
+        if (newPassword === currentPassword)
+        {
+            setErrorKey("profilePassword.samePassword");
+            return ;
+        }
+
+        setIsSubmitting(true);
+
+        try {
+            const response = await fetch("/api/profile/password", {
+                method: "PATCH",
+                credentials: "same-origin",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    current_password: currentPassword,
+                    new_password: newPassword,
+                }),
+            });
+
+            if (response.status === 401)
+            {
+                clearSession();
+                return ;
+            }
+
+            if (response.status === 400)
+            {
+                const data = await response.json();
+                
+                if (data.detail === "Invalid current password")
+                    setErrorKey("profilePassword.wrongCurrent");
+                else if (data.detail === "New password must be different from current password")
+                    setErrorKey("profilePassword.samePassword");
+                else
+                    setErrorKey("profilePassword.invalidPassword");
+
+                return ;
+            }
+
+            if (response.status === 422)
+            {
+                setErrorKey("profilePassword.invalidPassword");
+                return ;
+            }
+
+            if (!response.ok)
+            {
+                setErrorKey("profilePassword.failed");
+                return ;
+            }
+
+            form.reset();
+            setSaved(true);
+        }
+        catch {
+            setErrorKey("profilePassword.failed");
+        }
+        finally {
+            setIsSubmitting(false);
+        }
     }
+
+    if (!user)
+        return null;
 
     return (
         <section className="min-w-0 rounded-md border border-outline bg-surface p-5 sm:p-6">
@@ -70,7 +146,7 @@ export default function ChangePasswordForm()
                                 {t("profilePassword.new")}
                             </label>
 
-                            <input id="new-password" name="new-password" type="new-password" required className={inputClass} />
+                            <input id="new-password" name="new_password" type="password" required className={inputClass} />
                             
                             <p id="password-rules" className="mt-2 text-sm text-muted">
                                 {t("profilePassword.rules")}
