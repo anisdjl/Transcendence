@@ -7,6 +7,7 @@ import StatCard from "../../components/analytics/StatCard";
 import DailyBarChart from "../../components/analytics/DailybarChart";
 import FilterBar from "../../components/analytics/FilterBar";
 import type { AnalyticsFilters } from "../../components/analytics/FilterBar"
+import ExportDataButton from "../../components/analytics/ExportDataButton";
 
 export default function DataPage() 
 {
@@ -18,7 +19,7 @@ export default function DataPage()
     contractTypes: [],
   });
   const [loadFailed, setLoadFailed] = useState(false);
-  
+  const [ParamsStr, setParamsStr] = useState<string | null>(null);
   useEffect(() =>
   {
     async function getData() 
@@ -30,7 +31,8 @@ export default function DataPage()
         filters.campus.forEach((campus) => params.append("campuses", campus));
       if (filters.contractTypes.length > 0)
         filters.contractTypes.forEach((contractType) => params.append("contract_types", contractType));
-      const response = await fetch(`/api/admin/dashboard/analytics?${params.toString()}`,
+      setParamsStr(params.toString())
+      const response = await fetch(`/api/admin/dashboard/analytics?${ParamsStr}`,
       {
         method: "GET",
         credentials: "same-origin"
@@ -53,7 +55,7 @@ export default function DataPage()
   if (loadFailed) 
     return (<main>
         <p role="alert">{t("analyticsUi.loadError")}</p>;
-      </main>
+      </main>  
     );
   if (data === null) 
     return (<main>
@@ -66,12 +68,7 @@ export default function DataPage()
           <h1 className="text-[32px] leading-[45px] font-semibold">
             {t("pages.analytics")}
         </h1>
-        
-             <button type="button" className="inline-flex min-h-15 w-full items-center justify-center rounded bg-primary px-3 py-2 text-sm leading-5 font-medium text-white
-                            focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:w-[250px]">
-                    {t("analyticsUi.exportData")}
-                    {/* ON FERA ICI LE FETCH POUR LES RECHERCHES SAUVEGARDEES */}
-            </button>
+          <ExportDataButton filters={ParamsStr} />
       </header>  
     <FilterBar filters={filters} campuses={data.all_campuses} trigger={setFilters} ></FilterBar>
     <div className="flex flex-col gap-4 mb-8">

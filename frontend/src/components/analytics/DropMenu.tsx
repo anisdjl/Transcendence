@@ -2,16 +2,17 @@ import { Check, ChevronDown } from "lucide-react";
 import { useEffect, useRef } from "react";
 
 type DropMenuProps<Value extends string | number> = {
-  value: Value;
-  options: readonly { value: Value; name: string | number }[];
+  value?: Value;
+  title?: string;
+  options: { value: Value; name: string | number }[];
   Trigger: (value: Value) => void;
 };
 
-export default function DropMenu<Value extends string | number>({value, options, Trigger}: DropMenuProps<Value>)
+export default function DropMenu<Value extends string | number>({value, title, options, Trigger}: DropMenuProps<Value>)
 {
   const detailsRef = useRef<HTMLDetailsElement>(null);
   const triggerRef = useRef<HTMLElement>(null);
-  const selectedName = String(options.find((option) => option.value === value)?.name ?? value);
+  const selectedName = title ?? String(options.find((option) => option.value === value)?.name ?? value ?? "");
 
   useEffect(() => {
     const details = detailsRef.current;

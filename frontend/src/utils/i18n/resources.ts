@@ -135,6 +135,10 @@ export const resources = {
       analyticsUi: {
         activeOffers: "Offres actives",
         exportData: "Exporter les données",
+        exportCsv: "Télécharger en CSV",
+        exportJson: "Télécharger en JSON",
+        exporting: "Export en cours…",
+        exportError: "Impossible d’exporter les données. Réessaie.",
         totalOffers: "Total des offres",
         periodVisitTotal: "Total des visites",
         dailyVisitTotal: "Total des visites du jour · {{total}}",
@@ -469,6 +473,10 @@ export const resources = {
       analyticsUi: {
         activeOffers: "Active offers",
         exportData: "Export data",
+        exportCsv: "Download CSV",
+        exportJson: "Download JSON",
+        exporting: "Exporting…",
+        exportError: "Unable to export data. Please try again.",
         totalOffers: "Total offers",
         periodVisitTotal: "Total visits",
         dailyVisitTotal: "Total visits for the day · {{total}}",
@@ -803,6 +811,10 @@ export const resources = {
       analyticsUi: {
         activeOffers: "Ofertas activas",
         exportData: "Exportar datos",
+        exportCsv: "Descargar CSV",
+        exportJson: "Descargar JSON",
+        exporting: "Exportando…",
+        exportError: "No se pudieron exportar los datos. Inténtalo de nuevo.",
         totalOffers: "Total de ofertas",
         periodVisitTotal: "Total de visitas",
         dailyVisitTotal: "Total de visitas del día · {{total}}",
