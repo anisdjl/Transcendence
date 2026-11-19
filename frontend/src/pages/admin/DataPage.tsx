@@ -19,7 +19,7 @@ export default function DataPage()
     contractTypes: [],
   });
   const [loadFailed, setLoadFailed] = useState(false);
-  const [ParamsStr, setParamsStr] = useState<string | null>(null);
+  const [ParamsStr, setParamsStr] = useState<string>("");
   useEffect(() =>
   {
     async function getData() 
@@ -32,7 +32,7 @@ export default function DataPage()
       if (filters.contractTypes.length > 0)
         filters.contractTypes.forEach((contractType) => params.append("contract_types", contractType));
       setParamsStr(params.toString())
-      const response = await fetch(`/api/admin/dashboard/analytics?${ParamsStr}`,
+      const response = await fetch(`/api/admin/dashboard/analytics?${params.toString()}`,
       {
         method: "GET",
         credentials: "same-origin"
