@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/27 14:46:46 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/18 12:15:30 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/19 16:13:44 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,6 +15,7 @@ import { useState } from "react";
 import { useAuth } from "../contexts/AuthContext";
 import ChangePasswordForm from "../components/ChangePasswordForm";
 import TwoFactorSettings from "../components/TwoFactorSettings";
+import ProfilePictureForm from "../components/ProfilePictureForm";
 
 import type { FormEvent } from "react";
 
@@ -252,6 +253,8 @@ export default function ProfilePage()
                         {profile.bio}
                     </p>
                 )}
+
+                {isEditing && <ProfilePictureForm />}
 
                 {!isEditing && (
                     <div className="mt-6 flex justify-end">

@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/09 18:40:10 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/18 12:16:31 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/19 16:06:46 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -409,6 +409,20 @@ export const resources = {
         refreshFailed: "La modification a réussi, mais le profil n’a pas pu être actualisé. Recharge la page.",
         reload: "Recharger la page",
       },
+      profilePicture: {
+        title: "Photo de profil",
+        choose: "Choisir une photo",
+        hint: "PNG ou JPEG, 5 Mo maximum.",
+        upload: "Enregistrer la photo",
+        remove: "Supprimer la photo",
+        loading: "Veuillez patienter…",
+        uploaded: "Ta photo de profil a été mise à jour.",
+        deleted: "Ta photo de profil a été supprimée.",
+        invalidFile: "Choisis une image PNG ou JPEG valide.",
+        tooLarge: "Le fichier est trop volumineux. Choisis une image de 5 Mo maximum.",
+        failed: "L’opération n’a pas pu être confirmée. Recharge le profil pour vérifier avant de réessayer.",
+        refreshFailed: "La modification a réussi, mais le profil n’a pas pu être actualisé. Recharge la page.",
+      },
     },
   },
 
@@ -809,6 +823,20 @@ export const resources = {
         stateChanged: "The configuration has changed. Reload your profile before continuing.",
         refreshFailed: "The change succeeded, but your profile could not be refreshed. Reload the page.",
         reload: "Reload page",
+      },
+      profilePicture: {
+        title: "Profile picture",
+        choose: "Choose a picture",
+        hint: "PNG or JPEG, up to 5 MiB.",
+        upload: "Save picture",
+        remove: "Remove picture",
+        loading: "Please wait…",
+        uploaded: "Your profile picture has been updated.",
+        deleted: "Your profile picture has been removed.",
+        invalidFile: "Choose a valid PNG or JPEG image.",
+        tooLarge: "The file is too large. Choose an image no larger than 5 MiB.",
+        failed: "The operation could not be confirmed. Reload your profile to check before trying again.",
+        refreshFailed: "The change succeeded, but your profile could not be refreshed. Reload the page.",
       },
     },
   },
@@ -1211,6 +1239,20 @@ export const resources = {
         refreshFailed: "El cambio se ha realizado, pero no se ha podido actualizar el perfil. Recarga la página.",
         reload: "Recargar la página",
     },
+    profilePicture: {
+        title: "Foto de perfil",
+        choose: "Seleccionar una foto",
+        hint: "PNG o JPEG, máximo 5 MiB.",
+        upload: "Guardar la foto",
+        remove: "Eliminar la foto",
+        loading: "Espera un momento…",
+        uploaded: "Tu foto de perfil se ha actualizado.",
+        deleted: "Tu foto de perfil se ha eliminado.",
+        invalidFile: "Selecciona una imagen PNG o JPEG válida.",
+        tooLarge: "El archivo es demasiado grande. Selecciona una imagen de hasta 5 MiB.",
+        failed: "No se ha podido confirmar la operación. Recarga el perfil para comprobarlo antes de volver a intentarlo.",
+        refreshFailed: "El cambio se ha realizado, pero no se ha podido actualizar el perfil. Recarga la página.",
+      },
     },
   },
 };
