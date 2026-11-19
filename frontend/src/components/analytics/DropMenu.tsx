@@ -4,11 +4,12 @@ import { useEffect, useRef } from "react";
 type DropMenuProps<Value extends string | number> = {
   value?: Value;
   title?: string;
+  variant?: "default" | "export";
   options: { value: Value; name: string | number }[];
   Trigger: (value: Value) => void;
 };
 
-export default function DropMenu<Value extends string | number>({value, title, options, Trigger}: DropMenuProps<Value>)
+export default function DropMenu<Value extends string | number>({value, title, variant = "default", options, Trigger}: DropMenuProps<Value>)
 {
   const detailsRef = useRef<HTMLDetailsElement>(null);
   const triggerRef = useRef<HTMLElement>(null);
@@ -48,9 +49,17 @@ export default function DropMenu<Value extends string | number>({value, title, o
             closeMenu();
           }}}>
 
-        <summary ref={triggerRef} aria-label={selectedName} className={`flex min-h-10 cursor-pointer list-none items-center justify-between gap-2 rounded border border-outline bg-surface px-3 py-2 text-sm text-ink hover:bg-subtle [&::-webkit-details-marker]:hidden `}>
+        <summary
+          ref={triggerRef}
+          aria-label={selectedName}
+          className={`flex cursor-pointer list-none items-center gap-2 rounded px-3 py-2 text-sm [&::-webkit-details-marker]:hidden ${
+            variant === "export"
+              ? "min-h-15 justify-center bg-primary leading-5 font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              : "min-h-10 justify-between border border-outline bg-surface text-ink hover:bg-subtle"
+          }`}
+        >
           <span>{selectedName}</span>
-          <ChevronDown className="size-4 shrink-0 text-muted group-open:rotate-180" />
+          <ChevronDown aria-hidden="true" className={`size-4 shrink-0 group-open:rotate-180 ${variant === "primary" ? "text-white" : "text-muted"}`} />
         </summary>
 
         <div className="absolute inset-x-0 top-full z-20 mt-1 rounded-md border border-outline bg-surface p-1 shadow-lg" >

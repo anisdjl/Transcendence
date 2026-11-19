@@ -1,5 +1,4 @@
-import { ChevronDown, Download, LoaderCircle } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import DropMenu from "./DropMenu";
 type ExportDataButtonProps = {
@@ -50,6 +49,7 @@ export default function ExportDataButton({ filters }: ExportDataButtonProps)
     <>
         <div className="w-full sm:w-[250px]">
           <DropMenu<"csv" | "json">
+          variant="export"
           title={t(exporting ? "analyticsUi.exporting" : "analyticsUi.exportData")}
           options={[
             { value: "csv", name: t("analyticsUi.exportCsv") },
