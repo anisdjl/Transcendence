@@ -161,7 +161,7 @@ export default function CreateOffer() {
         e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
     ) => {
         const target = e.target;
-        const name = EventTarget.name;
+        const name = target.name;
         const value =
             target.type === "checkbox" ? (target as HTMLInputElement).checked : target.value;
 
@@ -180,7 +180,7 @@ export default function CreateOffer() {
     };
 
     const handleAddSkill = (skillIdStr: string) => {
-        const skillId = Number(skillIdstr);
+        const skillId = Number(skillIdStr);
         if (!skillId) return;
 
         if (formData.skills.some((s) => s.id === skillId)) return;
