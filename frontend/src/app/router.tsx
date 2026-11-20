@@ -31,6 +31,7 @@ import ApplicationsPage from "../pages/ApplicationsPage";
 import Rtfm from "../pages/Rtfm";
 import FriendsPage from "../pages/FriendsPage";
 import StudentProfilePage from "../pages/StudentProfilePage";
+import Cgu from "../pages/Cgu";
 
 
 type PagePlaceholderProps = {
@@ -71,6 +72,10 @@ export const router = createBrowserRouter([
         path: "/auth/callback",
         element: <AuthCallbackPage />,
         handle: pageHandle("pages.login"),
+    },
+    {
+        path: "/CGU",
+        element: <Cgu />,
     },
     {
         element: <RequireAuth />,

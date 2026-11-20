@@ -13,6 +13,7 @@
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import { resources } from "./resources";
+import { cgu } from "./cgu";
 
 export const languages = [
     {code:"fr", label:"FR", name:"Français"},
@@ -52,7 +53,13 @@ function syncLanguage(language : string)
 i18n.on("languageChanged", syncLanguage);
 
 export const i18nReady = i18n.use(initReactI18next).init({
-    resources, 
+    resources:{
+      fr: { ...resources.fr, cgu: cgu.fr },
+      en: { ...resources.en, cgu: cgu.en },
+      es: { ...resources.es, cgu: cgu.es },
+    },
+    ns: ["translation", "cgu"],
+    defaultNS: "translation",
     lng: getInitialLanguage(), 
     fallbackLng: "en",
     supportedLngs: languages.map((language) => language.code),
