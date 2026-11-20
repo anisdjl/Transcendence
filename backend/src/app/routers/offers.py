@@ -521,7 +521,7 @@ def _load_offer_references(db: Session, offer: JobOfferIn) -> dict:
 
 
 @router.post("/", response_model=JobOfferOut, status_code=status.HTTP_201_CREATED)
-# @limiter.limit("10/minute")
+@limiter.limit("10/minute")
 def create_job_offer(
     offer: JobOfferIn,
     db: Annotated[Session, Depends(get_db)],
