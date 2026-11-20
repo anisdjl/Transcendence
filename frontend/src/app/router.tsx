@@ -32,6 +32,7 @@ import Rtfm from "../pages/Rtfm";
 import FriendsPage from "../pages/FriendsPage";
 import StudentProfilePage from "../pages/StudentProfilePage";
 import Cgu from "../pages/Cgu";
+import Policy from "../pages/Policy";
 
 
 type PagePlaceholderProps = {
@@ -76,6 +77,10 @@ export const router = createBrowserRouter([
     {
         path: "/CGU",
         element: <Cgu />,
+    },
+    {
+        path: "/policy",
+        element: <Policy />,
     },
     {
         element: <RequireAuth />,

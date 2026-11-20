@@ -14,6 +14,7 @@ import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import { resources } from "./resources";
 import { cgu } from "./cgu";
+import { policy } from "./policy";
 
 export const languages = [
     {code:"fr", label:"FR", name:"Français"},
@@ -54,11 +55,11 @@ i18n.on("languageChanged", syncLanguage);
 
 export const i18nReady = i18n.use(initReactI18next).init({
     resources:{
-      fr: { ...resources.fr, cgu: cgu.fr },
-      en: { ...resources.en, cgu: cgu.en },
-      es: { ...resources.es, cgu: cgu.es },
+      fr: { ...resources.fr, cgu: cgu.fr, policy: policy.fr },
+      en: { ...resources.en, cgu: cgu.en, policy: policy.en },
+      es: { ...resources.es, cgu: cgu.es, policy: policy.es },
     },
-    ns: ["translation", "cgu"],
+    ns: ["translation", "cgu", "policy"],
     defaultNS: "translation",
     lng: getInitialLanguage(), 
     fallbackLng: "en",
