@@ -656,7 +656,6 @@ export default function OffersPage()
                         )}
                     </section>
         )}
-          <CguFooter />
         </>
     )
 }

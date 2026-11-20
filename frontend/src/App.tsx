@@ -15,6 +15,7 @@ import Topbar from "./components/Topbar";
 import { Outlet, useMatches } from "react-router";
 import { useTranslation } from "react-i18next";
 import { isPageHandle } from "./app/pageTitles";
+import CguFooter from "./components/CguFooter";
 
 export default function App()
 {
@@ -29,7 +30,8 @@ export default function App()
         <Sidebar />
         <main className="flex min-w-0 flex-1 flex-col gap-4 px-4 pt-4 pb-8 sm:px-8">
             <Topbar pageTitle={pageTitle} streakCount={5} />
-            <Outlet />
+          <Outlet />
+          <CguFooter />
         </main>
       </div>
     );
