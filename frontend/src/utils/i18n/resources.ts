@@ -176,6 +176,13 @@ export const resources = {
           alternance: "Alternance",
         },
       },
+      server: {
+        starting: "Démarrage du serveur…",
+        startingHint: "Le premier lancement peut prendre quelques minutes. La page se mettra à jour toute seule.",
+        startFailed: "Le serveur n’a pas réussi à démarrer.",
+        unreachable: "Impossible de joindre le serveur.",
+        retry: "Réessayer",
+      },
       login: {
         personalSpace: "Ton espace personnel",
         identifier: "Identifiant ou e-mail",
@@ -592,6 +599,13 @@ export const resources = {
           alternance: "Work-study",
         },
       },
+      server: {
+        starting: "Starting the server…",
+        startingHint: "The first launch can take a few minutes. This page will update on its own.",
+        startFailed: "The server failed to start.",
+        unreachable: "Unable to reach the server.",
+        retry: "Try again",
+      },
       login: {
         personalSpace: "Your personal space",
         identifier: "Username or email",
@@ -1007,6 +1021,13 @@ export const resources = {
           stage: "Prácticas",
           alternance: "Formación en alternancia",
         },
+      },
+      server: {
+        starting: "Iniciando el servidor…",
+        startingHint: "El primer arranque puede tardar unos minutos. La página se actualizará sola.",
+        startFailed: "El servidor no ha podido iniciarse.",
+        unreachable: "No se puede contactar con el servidor.",
+        retry: "Reintentar",
       },
       login: {
         personalSpace: "Tu espacio personal",

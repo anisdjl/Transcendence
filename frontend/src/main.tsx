@@ -17,6 +17,7 @@ import { router } from "./app/router";
 import { i18nReady } from "./utils/i18n/index";
 import { AuthProvider } from "./contexts/AuthContext";
 import { PresenceProvider } from "./contexts/PresenceContext";
+import ServerStatusGate from "./components/ServerStatusGate";
 import "./styles.css";
 
 const rootElement = document.getElementById("root");
@@ -27,11 +28,13 @@ if (!rootElement) {
 i18nReady.then(() => {
   createRoot(rootElement).render(
     <React.StrictMode>
-      <AuthProvider>
-        <PresenceProvider>
-          <RouterProvider router={router} />
-        </PresenceProvider>
-      </AuthProvider>
+      <ServerStatusGate>
+        <AuthProvider>
+          <PresenceProvider>
+            <RouterProvider router={router} />
+          </PresenceProvider>
+        </AuthProvider>
+      </ServerStatusGate>
     </React.StrictMode>,
   );
 });
