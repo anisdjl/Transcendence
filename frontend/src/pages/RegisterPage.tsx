@@ -16,8 +16,7 @@ type RegisterErrorKey =
     | "register.serverError"
     | "login.networkError";
 
-// Mêmes règles que validate_password côté backend (routers/auth.py)
-// ponctuation = string.punctuation de Python
+
 function isStrongPassword(password: string): boolean
 {
     return password.length >= 8
@@ -99,7 +98,6 @@ export default function RegisterPage()
                 campus: value("campus").trim(),
                 password,
             });
-            // user est mis à jour dans le contexte -> <Navigate> ci-dessous
         }
         catch (error)
         {

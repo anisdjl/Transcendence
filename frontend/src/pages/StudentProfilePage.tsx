@@ -156,7 +156,7 @@ export default function StudentProfilePage()
                 <div className="flex flex-col items-center gap-1">
                     <h1 className="break-all text-2xl font-semibold">{student.login}</h1>
                     <span className="text-sm text-muted">{roleLabel(student.role, t)}</span>
-                    {student.is_friend && <FriendStatus status={student.status} />}
+                    {student.is_friend && <FriendStatus friendId={student.id} status={student.status} />}
                 </div>
 
                 <button type="button" className={buttonClass} disabled={pending}
