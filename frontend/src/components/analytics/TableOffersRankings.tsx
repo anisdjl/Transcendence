@@ -27,7 +27,7 @@ function TableOffersLine({ row, rank }: TableOffersLineProps)
 
   return (
     <tr className="hover:bg-subtle [&>td]:border-b [&>td]:border-outline [&>td]:px-3 [&>td]:py-2">
-      <td className="tabular-nums text-muted">{rank}</td>
+      <td className="tabular-nums text-muted text-center">{rank}</td>
       <td>
         <div className="flex min-w-0 items-center gap-2.5">
           <Logo name={companyName} url_logo={row.url_logo} />

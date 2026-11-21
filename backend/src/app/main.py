@@ -31,15 +31,14 @@ from .routers import (
     students,
     users,
 )
+from app.api.geo.geo import generate_locations
+from app.seed_offers import seed_job_offers
 
 _MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 
-try:
-    generate_locations()
-    # alternance_sync()
-except Exception:
-    print("IMPORT ERROR")
-
+class DummyMLModel:
+    def encode(self, text):
+        return [0.0] * 384
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -52,10 +51,25 @@ async def lifespan(app: FastAPI):
     """
     await create_default_staff()
     companies.seed_companies()
+    try:
+        generate_locations()
+    except Exception as e:
+        print(f"[GEO] generate_locations error: {e}")
+    try:
+        seed_job_offers()
+    except Exception as e:
+        print(f"[SEED] seed_job_offers error: {e}")
     # app.state.ml_model = SentenceTransformer(_MODEL_NAME)
+    app.state.ml_model = DummyMLModel()
     yield
-    # del app.state.ml_model
+    del app.state.ml_model
 
+# app = FastAPI( a mettre pour la correction
+#     docs_url=None,
+#     redoc_url=None,
+#     openapi_url=None,  # coupe aussi le schéma JSON brut
+#     lifespan=lifespan,
+# )
 
 app = FastAPI(redirect_slashes=True, lifespan=lifespan)
 app.state.limiter = limiter

@@ -90,3 +90,17 @@ def delete_archived_offer(
     offer = get_archived_offer(db, offer_id)
     db.delete(offer)
     db.commit()
+
+
+@router.post("/{offer_id}/archive")
+def archive_offer(
+    offer_id: int,
+    user: Annotated[User, Depends(get_current_admin_staff_user)],
+    db: DbDep,
+):
+    offer = get_offer_for_update(db, offer_id)
+    if offer.active is False:
+        raise HTTPException( status_code=status.HTTP_409_CONFLICT,detail="Offer is already archived")
+    offer.active = False
+    offer.closed_at = datetime.now(UTC)
+    db.commit()
