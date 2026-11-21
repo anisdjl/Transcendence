@@ -8,7 +8,7 @@ export type ServerMessage =
     }
   | { type: "pong" };
 
-export interface PresenceContextValue {
+export type PresenceContextValue = {
   online: Set<number>;
   connected: boolean;
-}
+};
