@@ -23,6 +23,8 @@ _This project has been created as part of the 42 curriculum by adjelili, aroulan
 && chmod 644 secrets/init_role_id.txt`
 ```
 
+Penser a remplacer les variables dans .env et secrets/smtp.env qui sont sur XXX.
+
 To put the db password already in the volume:
 
 ```shell
@@ -38,6 +40,7 @@ make re
 ```
 
 When podman is not running:
+
 ```shell
 systemctl --user start podman.socket
 ```
