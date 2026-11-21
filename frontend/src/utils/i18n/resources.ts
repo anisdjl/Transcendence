@@ -178,6 +178,7 @@ export const resources = {
           cdd: "CDD",
           stage: "Stage",
           alternance: "Alternance",
+          autre: "Autre",
         },
       },
       login: {
@@ -516,6 +517,7 @@ export const resources = {
           cdd: "Fixed-term contract",
           stage: "Internship",
           alternance: "Work-study",
+          autre: "Other",
         },
       },
       login: {
@@ -854,6 +856,7 @@ export const resources = {
           cdd: "Contrato temporal",
           stage: "Prácticas",
           alternance: "Formación en alternancia",
+          autre: "Otro",
         },
       },
       login: {
