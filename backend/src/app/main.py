@@ -7,6 +7,7 @@ Resources:
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from SentenceTransformer import SentenceTransformer
 from fastapi.middleware.cors import CORSMiddleware
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
@@ -49,6 +50,10 @@ async def lifespan(app: FastAPI):
 
     The ML model is loaded only once.
     """
+    # The model must be loaded before seed_job_offers, which uses it
+    # to compute the offers embeddings.
+    app.state.ml_model = SentenceTransformer(_MODEL_NAME)
+    # app.state.ml_model = DummyMLModel()
     await create_default_staff()
     companies.seed_companies()
     try:
@@ -56,11 +61,9 @@ async def lifespan(app: FastAPI):
     except Exception as e:
         print(f"[GEO] generate_locations error: {e}")
     try:
-        seed_job_offers()
+        seed_job_offers(app)
     except Exception as e:
         print(f"[SEED] seed_job_offers error: {e}")
-    # app.state.ml_model = SentenceTransformer(_MODEL_NAME)
-    app.state.ml_model = DummyMLModel()
     yield
     del app.state.ml_model
 
