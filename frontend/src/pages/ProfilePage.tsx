@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/27 14:46:46 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/19 16:13:44 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/22 10:00:20 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,6 +16,7 @@ import { useAuth } from "../contexts/AuthContext";
 import ChangePasswordForm from "../components/ChangePasswordForm";
 import TwoFactorSettings from "../components/TwoFactorSettings";
 import ProfilePictureForm from "../components/ProfilePictureForm";
+import AddExperienceForm from "../components/AddExperienceForm";
 
 import type { FormEvent } from "react";
 
@@ -378,6 +379,8 @@ export default function ProfilePage()
                                 {t("profileOverview.experiences")}
                             </h2>
 
+                            <AddExperienceForm />
+
                             {profile.work_experiences.length === 0 ? (
                                 <p className="mt-4 text-sm text-muted">
                                     {t("profileOverview.noExperiences")}
@@ -392,7 +395,13 @@ export default function ProfilePage()
                                             </h3>
 
                                             <p className="mt-2 text-sm text-muted">
-                                                {formatPeriod(experience.start_date, experience.end_date)}
+                                                {experience.start_date && (
+                                                    <>
+                                                        {formatDate(experience.start_date)} -
+                                                    </>
+                                                )}
+                                                
+                                                {experience.end_date ? formatDate(experience.end_date) : t("profileExperience.current")}
                                             </p>
 
                                             {experience.description && (
