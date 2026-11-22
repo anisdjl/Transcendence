@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/09 18:40:10 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/22 20:00:28 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/22 21:32:10 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -483,6 +483,23 @@ export const resources = {
         failed: "L’enregistrement n’a pas pu être confirmé. Recharge le profil pour vérifier avant de réessayer.",
         refreshFailed: "Les préférences ont été enregistrées, mais le profil n’a pas pu être actualisé. Recharge la page.",
     },
+    profileCv: {
+        file: "Fichier du CV",
+        hint: "PDF, PNG ou JPEG — 5 Mo maximum.",
+        upload: "Ajouter mon CV",
+        replace: "Remplacer mon CV",
+        download: "Télécharger mon CV",
+        delete: "Supprimer mon CV",
+        processing: "Traitement…",
+        confirmDelete: "Supprimer ton CV ?",
+        chooseFile: "Choisis un fichier non vide.",
+        invalidType: "Le fichier doit être au format PDF, PNG ou JPEG.",
+        tooLarge: "Le fichier ne doit pas dépasser 5 Mo.",
+        saved: "Ton CV a été enregistré.",
+        deleted: "Ton CV a été supprimé.",
+        failed: "L’opération n’a pas pu être confirmée. Recharge le profil pour vérifier avant de réessayer.",
+        refreshFailed: "La modification a réussi, mais le profil n’a pas pu être actualisé. Recharge la page.",
+    },
     },
   },
 
@@ -958,6 +975,23 @@ export const resources = {
         failed: "Saving could not be confirmed. Reload your profile to check before trying again.",
         refreshFailed: "Your preferences were saved, but your profile could not be refreshed. Reload the page.",
     },
+    profileCv: {
+        file: "CV file",
+        hint: "PDF, PNG or JPEG — maximum 5 MB.",
+        upload: "Upload my CV",
+        replace: "Replace my CV",
+        download: "Download my CV",
+        delete: "Delete my CV",
+        processing: "Processing…",
+        confirmDelete: "Delete your CV?",
+        chooseFile: "Choose a non-empty file.",
+        invalidType: "The file must be a PDF, PNG or JPEG.",
+        tooLarge: "The file must not exceed 5 MB.",
+        saved: "Your CV has been saved.",
+        deleted: "Your CV has been deleted.",
+        failed: "The operation could not be confirmed. Reload your profile to check before trying again.",
+        refreshFailed: "The change succeeded, but your profile could not be refreshed. Reload the page.",
+    },
     },
   },
 
@@ -1432,6 +1466,23 @@ export const resources = {
         loadFailed: "No se pudieron cargar los tipos de contrato. Inténtalo de nuevo.",
         failed: "No se ha podido confirmar el guardado. Recarga el perfil para comprobarlo antes de volver a intentarlo.",
         refreshFailed: "Tus preferencias se han guardado, pero no se ha podido actualizar el perfil. Recarga la página.",
+    },
+    profileCv: {
+        file: "Archivo del CV",
+        hint: "PDF, PNG o JPEG — máximo 5 MB.",
+        upload: "Subir mi CV",
+        replace: "Reemplazar mi CV",
+        download: "Descargar mi CV",
+        delete: "Eliminar mi CV",
+        processing: "Procesando…",
+        confirmDelete: "¿Eliminar tu CV?",
+        chooseFile: "Selecciona un archivo que no esté vacío.",
+        invalidType: "El archivo debe estar en formato PDF, PNG o JPEG.",
+        tooLarge: "El archivo no debe superar los 5 MB.",
+        saved: "Tu CV se ha guardado.",
+        deleted: "Tu CV se ha eliminado.",
+        failed: "No se ha podido confirmar la operación. Recarga el perfil para comprobarlo antes de volver a intentarlo.",
+        refreshFailed: "El cambio se ha realizado, pero no se ha podido actualizar el perfil. Recarga la página.",
     },
     },
   },

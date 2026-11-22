@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/27 14:46:46 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/22 19:59:18 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/22 20:54:46 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,6 +19,7 @@ import ProfilePictureForm from "../components/ProfilePictureForm";
 import ExperienceForm from "../components/ExperienceForm";
 import SkillsForm from "../components/SkillsForm";
 import PreferencesForm from "../components/PreferencesForm";
+import CvForm from "../components/CvForm";
 
 import type { FormEvent } from "react";
 import EducationForm from "../components/EducationForm";
@@ -364,9 +365,7 @@ export default function ProfilePage()
                                 {t("profileOverview.cv")}
                             </h2>
 
-                            <p className="mt-4 text-sm text-muted">
-                                {t(profile.cv_file ? "profileOverview.cvAvailable" : "profileOverview.noCv")}
-                            </p>
+                            <CvForm />
                         </section>
 
                         <section className={cardClass}>

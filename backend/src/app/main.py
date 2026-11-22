@@ -30,6 +30,7 @@ from .routers import (
     rgpd,
     students,
     users,
+    files,
 )
 
 _MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
@@ -95,3 +96,4 @@ app.include_router(students.router)
 app.include_router(activity.router)
 app.include_router(profile_picture.router)
 app.include_router(companies.router)
+app.include_router(files.router)
