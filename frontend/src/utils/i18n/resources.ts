@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/09 18:40:10 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/22 21:50:26 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/22 22:17:27 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -30,6 +30,7 @@ export const resources = {
         analytics: "Données et statistiques",
         friends: "Mes amis",
         studentProfile: "Profil étudiant",
+        deleteAccount: "Supprimer mon compte",
       },
       common: {
         studentBadge: "42 Paris · Étudiant",
@@ -592,8 +593,26 @@ export const resources = {
         refreshFailed: "La modification a réussi, mais le profil n’a pas pu être actualisé. Recharge la page.",
     },
     profileAccount: {
-    export: "Exporter mes données",
-},
+        export: "Exporter mes données",
+    },
+    deleteAccount: {
+        request: "Supprimer mon compte",
+        requestHint: "Un email te permettra de confirmer la suppression définitive de ton compte.",
+        requesting: "Demande en cours…",
+        requested: "Demande enregistrée. Consulte ta boîte mail pour continuer.",
+        requestFailed: "La demande n’a pas pu aboutir. Réessaie.",
+        loginRequired: "Connecte-toi au compte concerné pour confirmer sa suppression.",
+        login: "Se connecter",
+        warning: "Cette action est définitive. Ton compte et les données associées seront supprimés.",
+        confirm: "Supprimer définitivement mon compte",
+        deleting: "Suppression en cours…",
+        deleted: "Ton compte a été supprimé.",
+        invalidLink: "Ce lien est absent, invalide, expiré ou ne correspond pas au compte connecté. Demande un nouveau lien depuis ton profil.",
+        tooManyRequests: "Trop de demandes. Patiente avant de réessayer.",
+        failed: "La suppression n’a pas pu être confirmée. Vérifie l’état de ton compte avant de réessayer.",
+        backToLogin: "Retour à la connexion",
+        backToProfile: "Retour au profil",
+    },
     },
   },
 
@@ -616,6 +635,7 @@ export const resources = {
         analytics: "Data & analytics",
         friends: "My friends",
         studentProfile: "Student profile",
+        deleteAccount: "Delete my account",
       },
       common: {
         studentBadge: "42 Paris · Student",
@@ -1180,6 +1200,24 @@ export const resources = {
     profileAccount: {
         export: "Export my data",
     },
+    deleteAccount: {
+        request: "Delete my account",
+        requestHint: "An email will let you confirm the permanent deletion of your account.",
+        requesting: "Requesting…",
+        requested: "Request accepted. Check your email to continue.",
+        requestFailed: "The request failed. Try again.",
+        loginRequired: "Sign in to the relevant account to confirm its deletion.",
+        login: "Sign in",
+        warning: "This action is permanent. Your account and associated data will be deleted.",
+        confirm: "Permanently delete my account",
+        deleting: "Deleting…",
+        deleted: "Your account has been deleted.",
+        invalidLink: "This link is missing, invalid, expired or belongs to another account. Request a new link from your profile.",
+        tooManyRequests: "Too many requests. Wait before trying again.",
+        failed: "Deletion could not be confirmed. Check your account status before trying again.",
+        backToLogin: "Back to sign in",
+        backToProfile: "Back to profile",
+    },
     },
   },
 
@@ -1202,6 +1240,7 @@ export const resources = {
         analytics: "Datos y estadísticas",
         friends: "Mis amigos",
         studentProfile: "Perfil del estudiante",
+        deleteAccount: "Eliminar mi cuenta",
       },
       common: {
         studentBadge: "42 París · Estudiante",
@@ -1765,6 +1804,24 @@ export const resources = {
     },
     profileAccount: {
         export: "Exportar mis datos",
+    },
+    deleteAccount: {
+        request: "Eliminar mi cuenta",
+        requestHint: "Un correo electrónico te permitirá confirmar la eliminación definitiva de tu cuenta.",
+        requesting: "Enviando solicitud…",
+        requested: "Solicitud registrada. Revisa tu correo para continuar.",
+        requestFailed: "No se pudo completar la solicitud. Inténtalo de nuevo.",
+        loginRequired: "Inicia sesión en la cuenta correspondiente para confirmar su eliminación.",
+        login: "Iniciar sesión",
+        warning: "Esta acción es definitiva. Se eliminarán tu cuenta y los datos asociados.",
+        confirm: "Eliminar mi cuenta definitivamente",
+        deleting: "Eliminando…",
+        deleted: "Tu cuenta se ha eliminado.",
+        invalidLink: "El enlace no existe, no es válido, ha caducado o pertenece a otra cuenta. Solicita uno nuevo desde tu perfil.",
+        tooManyRequests: "Demasiadas solicitudes. Espera antes de volver a intentarlo.",
+        failed: "No se ha podido confirmar la eliminación. Comprueba el estado de tu cuenta antes de volver a intentarlo.",
+        backToLogin: "Volver al inicio de sesión",
+        backToProfile: "Volver al perfil",
     },
     },
   },

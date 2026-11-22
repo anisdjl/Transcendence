@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/27 14:46:46 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/22 21:50:31 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/22 22:10:23 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,6 +20,7 @@ import ExperienceForm from "../components/ExperienceForm";
 import SkillsForm from "../components/SkillsForm";
 import PreferencesForm from "../components/PreferencesForm";
 import CvForm from "../components/CvForm";
+import DeleteAccountRequest from "../components/DeleteAccountRequest";
 
 import type { FormEvent } from "react";
 import EducationForm from "../components/EducationForm";
@@ -590,6 +591,8 @@ export default function ProfilePage()
                                 {t("login.logoutFailed")}
                             </p>
                         )}
+
+                        <DeleteAccountRequest />
                     </section>
                 </div>
             </div>
