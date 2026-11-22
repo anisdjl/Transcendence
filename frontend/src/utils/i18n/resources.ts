@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/09 18:40:10 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/22 21:32:10 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/22 21:50:26 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -500,6 +500,9 @@ export const resources = {
         failed: "L’opération n’a pas pu être confirmée. Recharge le profil pour vérifier avant de réessayer.",
         refreshFailed: "La modification a réussi, mais le profil n’a pas pu être actualisé. Recharge la page.",
     },
+    profileAccount: {
+    export: "Exporter mes données",
+},
     },
   },
 
@@ -992,6 +995,9 @@ export const resources = {
         failed: "The operation could not be confirmed. Reload your profile to check before trying again.",
         refreshFailed: "The change succeeded, but your profile could not be refreshed. Reload the page.",
     },
+    profileAccount: {
+        export: "Export my data",
+    },
     },
   },
 
@@ -1483,6 +1489,9 @@ export const resources = {
         deleted: "Tu CV se ha eliminado.",
         failed: "No se ha podido confirmar la operación. Recarga el perfil para comprobarlo antes de volver a intentarlo.",
         refreshFailed: "El cambio se ha realizado, pero no se ha podido actualizar el perfil. Recarga la página.",
+    },
+    profileAccount: {
+        export: "Exportar mis datos",
     },
     },
   },

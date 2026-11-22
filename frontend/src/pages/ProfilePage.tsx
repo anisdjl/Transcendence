@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/27 14:46:46 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/22 20:54:46 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/22 21:50:31 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -569,6 +569,13 @@ export default function ProfilePage()
                         <h2 className="text-lg font-semibold">
                             {t("profileOverview.account")}
                         </h2>
+
+                        <a href="/api/gdpr/export"
+                            className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded border border-outline bg-surface px-4 py-2 text-sm font-medium text-ink
+                                hover:bg-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                        >
+                            {t("profileAccount.export")}
+                        </a>
 
                         <button type="button" onClick={handleLogout} disabled={isLoggingOut}
                             className="mt-4 min-h-11 w-full rounded border border-red-700 bg-red-700 px-4 py-2 text-sm font-medium text-white
