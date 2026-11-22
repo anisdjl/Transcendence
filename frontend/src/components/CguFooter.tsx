@@ -14,7 +14,7 @@ export default function CguFooter()
           i18nKey="footer"
           components={{
             termsLink: (
-              <Link to="/CGU" className="text-accent underline underline-offset-4" />
+              <Link to="/terms-of-services" className="text-accent underline underline-offset-4" />
             ),
           }}
         />

@@ -76,7 +76,7 @@ export const router = createBrowserRouter([
         handle: pageHandle("pages.login"),
     },
     {
-        path: "/CGU",
+        path: "/terms-of-services",
         element: <Cgu />,
     },
     {

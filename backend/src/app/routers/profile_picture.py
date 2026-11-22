@@ -16,7 +16,7 @@ from app.services.profile_picture import (
     save_profile_picture,
 )
 
-router = APIRouter(prefix="/api/profile-picture", tags=["files"])
+router = APIRouter(prefix="/api/profile-picture", tags=["picture"])
 
 
 @router.put("", status_code=status.HTTP_204_NO_CONTENT)
