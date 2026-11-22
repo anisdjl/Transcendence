@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/09 18:40:10 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/22 16:48:09 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/22 18:04:54 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -459,6 +459,18 @@ export const resources = {
         failed: "L’opération n’a pas pu être confirmée. Recharge le profil pour vérifier avant de réessayer.",
         refreshFailed: "La modification a réussi, mais le profil n’a pas pu être actualisé. Recharge la page.",
       },
+      profileSkills: {
+        edit: "Modifier mes compétences",
+        loading: "Chargement des compétences…",
+        search: "Rechercher une compétence",
+        selected: "Compétences sélectionnées : {{count}}",
+        noResults: "Aucune compétence trouvée.",
+        saved: "Tes compétences ont été enregistrées.",
+        loadFailed: "Impossible de charger les compétences. Réessaie.",
+        invalidSelection: "Certaines compétences ne sont plus disponibles. Ferme puis rouvre le formulaire.",
+        failed: "L’enregistrement n’a pas pu être confirmé. Recharge le profil pour vérifier avant de réessayer.",
+        refreshFailed: "Les compétences ont été enregistrées, mais le profil n’a pas pu être actualisé. Recharge la page.",
+    },
     },
   },
 
@@ -910,6 +922,18 @@ export const resources = {
         failed: "The operation could not be confirmed. Reload your profile to check before trying again.",
         refreshFailed: "The change succeeded, but your profile could not be refreshed. Reload the page.",
       },
+      profileSkills: {
+        edit: "Edit my skills",
+        loading: "Loading skills…",
+        search: "Search for a skill",
+        selected: "Selected skills: {{count}}",
+        noResults: "No skills found.",
+        saved: "Your skills have been saved.",
+        loadFailed: "Unable to load skills. Try again.",
+        invalidSelection: "Some skills are no longer available. Close and reopen the form.",
+        failed: "Saving could not be confirmed. Reload your profile to check before trying again.",
+        refreshFailed: "Your skills were saved, but your profile could not be refreshed. Reload the page.",
+    },
     },
   },
 
@@ -1361,6 +1385,18 @@ export const resources = {
         failed: "No se ha podido confirmar la operación. Recarga el perfil para comprobarlo antes de volver a intentarlo.",
         refreshFailed: "El cambio se ha realizado, pero no se ha podido actualizar el perfil. Recarga la página.",
       },
+      profileSkills: {
+        edit: "Modificar mis competencias",
+        loading: "Cargando competencias…",
+        search: "Buscar una competencia",
+        selected: "Competencias seleccionadas: {{count}}",
+        noResults: "No se encontraron competencias.",
+        saved: "Tus competencias se han guardado.",
+        loadFailed: "No se pudieron cargar las competencias. Inténtalo de nuevo.",
+        invalidSelection: "Algunas competencias ya no están disponibles. Cierra y vuelve a abrir el formulario.",
+        failed: "No se ha podido confirmar el guardado. Recarga el perfil para comprobarlo antes de volver a intentarlo.",
+        refreshFailed: "Tus competencias se han guardado, pero no se ha podido actualizar el perfil. Recarga la página.",
+    },
     },
   },
 };
