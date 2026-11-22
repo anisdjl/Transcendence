@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/27 14:46:46 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/22 10:00:20 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/22 14:51:03 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,7 +16,7 @@ import { useAuth } from "../contexts/AuthContext";
 import ChangePasswordForm from "../components/ChangePasswordForm";
 import TwoFactorSettings from "../components/TwoFactorSettings";
 import ProfilePictureForm from "../components/ProfilePictureForm";
-import AddExperienceForm from "../components/AddExperienceForm";
+import ExperienceForm from "../components/ExperienceForm";
 
 import type { FormEvent } from "react";
 
@@ -379,36 +379,52 @@ export default function ProfilePage()
                                 {t("profileOverview.experiences")}
                             </h2>
 
-                            <AddExperienceForm />
+                            <ExperienceForm />
 
                             {profile.work_experiences.length === 0 ? (
                                 <p className="mt-4 text-sm text-muted">
                                     {t("profileOverview.noExperiences")}
                                 </p>
                             ) : (
-                                <ul className="mt-4 divide-y divide-outline">
+                                <ul className="mt-6 divide-y divide-outline border-t border-outline">
                                     {profile.work_experiences.map((experience) => (
-                                        <li key={experience.id} className="py-4 first:pt-0 last:pb-0">
-                                            <h3 className="break-words font-medium">
-                                                {experience.title}
-                                                {experience.organization && ` · ${experience.organization}`}
-                                            </h3>
+                                        <li key={experience.id} className="py-6 last:pb-0">
 
-                                            <p className="mt-2 text-sm text-muted">
-                                                {experience.start_date && (
-                                                    <>
-                                                        {formatDate(experience.start_date)} -
-                                                    </>
+                                            <div className="relative min-w-0 border-outline pl-5 sm:pl-6">
+
+                                                <div className="flex flex-wrap items-start justify-between gap-x-5 gap-y-2">
+                                                    <div className="min-w-0">
+                                                        <h3 className="break-words font-medium">
+                                                            {experience.title}
+                                                        </h3>
+                                                        {experience.organization && (
+                                                            <p className="mt-1 break-words text-sm font-medium text-muted">
+                                                                {experience.organization}
+                                                            </p>
+                                                        )}
+                                                    </div>
+
+                                                    <p className="text-sm leading-6 text-muted">
+                                                        {experience.start_date && (
+                                                            <>
+                                                                {formatDate(experience.start_date)}
+                                                                {" - "}
+                                                            </>
+                                                        )}
+
+                                                        {experience.end_date ? formatDate(experience.end_date) : t("profileExperience.current")}
+                                                    </p>
+                                                </div>
+
+                                                {experience.description && (
+                                                    <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-6">
+                                                        {experience.description}
+                                                    </p>
                                                 )}
                                                 
-                                                {experience.end_date ? formatDate(experience.end_date) : t("profileExperience.current")}
-                                            </p>
+                                                <ExperienceForm experience={experience} />
+                                            </div>
 
-                                            {experience.description && (
-                                                <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-6">
-                                                    {experience.description}
-                                                </p>
-                                            )}
                                         </li>
                                     ))}
                                 </ul>

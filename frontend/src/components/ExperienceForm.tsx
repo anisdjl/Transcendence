@@ -1,24 +1,38 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   AddExperienceForm.tsx                              :+:      :+:    :+:   */
+/*   ExperienceForm.tsx                                 :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/19 16:31:54 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/22 10:11:38 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/22 14:47:42 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../contexts/AuthContext";
 import type { FormEvent } from "react";
 
-export default function AddExperienceForm()
+interface Experience {
+    id: number;
+    title: string;
+    organization: string | null;
+    description: string | null;
+    start_date: string | null;
+    end_date: string | null;
+}
+
+interface ExperienceFormProps {
+    experience?: Experience;
+}
+
+export default function ExperienceForm({experience,}: ExperienceFormProps)
 {
     const { t } = useTranslation();
     const { user, refreshProfile, clearSession } = useAuth();
+    const formId = useId();
 
     const [isOpen, setIsOpen] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -67,8 +81,10 @@ export default function AddExperienceForm()
         setIsSubmitting(true);
 
         try {
-            const response = await fetch("/api/profile/work-experiences", {
-                method: "POST",
+            const url = experience ? `/api/profile/work-experiences/${experience.id}` : "/api/profile/work-experiences";
+
+            const response = await fetch(url, {
+                method: experience ? "PATCH" : "POST",
                 credentials: "same-origin",
                 headers: {
                     "Content-Type": "application/json",
@@ -78,7 +94,7 @@ export default function AddExperienceForm()
                     organization: organisation || null,
                     description: description || null,
                     start_date: startDate || null,
-                    end_date: endDate || null,
+                    end_date: endDate,
                 }),
             });
 
@@ -118,31 +134,98 @@ export default function AddExperienceForm()
         }
     }
 
+    async function handleDelete()
+    {
+        if (!experience || isSubmitting) return;
+
+        const confirmed = window.confirm(
+            t("profileExperience.confirmDelete", {
+                title: experience.title,
+            })
+        );
+
+        if (!confirmed) return;
+
+        setErrorKey(null);
+        setSaved(false);
+        setIsSubmitting(true);
+
+        try {
+            const response = await fetch(
+                `/api/profile/work-experiences/${experience.id}`, {
+                    method: "DELETE",
+                    credentials: "same-origin",
+                }
+            );
+
+            if (response.status === 401)
+            {
+                clearSession();
+                return ;
+            }
+
+            if (!response.ok)
+            {
+                setErrorKey("profileExperience.failed");
+                return ;
+            }
+
+            setIsOpen(false);
+
+            try {
+                await refreshProfile();
+            }
+            catch {
+                setErrorKey("profileExperience.refreshFailed");
+            }
+        }
+        catch {
+            setErrorKey("profileExperience.failed");
+        }
+        finally {
+            setIsSubmitting(false);
+        }
+    }
+
     if (!user?.student_profile) return null;
 
     return (
         <div className="mt-4">
             {!isOpen ? (
-                <button type="button" disabled={isSubmitting}
-                    className={`${buttonClass} w-full sm:w-auto`}
-                    onClick={() => {
-                        setErrorKey(null);
-                        setSaved(false);
-                        setIsOpen(true);
-                        setIsCurrentExperience(false);
-                    }}
-                >
-                    {t("profileExperience.add")}
-                </button>
+                <div className="flex flex-wrap gap-3">
+                    <button type="button" disabled={isSubmitting}
+                        className={`${buttonClass}`}
+                        onClick={() => {
+                            setErrorKey(null);
+                            setSaved(false);
+                            setIsOpen(true);
+                            setIsCurrentExperience(experience ? experience.end_date === null : false);
+                        }}
+                    >
+                        {t(experience ? "profileExperience.edit" : "profileExperience.add")}
+                    </button>
+
+                    {experience && (
+                        <button type="button" disabled={isSubmitting} onClick={handleDelete}
+                            className="min-h-11 rounded border border-transparent px-4 py-2 text-sm font-medium text-red-600
+                                enabled:hover:border-red-500/30 enabled:hover:bg-red-500/10 disabled:cursor-wait disabled:opacity-60
+                                focus-visible:outline-2 focus-visible:outline-offset-2
+                                focus-visible:outline-red-500 dark:text-red-400"
+                        >
+                            {t("profileExperience.delete")}
+                        </button>
+                    )}
+                
+                </div>
             ) : (
-                <form onSubmit={handleSubmit}>
+                <form onSubmit={handleSubmit} className="rounded-lg border border-outline bg-subtle p-4 sm:p-5">
                     
 
                     <fieldset disabled={isSubmitting}
-                        className="grid min-w-0 gap-4 sm:grid-cols-2">
+                        className="grid min-w-0 gap-x-5 gap-y-5 sm:grid-cols-2">
                         
                         <div className="min-w-0 sm:col-span-2">
-                            <label htmlFor="experience-title"
+                            <label htmlFor={`${formId}-title`}
                                 className="mb-2 block text-sm font-medium">
                                 {t("profileExperience.title")}
                                 <span aria-hidden="true" className="ml-1 text-red-500">
@@ -150,29 +233,29 @@ export default function AddExperienceForm()
                                 </span>
                             </label>
 
-                            <input id="experience-title" name="title" type="text" maxLength={120} required autoFocus className={inputClass}/>
+                            <input id={`${formId}-title`} name="title" type="text" defaultValue={experience?.title ?? ""} maxLength={120} required autoFocus className={inputClass}/>
                         </div>
 
                         <div className="min-w-0 sm:col-span-2">
-                            <label htmlFor="experience-organization"
+                            <label htmlFor={`${formId}-organization`}
                                 className="mb-2 block text-sm font-medium">
                                 {t("profileExperience.organization")}
                             </label>
 
-                            <input id="experience-organization" name="organisation" type="text" maxLength={120} className={inputClass}/>
+                            <input id={`${formId}-organization`} name="organisation" type="text" defaultValue={experience?.organization ?? ""} maxLength={120} className={inputClass}/>
                         </div>
 
                         <div className="min-w-0">
-                            <label htmlFor="experience-start" className="mb-2 block text-sm font-medium">
+                            <label htmlFor={`${formId}-start`} className="mb-2 block text-sm font-medium">
                                 {t("profileExperience.startDate")}
                             </label>
 
-                            <input id="experience-start" name="start_date" type="date" className={inputClass}/>
+                            <input id={`${formId}-start`} name="start_date" type="date" defaultValue={experience?.start_date ?? ""} className={`${inputClass} min-w-0 max-w-full`}/>
                         </div>
                         
                         <div className="min-w-0">
-                            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                                <span className="text-sm font-medium">
+                            <label htmlFor={`${formId}-end`} className="mb-2 block text-sm font-medium">
+                                
                                     {t("profileExperience.endDate")}
                                     
                                     {!isCurrentExperience && (
@@ -180,39 +263,32 @@ export default function AddExperienceForm()
                                             *
                                         </span>
                                     )}
-                                </span>
+                            </label>
 
-                                <button type="button" aria-pressed={isCurrentExperience}
-                                    onClick={() => {
-                                        setIsCurrentExperience(!isCurrentExperience);
+                            <input id={`${formId}-end`} name="end_date" type="date" defaultValue={experience?.end_date ?? ""} required={!isCurrentExperience}
+                                disabled={isCurrentExperience} 
+                                className={`${inputClass} min-w-0 max-w-full
+                                    disabled:cursor-not-allowed disabled:bg-subtle disabled:text-muted `}/>
+
+                            <label htmlFor={`${formId}-current`} className="mt-2 flex min-h-11 cursor-pointer items-center gap-3 text-sm text-muted">
+                                <input id={`${formId}-current`} type="checkbox" checked={isCurrentExperience} 
+                                    onChange={(event) => {
+                                        setIsCurrentExperience(event.currentTarget.checked);
                                         setErrorKey(null);
                                     }}
-                                    className={`min-h-11 rounded border px-3 py-2 text-sm font-medium
-                                        focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent
-                                        ${isCurrentExperience ? "border-accent bg-tint text-accent" : "border-outline bg-surface text-ink hover:bg-subtle"}`}
-                                >
-                                    {t("profileExperience.current")}
-                                </button>
-                            </div>
-
-
-                            {!isCurrentExperience && (
-                                <>
-                                    <label htmlFor="experience-end" className="sr-only">
-                                        {t("profileExperience.endDate")}
-                                    </label>
-
-                                    <input id="experience-end" name="end_date" type="date" required className={inputClass}/>
-                                </>
-                            )}
+                                    className="h-4 w-4 shrink-0 accent-accent
+                                        focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                                />
+                                {t("profileExperience.current")}          
+                            </label>
                         </div>
 
                         <div className="min-w-0 sm:col-span-2">
-                            <label htmlFor="experience-description" className="mb-2 block text-sm font-medium">
+                            <label htmlFor={`${formId}-description`} className="mb-2 block text-sm font-medium">
                                 {t("profileExperience.description")}
                             </label>
 
-                            <textarea id="experience-description" name="description" rows={4} maxLength={1000} className={`${inputClass} resize-y`}/>
+                            <textarea id={`${formId}-description`} name="description" defaultValue={experience?.description ?? ""} rows={4} maxLength={1000} className={`${inputClass} resize-y`}/>
                         </div>
 
                         <div className="flex flex-col gap-3 sm:col-span-2 sm:flex-row sm:justify-end">
