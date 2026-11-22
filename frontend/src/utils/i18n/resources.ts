@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/09 18:40:10 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/22 18:04:54 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/22 20:00:28 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -471,6 +471,18 @@ export const resources = {
         failed: "L’enregistrement n’a pas pu être confirmé. Recharge le profil pour vérifier avant de réessayer.",
         refreshFailed: "Les compétences ont été enregistrées, mais le profil n’a pas pu être actualisé. Recharge la page.",
     },
+    profilePreferences: {
+        edit: "Modifier mes préférences",
+        loading: "Chargement des préférences…",
+        rolesHint: "Un métier par ligne. 120 caractères maximum par métier.",
+        noContracts: "Aucun type de contrat disponible.",
+        roleTooLong: "Chaque métier doit contenir au maximum 120 caractères.",
+        invalidFields: "Vérifie les valeurs saisies. Si un contrat n’est plus disponible, ferme puis rouvre le formulaire.",
+        saved: "Tes préférences ont été enregistrées.",
+        loadFailed: "Impossible de charger les types de contrat. Réessaie.",
+        failed: "L’enregistrement n’a pas pu être confirmé. Recharge le profil pour vérifier avant de réessayer.",
+        refreshFailed: "Les préférences ont été enregistrées, mais le profil n’a pas pu être actualisé. Recharge la page.",
+    },
     },
   },
 
@@ -934,6 +946,18 @@ export const resources = {
         failed: "Saving could not be confirmed. Reload your profile to check before trying again.",
         refreshFailed: "Your skills were saved, but your profile could not be refreshed. Reload the page.",
     },
+    profilePreferences: {
+        edit: "Edit my preferences",
+        loading: "Loading preferences…",
+        rolesHint: "One role per line. Maximum 120 characters per role.",
+        noContracts: "No contract types available.",
+        roleTooLong: "Each role must contain no more than 120 characters.",
+        invalidFields: "Check the entered values. If a contract type is no longer available, close and reopen the form.",
+        saved: "Your preferences have been saved.",
+        loadFailed: "Unable to load contract types. Try again.",
+        failed: "Saving could not be confirmed. Reload your profile to check before trying again.",
+        refreshFailed: "Your preferences were saved, but your profile could not be refreshed. Reload the page.",
+    },
     },
   },
 
@@ -1396,6 +1420,18 @@ export const resources = {
         invalidSelection: "Algunas competencias ya no están disponibles. Cierra y vuelve a abrir el formulario.",
         failed: "No se ha podido confirmar el guardado. Recarga el perfil para comprobarlo antes de volver a intentarlo.",
         refreshFailed: "Tus competencias se han guardado, pero no se ha podido actualizar el perfil. Recarga la página.",
+    },
+      profilePreferences: {
+        edit: "Modificar mis preferencias",
+        loading: "Cargando preferencias…",
+        rolesHint: "Un puesto por línea. Máximo 120 caracteres por puesto.",
+        noContracts: "No hay tipos de contrato disponibles.",
+        roleTooLong: "Cada puesto debe contener como máximo 120 caracteres.",
+        invalidFields: "Comprueba los valores introducidos. Si un tipo de contrato ya no está disponible, cierra y vuelve a abrir el formulario.",
+        saved: "Tus preferencias se han guardado.",
+        loadFailed: "No se pudieron cargar los tipos de contrato. Inténtalo de nuevo.",
+        failed: "No se ha podido confirmar el guardado. Recarga el perfil para comprobarlo antes de volver a intentarlo.",
+        refreshFailed: "Tus preferencias se han guardado, pero no se ha podido actualizar el perfil. Recarga la página.",
     },
     },
   },

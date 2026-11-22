@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/27 14:46:46 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/22 18:04:02 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/22 19:59:18 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,6 +18,7 @@ import TwoFactorSettings from "../components/TwoFactorSettings";
 import ProfilePictureForm from "../components/ProfilePictureForm";
 import ExperienceForm from "../components/ExperienceForm";
 import SkillsForm from "../components/SkillsForm";
+import PreferencesForm from "../components/PreferencesForm";
 
 import type { FormEvent } from "react";
 import EducationForm from "../components/EducationForm";
@@ -533,6 +534,9 @@ export default function ProfilePage()
                                         </dd>
                                     </div>
                                 </dl>
+                                
+                                <PreferencesForm />
+
                             </section>
 
                             <section className={cardClass}>
