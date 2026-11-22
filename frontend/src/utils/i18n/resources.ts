@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/09 18:40:10 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/22 10:18:53 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/22 16:48:09 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -440,6 +440,25 @@ export const resources = {
         delete: "Supprimer",
         confirmDelete: "Supprimer l’expérience « {{title}} » ?",
       },
+      profileEducation: {
+        add: "Ajouter une formation",
+        edit: "Modifier",
+        delete: "Supprimer",
+        current: "En cours",
+        title: "Intitulé de la formation",
+        school: "Établissement",
+        degree: "Diplôme",
+        fieldOfStudy: "Domaine d’études",
+        startDate: "Date de début",
+        endDate: "Date de fin",
+        description: "Description",
+        saved: "Ta formation a été enregistrée.",
+        confirmDelete: "Supprimer la formation « {{title}} » ?",
+        invalidFields: "Vérifie les informations saisies et la longueur des champs.",
+        invalidDates: "La date de fin ne peut pas précéder la date de début.",
+        failed: "L’opération n’a pas pu être confirmée. Recharge le profil pour vérifier avant de réessayer.",
+        refreshFailed: "La modification a réussi, mais le profil n’a pas pu être actualisé. Recharge la page.",
+      },
     },
   },
 
@@ -872,6 +891,25 @@ export const resources = {
         delete: "Delete",
         confirmDelete: 'Delete the experience "{{title}}"?',
       },
+      profileEducation: {
+        add: "Add education",
+        edit: "Edit",
+        delete: "Delete",
+        current: "Ongoing",
+        title: "Programme title",
+        school: "Institution",
+        degree: "Degree",
+        fieldOfStudy: "Field of study",
+        startDate: "Start date",
+        endDate: "End date",
+        description: "Description",
+        saved: "Your education entry has been saved.",
+        confirmDelete: 'Delete the education entry "{{title}}"?',
+        invalidFields: "Check the information entered and the length of the fields.",
+        invalidDates: "The end date cannot be before the start date.",
+        failed: "The operation could not be confirmed. Reload your profile to check before trying again.",
+        refreshFailed: "The change succeeded, but your profile could not be refreshed. Reload the page.",
+      },
     },
   },
 
@@ -1303,6 +1341,25 @@ export const resources = {
         edit: "Modificar",
         delete: "Eliminar",
         confirmDelete: "¿Eliminar la experiencia «{{title}}»?",
+      },
+        profileEducation: {
+        add: "Añadir formación",
+        edit: "Modificar",
+        delete: "Eliminar",
+        current: "En curso",
+        title: "Título de la formación",
+        school: "Centro educativo",
+        degree: "Titulación",
+        fieldOfStudy: "Área de estudio",
+        startDate: "Fecha de inicio",
+        endDate: "Fecha de finalización",
+        description: "Descripción",
+        saved: "Tu formación se ha guardado.",
+        confirmDelete: "¿Eliminar la formación «{{title}}»?",
+        invalidFields: "Comprueba los datos introducidos y la longitud de los campos.",
+        invalidDates: "La fecha de finalización no puede ser anterior a la fecha de inicio.",
+        failed: "No se ha podido confirmar la operación. Recarga el perfil para comprobarlo antes de volver a intentarlo.",
+        refreshFailed: "El cambio se ha realizado, pero no se ha podido actualizar el perfil. Recarga la página.",
       },
     },
   },

@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/19 16:31:54 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/22 14:47:42 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/22 17:38:04 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -66,7 +66,7 @@ export default function ExperienceForm({experience,}: ExperienceFormProps)
         const endDate = isCurrentExperience ? null : String(formData.get("end_date") ?? "").trim() || null;
         const description = String(formData.get("description") ?? "").trim();
 
-        if (!title || (!isCurrentExperience && !endDate))
+        if (!title)
         {
             setErrorKey("profileExperience.invalidFields");
             return ;
@@ -255,17 +255,10 @@ export default function ExperienceForm({experience,}: ExperienceFormProps)
                         
                         <div className="min-w-0">
                             <label htmlFor={`${formId}-end`} className="mb-2 block text-sm font-medium">
-                                
                                     {t("profileExperience.endDate")}
-                                    
-                                    {!isCurrentExperience && (
-                                        <span aria-hidden="true" className="ml-1 text-red-500">
-                                            *
-                                        </span>
-                                    )}
                             </label>
 
-                            <input id={`${formId}-end`} name="end_date" type="date" defaultValue={experience?.end_date ?? ""} required={!isCurrentExperience}
+                            <input id={`${formId}-end`} name="end_date" type="date" defaultValue={experience?.end_date ?? ""}
                                 disabled={isCurrentExperience} 
                                 className={`${inputClass} min-w-0 max-w-full
                                     disabled:cursor-not-allowed disabled:bg-subtle disabled:text-muted `}/>

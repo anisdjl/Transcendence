@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/27 14:46:46 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/22 14:51:03 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/22 17:39:41 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,6 +19,7 @@ import ProfilePictureForm from "../components/ProfilePictureForm";
 import ExperienceForm from "../components/ExperienceForm";
 
 import type { FormEvent } from "react";
+import EducationForm from "../components/EducationForm";
 
 export default function ProfilePage()
 {
@@ -79,14 +80,6 @@ export default function ProfilePage()
             month: "long",
             year: "numeric",
         })
-    }
-
-    function formatPeriod(start: string | null, end: string | null)
-    {
-        if (!start && !end)
-            return t("profileOverview.datesNotSpecified");
-
-        return `${formatDate(start)} - ${formatDate(end)}`;
     }
 
     async function handleSaveProfile(event: FormEvent<HTMLFormElement>)
@@ -436,36 +429,63 @@ export default function ProfilePage()
                                 {t("profileOverview.education")}
                             </h2>
 
+                            <EducationForm />
+
                             {profile.education.length === 0 ? (
                                 <p className="mt-4 text-sm text-muted">
                                     {t("profileOverview.noEducation")}
                                 </p>
                             ) : (
-                                <ul className="mt-4 divide-y divide-outline">
+                                <ul className="mt-6 divide-y divide-outline border-t border-outline">
                                     {profile.education.map((education) => (
-                                        <li key={education.id} className="py-4 first:pt-0 last:pb-0">
-                                            <h3 className="break-words font-medium">
-                                                {education.school && `${education.school} · `}
-                                                {education.title}
-                                            </h3>
+                                        <li key={education.id} className="py-6 last:pb-0">
+                                            <div className="relative min-w-0 border-outline pl-5 sm:pl-6">
 
-                                            {(education.degree || education.field_of_study) && (
-                                                <p className="mt-2 break-words text-sm">
-                                                    {education.degree}
-                                                    {education.degree && education.field_of_study && " · "}
-                                                    {education.field_of_study}
-                                                </p>
-                                            )}
+                                                <div className="flex flex-wrap items-start justify-between gap-x-5 gap-y-2">
+                                                    <div className="min-w-0">
+                                                        <h3 className="break-words text-base font-semibold text-ink">
+                                                            {education.title}
+                                                        </h3>
 
-                                            <p className="mt-2 text-sm text-muted">
-                                                {formatPeriod(education.start_date, education.end_date)}
-                                            </p>
+                                                        {education.school && (
+                                                            <p className="mt-1 break-words text-sm font-medium text-muted">
+                                                                {education.school}
+                                                            </p>
+                                                        )}
+                                                    </div>
 
-                                            {education.description && (
-                                                <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-6">
-                                                    {education.description}
-                                                </p>
-                                            )}
+                                                    <p className="text-sm leading-6 text-muted">
+                                                        {education.start_date && (
+                                                            <>
+                                                                {formatDate(education.start_date)}
+                                                                {" — "}
+                                                            </>
+                                                        )}
+
+                                                        {education.end_date
+                                                            ? formatDate(education.end_date)
+                                                            : t("profileEducation.current")}
+                                                    </p>
+                                                </div>
+
+                                                {(education.degree || education.field_of_study) && (
+                                                    <p className="mt-3 break-words text-sm text-muted">
+                                                        {education.degree}
+                                                        {education.degree &&
+                                                            education.field_of_study &&
+                                                            " · "}
+                                                        {education.field_of_study}
+                                                    </p>
+                                                )}
+
+                                                {education.description && (
+                                                    <p className="mt-4 whitespace-pre-wrap break-words text-sm leading-7 text-ink">
+                                                        {education.description}
+                                                    </p>
+                                                )}
+
+                                                <EducationForm education={education} />
+                                            </div>
                                         </li>
                                     ))}
                                 </ul>
