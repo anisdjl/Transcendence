@@ -158,26 +158,39 @@ def _forty_two_avatar_url(profile: dict) -> str | None:
 
 
 async def _download_limited(
-    client: httpx.AsyncClient, url: str, max_size: int = MAX_SIZE
+    client: httpx.AsyncClient,
+    url: str,
+    max_size: int = MAX_SIZE,
+    headers: dict[str, str] | None = None,
 ) -> bytes | None:
     """Stream a download and give up as soon as it exceeds `max_size`."""
-    async with client.stream("GET", url, timeout=5.0) as res:
+    async with client.stream("GET", url, headers=headers, timeout=5.0) as res:
         if res.status_code != 200:
+            logger.warning("download of %s answered HTTP %s", url, res.status_code)
             return None
         buffer = bytearray()
         async for chunk in res.aiter_bytes():
             buffer += chunk
             if len(buffer) > max_size:
+                logger.warning("download of %s exceeds %s bytes", url, max_size)
                 return None
         return bytes(buffer)
 
 
 async def import_42_profile_picture(
-    client: httpx.AsyncClient, profile: dict, user: User, db: Session
+    client: httpx.AsyncClient,
+    profile: dict,
+    user: User,
+    db: Session,
+    access_token: str | None = None,
 ) -> None:
     """
     Best-effort import of the 42 avatar as the user's profile picture.
     Never raises: a failure here must not block the login.
+
+    The 42 CDN refuses anonymous requests (403): the user's 42 access token
+    is sent as a Bearer token. It only goes to a 42 HTTPS host (checked by
+    _forty_two_avatar_url) and redirects are not followed.
     """
     if user.profile_picture is not None:
         return
@@ -185,8 +198,10 @@ async def import_42_profile_picture(
     if url is None:
         return
 
+    headers = {"Authorization": f"Bearer {access_token}"} if access_token else None
+
     try:
-        data = await _download_limited(client, url)
+        data = await _download_limited(client, url, headers=headers)
         if data is None:
             logger.warning("42 avatar download refused or failed for user %s", user.id)
             return

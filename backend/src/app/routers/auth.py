@@ -487,7 +487,9 @@ async def login_with_42(
             db.commit()
             db.refresh(user)
 
-            await import_42_profile_picture(client, data, user, db)
+        # On every 42 login, so that an account whose first import failed
+        # gets its avatar later. Does nothing if the user already has one.
+        await import_42_profile_picture(client, data, user, db, token_42)
 
         if user.is_a2f_enabled:
             tmp_token = create_access_token(
