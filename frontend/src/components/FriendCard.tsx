@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import StudentAvatar from "./StudentAvatar";
 import { roleLabel } from "../utils/roleLabel";
 import type { StudentFriend, StudentPublic } from "../types/friends";
+import { useFriendsPresence } from "../contexts/PresenceContext";
 
 type FriendCardProps = {
     student: StudentFriend | StudentPublic;
@@ -32,7 +33,7 @@ export default function FriendCard({ student, pending, disabled, onAction }: Fri
                 <span className="truncate text-xs text-muted">
                     {roleLabel(student.role, t)}
                 </span>
-                {isFriend && <FriendStatus status={student.status} />}
+                {isFriend && <FriendStatus friendId={student.id} status={student.status} />}
             </div>
 
             <button type="button" className={buttonClass} disabled={disabled}
@@ -43,9 +44,17 @@ export default function FriendCard({ student, pending, disabled, onAction }: Fri
     );
 }
 
-export function FriendStatus({ status }: { status: "online" | "offline" })
+type FriendStatusProps = {
+    friendId: number;
+    status: "online" | "offline";
+};
+
+export function FriendStatus({ friendId, status: restStatus }: FriendStatusProps)
 {
     const { t } = useTranslation();
+    const { online, connected } = useFriendsPresence();
+
+    const status = connected ? (online.has(friendId) ? "online" : "offline") : restStatus;
 
     return (
         <span className="flex items-center gap-1.5 text-xs text-muted">

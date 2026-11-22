@@ -68,16 +68,14 @@ export default function DataPage()
           inFlight = false;
         });
     }
-    
     refreshData();
-    
     const interval = window.setInterval(refreshData, 5000);
-    
     return () => {
       active = false;
       window.clearInterval(interval);
     };
   }, [filters]);
+
   if (loadFailed) 
     return (<main>
         <p role="alert">{t("analyticsUi.loadError")}</p>;

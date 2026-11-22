@@ -33,6 +33,7 @@ import FriendsPage from "../pages/FriendsPage";
 import StudentProfilePage from "../pages/StudentProfilePage";
 import Cgu from "../pages/Cgu";
 import Policy from "../pages/Policy";
+import CreateOffer from "../pages/CreateOffer";
 
 
 type PagePlaceholderProps = {
@@ -130,7 +131,7 @@ export const router = createBrowserRouter([
                     },
                     {
                         path: "submit",
-                        element: <PagePlaceholder titleKey="pages.submit" />,
+                        element: <CreateOffer />,
                         handle: pageHandle("pages.submit"),
                     },
                     {
