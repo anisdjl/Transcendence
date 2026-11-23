@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { JobOffer } from "../types/jobOffer";
 
@@ -9,7 +9,6 @@ export type ArchiveAction = {
 
 type Props = {
     action: ArchiveAction;
-    offer: JobOffer;
     Close: () => void;
     Success: () => void;
 };

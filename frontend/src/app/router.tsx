@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   router.tsx                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: anis <anis@student.42.fr>                  +#+  +:+       +#+        */
+/*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/09 12:01:19 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/13 14:37:09 by anis             ###   ########.fr       */
+/*   Updated: 2026/11/22 22:16:23 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -32,6 +32,7 @@ import Rtfm from "../pages/Rtfm";
 import FriendsPage from "../pages/FriendsPage";
 import StudentProfilePage from "../pages/StudentProfilePage";
 import CreateOffer from "../pages/CreateOffer";
+import DeleteAccountPage from "../pages/DeleteAccountPage";
 
 
 type PagePlaceholderProps = {
@@ -62,6 +63,11 @@ export const router = createBrowserRouter([
         path: "/login",
         element: <LoginPage />,
         handle: pageHandle("pages.login"),
+    },
+    {
+        path: "/delete-data",
+        element: <DeleteAccountPage />,
+        handle: pageHandle("pages.deleteAccount"),
     },
     {
         path: "/register",
