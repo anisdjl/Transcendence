@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
-import { useAuth } from "../contexts/AuthContext";
 import { RemoteLevel } from "../types/jobOffer";
 import { inputClass, primaryClass, secondaryClass } from "../components/authStyles";
 
@@ -129,7 +128,6 @@ function FormField({ label, id, required, error, hint, children }: FormFieldProp
 export default function CreateOffer() {
     const { t } = useTranslation();
     const navigate = useNavigate();
-    const { user } = useAuth();
 
     const [formData, setFormData] = useState<JobOfferFormData>(initialFormData);
     const [errors, setErrors] = useState<Record<string, string>>({});
