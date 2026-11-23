@@ -1,6 +1,6 @@
 import json
-import os
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from typing import Annotated
 
 import jwt
@@ -161,9 +161,10 @@ def confirm_delete(
     db.execute(delete(User).where(User.id == user.id))
     db.commit()
 
-    if cv_path and os.path.exists(cv_path):
+    if cv_path:
+        full_cv_path = Path("/app/downloads/cv") / Path(cv_path).name
         try:
-            os.remove(cv_path)
+            full_cv_path.unlink(missing_ok=True)
         except OSError:
             pass
 
