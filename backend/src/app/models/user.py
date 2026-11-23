@@ -43,3 +43,7 @@ class User(Base):
             name="ck_a2f",
         ),
     )
+
+    @property
+    def has_password(self) -> bool:
+        return self.password_hash is not None

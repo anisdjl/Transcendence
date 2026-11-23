@@ -35,3 +35,6 @@ class UserOut(BaseModel):
         if self.profile_picture is None:
             return None
         return f"/api/profile-picture/{self.id}?v={self.profile_picture}"
+
+    is_a2f_enabled:bool
+    has_password: bool
