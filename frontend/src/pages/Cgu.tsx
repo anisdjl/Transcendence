@@ -15,9 +15,7 @@ export default function Cgu()
       <article className="mx-auto max-w-3xl">
         <Link
           to="/"
-          className="mb-6 inline-block text-accent underline underline-offset-4"
-        >
-          ← {t("common.backToSite", { ns: "translation" })}
+          className="mb-6 inline-block text-accent underline underline-offset-4"> ← {t("common.backToSite", { ns: "translation" })}
         </Link>
         <header className="space-y-4">
           <h1 className="text-3xl font-semibold leading-tight sm:text-4xl">{t("title")}</h1>
@@ -26,10 +24,8 @@ export default function Cgu()
             <p>{t("publisher")}</p>
             <p>
               {t("contactLabel")}{" "}
-              <a
-                href={`mailto:${t("contactEmail")}`}
-                className="text-accent underline underline-offset-4"
-              >
+              <a href={`mailto:${t("contactEmail")}`}
+                className="text-accent underline underline-offset-4">
                 {t("contactEmail")}
               </a>
             </p>
