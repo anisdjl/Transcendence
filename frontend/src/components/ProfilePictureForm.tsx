@@ -56,7 +56,7 @@ export default function ProfilePictureForm()
         const formData = new FormData(form);
         const file = formData.get("file");
 
-        if (!(file instanceof File) || file.size === 0)
+        if (!(file instanceof File) || file.size === 0 || !["image/png", "image/jpeg"].includes(file.type))
         {
             setErrorKey("profilePicture.invalidFile");
             return ;
