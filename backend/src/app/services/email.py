@@ -7,7 +7,7 @@ from app.settings import settings
 
 
 def send_email_password_reset(email_to: str, token: str) -> None:
-    reset_url = f"{settings.frontend_url}/reset-password?token={token}"
+    reset_url = f"{settings.frontend_url.rstrip('/')}/reset-password?token={token}"
 
     msg = EmailMessage()
     msg["Subject"] = "Reset password"
