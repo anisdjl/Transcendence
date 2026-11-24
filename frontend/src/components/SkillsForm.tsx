@@ -6,13 +6,14 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/22 17:45:10 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/22 19:37:09 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/24 12:18:12 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-import { useId, useState } from "react";
+import { useId, useState, useContext } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../contexts/AuthContext";
+import { NotificationsContext } from "../contexts/NotificationsContext";
 
 import type { FormEvent } from "react";
 import type { FilterOption } from "./SearchBar";
@@ -39,6 +40,15 @@ export default function SkillsForm()
         `min-h-11 rounded border border-outline bg-surface px-4 py-2 text-sm font-medium text-ink
             enabled:hover:bg-subtle disabled:cursor-wait disabled:opacity-60
             focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`;
+
+    const notificationsContext = useContext(NotificationsContext);
+
+    if (notificationsContext === null)
+    {
+        throw new Error("NotificationsProvider is missing");
+    }
+
+    const { addNotification } = notificationsContext;
 
     async function handleOpen()
     {
@@ -134,6 +144,7 @@ export default function SkillsForm()
                 return;
             }
 
+            addNotification("notifications.skillsUpdated");
             setIsOpen(false);
 
             try {

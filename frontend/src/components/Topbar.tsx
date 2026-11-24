@@ -6,11 +6,11 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 15:05:14 by arouland          #+#    #+#             */
-/*   Updated: 2026/10/10 12:19:24 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/24 11:48:07 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-import ThemeIcon from "./ThemeIcon"
+import NotificationsMenu from "./NotificationsMenu";
 import { useTranslation } from "react-i18next"
 
 type TopbarProps = {
@@ -42,9 +42,7 @@ export default function Topbar({pageTitle, streakCount} : TopbarProps)
                     </span>    
                 </button>
 
-                <button type="button" aria-label={t("common.notifications")} className="flex size-9 items-center justify-center">
-                    <ThemeIcon src="/icons/bell.svg" width={20} height={20} className="text-muted" />
-                </button>
+                <NotificationsMenu />
             </div>
         </div>
     )

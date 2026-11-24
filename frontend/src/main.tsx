@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   main.tsx                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: hbrunet <hbrunet@student.42.fr>            +#+  +:+       +#+        */
+/*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/06 12:40:28 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/21 12:40:40 by hbrunet          ###   ########.fr       */
+/*   Updated: 2026/11/23 19:28:50 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,6 +17,7 @@ import { router } from "./app/router";
 import { i18nReady } from "./utils/i18n/index";
 import { AuthProvider } from "./contexts/AuthContext";
 import { PresenceProvider } from "./contexts/PresenceContext";
+import { NotificationsProvider } from "./contexts/NotificationsContext";
 import ServerStatusGate from "./components/ServerStatusGate";
 import "./styles.css";
 
@@ -30,9 +31,11 @@ i18nReady.then(() => {
     <React.StrictMode>
       <ServerStatusGate>
         <AuthProvider>
-          <PresenceProvider>
-            <RouterProvider router={router} />
-          </PresenceProvider>
+          <NotificationsProvider>
+            <PresenceProvider>
+              <RouterProvider router={router} />
+            </PresenceProvider>
+          </NotificationsProvider>
         </AuthProvider>
       </ServerStatusGate>
     </React.StrictMode>,

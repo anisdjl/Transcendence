@@ -6,11 +6,12 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/06 12:40:25 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/16 12:02:08 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/24 13:48:49 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useContext } from "react";
+import { NotificationsContext } from "../contexts/NotificationsContext";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 
@@ -96,6 +97,15 @@ export default function OffersPage()
 
     const [hidingId, setHidingId] = useState<number | null>(null);
     const [hideFailed, setHideFailed] = useState(false);
+
+    const notificationsContext = useContext(NotificationsContext);
+
+    if (notificationsContext === null)
+    {
+        throw new Error("NotificationsProvider is missing");
+    }
+
+    const { addNotification } = notificationsContext;
 
     useEffect(() => {
         const controller = new AbortController();
@@ -416,7 +426,10 @@ export default function OffersPage()
 
             const interaction: {saved_at: string | null} = await response.json();
 
+            const isSaved = interaction.saved_at !== null;
+
             setOffers(current => current.map(item => item.id === id ? {...item, is_saved: interaction.saved_at !== null} : item))
+            addNotification(isSaved ? "notifications.offerSaved" : "notifications.offerUnsaved");
         }
         catch {
             setSaveFailed(true);

@@ -6,11 +6,12 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/22 20:52:36 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/22 21:31:14 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/24 12:19:56 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-import { useId, useState } from "react";
+import { useId, useState, useContext } from "react";
+import { NotificationsContext } from "../contexts/NotificationsContext";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../contexts/AuthContext";
 
@@ -30,6 +31,15 @@ export default function CvForm()
         `min-h-11 rounded border border-outline bg-surface px-4 py-2 text-sm font-medium text-ink
             enabled:hover:bg-subtle disabled:cursor-wait disabled:opacity-60
             focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`;
+
+    const notificationsContext = useContext(NotificationsContext);
+
+    if (notificationsContext === null)
+    {
+        throw new Error("NotificationsProvider is missing");
+    }
+
+    const { addNotification } = notificationsContext;
 
     async function handleUpload(event: FormEvent<HTMLFormElement>)
     {
@@ -104,6 +114,7 @@ export default function CvForm()
                 return;
             }
 
+            addNotification("notifications.cvSaved");
             form.reset();
 
             try {
@@ -149,6 +160,8 @@ export default function CvForm()
                 setErrorKey("profileCv.failed");
                 return;
             }
+
+            addNotification("notifications.cvDeleted");
 
             try {
                 await refreshProfile();

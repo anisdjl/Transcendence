@@ -6,11 +6,12 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/06 22:12:13 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/12 12:04:01 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/24 13:56:44 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useContext } from "react";
+import { NotificationsContext } from "../contexts/NotificationsContext";
 import { Link, useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../contexts/AuthContext";
@@ -47,6 +48,15 @@ export default function SavedOffersPage()
     const [totalPages, setTotalPages] = useState(0);
 
     const PAGE_SIZE = 10;
+
+    const notificationsContext = useContext(NotificationsContext);
+
+    if (notificationsContext === null)
+    {
+        throw new Error("NotificationsProvider is missing");
+    }
+
+    const { addNotification } = notificationsContext;
 
     useEffect(() => {
         const controller = new AbortController();
@@ -168,6 +178,7 @@ export default function SavedOffersPage()
             if (!response.ok)
                 throw new Error("Unable to remove saved offer");
 
+            addNotification("notifications.offerUnsaved");
             setOffers(current => current.filter(offer => offer.id !== id));
             setTotal(current => Math.max(0, current - 1));
             setLoading(true);
