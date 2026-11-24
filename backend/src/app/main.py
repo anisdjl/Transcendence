@@ -35,11 +35,7 @@ from .routers import (
     rgpd,
     students,
     users,
-<<<<<<< HEAD
-    files
-=======
     files,
->>>>>>> origin/main
 )
 
 _MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
