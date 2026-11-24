@@ -91,14 +91,14 @@ async def lifespan(app: FastAPI):
     and the offers seed run in the background. Until they are done, every
     route except /api/health answers 503.
     """
-    #app.state.startup_status = STARTUP_STARTING
-    #app.state.ml_model = None
+    app.state.startup_status = STARTUP_STARTING
+    app.state.ml_model = None
     await create_default_staff()
     companies.seed_companies()
-    #startup_task = asyncio.create_task(_background_startup(app))
+    startup_task = asyncio.create_task(_background_startup(app))
     yield
-    #startup_task.cancel()
-    #del app.state.ml_model
+    startup_task.cancel()
+    del app.state.ml_model
 
 app = FastAPI(redirect_slashes=True, lifespan=lifespan)
 app.state.limiter = limiter
