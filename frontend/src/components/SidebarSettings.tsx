@@ -13,22 +13,7 @@
 import { useEffect, useState } from "react";
 import { languages } from "../utils/i18n";
 import { useTranslation } from "react-i18next";
-
-type Theme = "light" | "dark";
-
-function getInitialTheme() : Theme
-{
-    try {
-        const savedTheme = localStorage.getItem("jobboard-theme");
-
-        if (savedTheme === "light" || savedTheme === "dark")
-            return savedTheme;
-    }
-    catch {
-        // A voir, si navigateur bloque accès au stockage
-    }
-    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
-}
+import getInitialTheme from "../utils/theme";
 
 export default function SidebarSettings()
 {

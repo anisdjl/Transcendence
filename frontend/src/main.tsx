@@ -18,8 +18,10 @@ import { i18nReady } from "./utils/i18n/index";
 import { AuthProvider } from "./contexts/AuthContext";
 import { PresenceProvider } from "./contexts/PresenceContext";
 import ServerStatusGate from "./components/ServerStatusGate";
+import getInitialTheme from "./utils/theme";
 import "./styles.css";
 
+document.documentElement.dataset.theme = getInitialTheme();
 const rootElement = document.getElementById("root");
 if (!rootElement) {
   throw new Error("#root element not found");

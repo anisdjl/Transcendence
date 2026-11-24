@@ -24,6 +24,8 @@ import ProfilePage from "../pages/ProfilePage";
 import AuthCallbackPage from "../pages/AuthCallbackPage";
 import PendingPage from "../pages/admin/PendingPage";
 import DataPage from "../pages/admin/DataPage";
+import Cgu from "../pages/Cgu";
+import Policy from "../pages/Policy";
 
 import SavedOffersPage from "../pages/SavedOffersPage";
 import CreateAdminPage from "../pages/CreateAdmin";
@@ -78,6 +80,14 @@ export const router = createBrowserRouter([
         path: "/auth/callback",
         element: <AuthCallbackPage />,
         handle: pageHandle("pages.login"),
+    },
+	{
+        path: "/terms-of-services",
+        element: <Cgu />,
+    },
+    {
+        path: "/policy",
+        element: <Policy />,
     },
     {
         element: <RequireAuth />,
