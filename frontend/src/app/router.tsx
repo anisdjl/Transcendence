@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/09 12:01:19 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/24 19:23:15 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/24 21:22:29 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -36,7 +36,7 @@ import Policy from "../pages/Policy";
 import CreateOffer from "../pages/CreateOffer";
 import DeleteAccountPage from "../pages/DeleteAccountPage";
 import ForgotPasswordPage from "../pages/ForgotPasswordPage";
-
+import ResetPasswordPage from "../pages/ResetPasswordPage";
 
 type PagePlaceholderProps = {
     titleKey: PageTitleKey;
@@ -70,6 +70,10 @@ export const router = createBrowserRouter([
     {
         path: "/forgot-password",
         element: <ForgotPasswordPage />
+    },
+    {
+        path: "/reset-password",
+        element: <ResetPasswordPage />
     },
     {
         path: "/delete-data",

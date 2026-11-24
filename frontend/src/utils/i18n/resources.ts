@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/09 18:40:10 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/24 19:35:30 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/24 21:23:08 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -680,6 +680,13 @@ export const resources = {
         failed: "La demande n’a pas pu être confirmée. Réessaie dans quelques instants.",
         backToLogin: "Retour à la connexion",
     },
+    resetPassword: {
+        title: "Réinitialiser mon mot de passe",
+        saved: "Ton mot de passe a été modifié. Tu peux te connecter.",
+        invalidLink: "Ce lien est absent, invalide ou expiré. Demande un nouveau lien.",
+        failed: "La réinitialisation n’a pas pu être confirmée. Réessaie dans quelques instants.",
+        requestLink: "Demander un nouveau lien",
+    },
     },
   },
 
@@ -1352,6 +1359,13 @@ export const resources = {
         failed: "Your request could not be confirmed. Please try again shortly.",
         backToLogin: "Back to sign in",
     },
+    resetPassword: {
+        title: "Reset my password",
+        saved: "Your password has been changed. You can sign in.",
+        invalidLink: "This link is missing, invalid or expired. Request a new link.",
+        failed: "The password reset could not be confirmed. Please try again shortly.",
+        requestLink: "Request a new link",
+    },
     },
   },
 
@@ -2023,6 +2037,13 @@ export const resources = {
         tooManyRequests: "Demasiadas solicitudes. Espera antes de volver a intentarlo.",
         failed: "No se ha podido confirmar la solicitud. Inténtalo de nuevo en unos instantes.",
         backToLogin: "Volver al inicio de sesión",
+    },
+    resetPassword: {
+        title: "Restablecer mi contraseña",
+        saved: "Tu contraseña se ha cambiado. Ya puedes iniciar sesión.",
+        invalidLink: "El enlace no existe, no es válido o ha caducado. Solicita uno nuevo.",
+        failed: "No se ha podido confirmar el restablecimiento. Inténtalo de nuevo en unos instantes.",
+        requestLink: "Solicitar un nuevo enlace",
     },
     },
   },
