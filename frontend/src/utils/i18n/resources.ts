@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/09 18:40:10 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/24 14:14:15 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/24 15:25:21 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -639,6 +639,9 @@ export const resources = {
         passwordUpdated: "Ton mot de passe a été modifié.",
         twoFactorEnabled: "La double authentification a été activée.",
         twoFactorDisabled: "La double authentification a été désactivée.",
+        successTitle: "Compte créé",
+        successMessage: "Ton compte a été créé. Bienvenue sur Jobboard !",
+        continue: "Continuer",
     },
     },
   },
@@ -1271,6 +1274,9 @@ export const resources = {
         passwordUpdated: "Your password has been changed.",
         twoFactorEnabled: "Two-factor authentication has been enabled.",
         twoFactorDisabled: "Two-factor authentication has been disabled.",
+        successTitle: "Account created",
+        successMessage: "Your account has been created. Welcome to Jobboard!",
+        continue: "Continue",
     },
     },
   },
@@ -1903,6 +1909,9 @@ export const resources = {
         passwordUpdated: "Tu contraseña se ha cambiado.",
         twoFactorEnabled: "La autenticación de dos factores se ha activado.",
         twoFactorDisabled: "La autenticación de dos factores se ha desactivado.",
+        successTitle: "Cuenta creada",
+        successMessage: "Tu cuenta se ha creado. ¡Te damos la bienvenida a Jobboard!",
+        continue: "Continuar",
     },
     },
   },

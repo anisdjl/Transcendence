@@ -59,6 +59,7 @@ export default function RegisterPage()
     const [isSubmitting, setIsSubmitting] = useState(false);
     const submitLock = useRef(false);
     const [errorKey, setErrorKey] = useState<RegisterErrorKey | null>(null);
+    const [accountCreated, setAccountCreated] = useState(false);
 
     const from = location.state?.from;
     const redirectTo = typeof from === "string" ? from : "/offers";
@@ -98,6 +99,8 @@ export default function RegisterPage()
                 campus: value("campus").trim(),
                 password,
             });
+
+            setAccountCreated(true);
         }
         catch (error)
         {
@@ -128,9 +131,33 @@ export default function RegisterPage()
         );
     }
 
-    if (user)
+    if (user && !isSubmitting)
     {
-        return <Navigate to={redirectTo} replace />;
+        if (!accountCreated)
+        {
+            return <Navigate to={redirectTo} replace />;
+        }
+        return (
+            <main className={authScreenClass}>
+                <section aria-labelledby="register-success-title"
+                    className="w-full max-w-[540px] rounded-lg border border-outline bg-surface p-5 sm:p-8"
+                >
+                    <h1 id="register-success-title" className="text-2xl font-semibold">
+                        {t("register.successTitle")}
+                    </h1>
+
+                    <p role="status" className="mt-3 text-sm text-muted">
+                        {t("register.successMessage")}
+                    </p>
+
+                    <Link to={redirectTo} replace
+                        className={`${primaryClass} mt-6 flex items-center justify-center text-center`}
+                    >
+                        {t("register.continue")}
+                    </Link>
+                </section>
+            </main>
+        );
     }
 
     return (
