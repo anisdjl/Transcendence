@@ -55,7 +55,10 @@ export default function RequireAuth({ allowedroles } : RequireAuthProps)
 		}
 
 	if (allowedroles && !allowedroles.includes(user.role))
-		return (<Navigate to="/404" replace />)
+	{
+		const from = location.pathname + location.search + location.hash;
+		return (<Navigate to="/offers" replace state={{ from }} />)
+	}
 
     return <Outlet />
 }
