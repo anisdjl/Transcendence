@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/09 18:40:10 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/24 13:58:02 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/24 14:14:15 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -636,6 +636,9 @@ export const resources = {
         applicationRecorded: "Ta candidature a été enregistrée dans Mes candidatures.",
         offerSaved: "Offre ajoutée à tes offres sauvegardées.",
         offerUnsaved: "Offre retirée de tes offres sauvegardées.",
+        passwordUpdated: "Ton mot de passe a été modifié.",
+        twoFactorEnabled: "La double authentification a été activée.",
+        twoFactorDisabled: "La double authentification a été désactivée.",
     },
     },
   },
@@ -1265,6 +1268,9 @@ export const resources = {
         applicationRecorded: "Your application has been recorded in My applications.",
         offerSaved: "Offer added to your saved offers.",
         offerUnsaved: "Offer removed from your saved offers.",
+        passwordUpdated: "Your password has been changed.",
+        twoFactorEnabled: "Two-factor authentication has been enabled.",
+        twoFactorDisabled: "Two-factor authentication has been disabled.",
     },
     },
   },
@@ -1894,6 +1900,9 @@ export const resources = {
         applicationRecorded: "Tu candidatura se ha registrado en Mis candidaturas.",
         offerSaved: "Oferta añadida a tus ofertas guardadas.",
         offerUnsaved: "Oferta retirada de tus ofertas guardadas.",
+        passwordUpdated: "Tu contraseña se ha cambiado.",
+        twoFactorEnabled: "La autenticación de dos factores se ha activado.",
+        twoFactorDisabled: "La autenticación de dos factores se ha desactivado.",
     },
     },
   },

@@ -6,11 +6,12 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/18 12:14:10 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/19 09:43:14 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/24 14:12:15 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-import { useState } from "react";
+import { useState, useContext } from "react";
+import { NotificationsContext } from "../contexts/NotificationsContext";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../contexts/AuthContext";
 import type { FormEvent } from "react";
@@ -29,7 +30,16 @@ export default function TwoFactorSettings()
     const buttonClass = 
         `min-h-11 w-full rounded border border-outline bg-surface px-4 py-2 text-sm font-medium text-ink
         enabled:hover:bg-subtle disabled:cursor-wait disabled:opacity-60
-        focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`
+        focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`;
+
+    const notificationsContext = useContext(NotificationsContext);
+
+    if (notificationsContext === null)
+    {
+        throw new Error("NotificationsProvider is missing");
+    }
+
+    const { addNotification } = notificationsContext;
 
     async function startSetup()
     {
@@ -154,6 +164,7 @@ export default function TwoFactorSettings()
                 return ;
             }
 
+            addNotification(action === "enable" ? "notifications.twoFactorEnabled" : "notifiations.twoFactorDisabled");
             setAction(null);
             setQrCode(null);
 
