@@ -70,6 +70,30 @@ type AuthUser = {
             end_date: string | null;
         }[];
 
+        student_gamification?: {
+            xp: number;
+            level: number;
+            current_streak: number;
+            longest_streak: number;
+            last_activity: string | null;
+            badges: {
+                badge_code: string;
+                earned_at: string;
+            }[];
+        } | null;
+
+        gamification?: {
+            xp: number;
+            level: number;
+            current_streak: number;
+            longest_streak: number;
+            last_activity: string | null;
+            badges: {
+                badge_code: string;
+                earned_at: string;
+            }[];
+        } | null;
+
     } | null;
 };
 
