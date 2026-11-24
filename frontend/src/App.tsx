@@ -31,7 +31,7 @@ export default function App()
         <main className="flex min-w-0 flex-1 flex-col gap-4 px-4 pt-4 pb-8 sm:px-8">
             <Topbar pageTitle={pageTitle} streakCount={5} />
           <Outlet />
-          <CguFooter />
+		<CguFooter />
         </main>
       </div>
     );
