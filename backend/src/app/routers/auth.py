@@ -509,6 +509,10 @@ async def login_with_42(
 
         jwt_token = create_access_token(data={"sub": str(user.id)})
 
+        if getattr(user, "student_profile", None):
+            update_daily_presence(db, user.student_profile.id)
+            db.commit()
+
         response.set_cookie(
             key="access_token",
             value=jwt_token,
