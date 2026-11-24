@@ -334,11 +334,14 @@ def on_new_interaction(
                 setattr(interaction, state, new_date)
             continue
 
-        if new_date is None and current_date is not None:
-            raise HTTPException(
-                status_code=status.HTTP_409_CONFLICT,
-                detail=f"{state} is already set and can not be cleared",
-            )
+        # Other states are reached once: their first date is kept
+        if current_date is not None:
+            if new_date is None:
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail=f"{state} is already set and can not be cleared",
+                )
+            continue
         setattr(interaction, state, new_date)
 
     interaction.score = compute_interaction_score(interaction)
