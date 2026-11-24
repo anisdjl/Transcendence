@@ -3,14 +3,15 @@
 /*                                                        :::      ::::::::   */
 /*   OfferDetailsPage.tsx                               :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: anis <anis@student.42.fr>                  +#+  +:+       +#+        */
+/*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/14 15:56:31 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/18 21:25:05 by anis             ###   ########.fr       */
+/*   Updated: 2026/11/24 12:27:56 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useContext } from "react";
+import { NotificationsContext } from "../contexts/NotificationsContext";
 import { Link, useNavigate, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../contexts/AuthContext";
@@ -102,6 +103,15 @@ export default function OfferDetailsPage() {
 
     const [archiving, setArchiving] = useState(false);
     const [archiveFailed, setArchiveFailed] = useState(false);
+
+    const notificationsContext = useContext(NotificationsContext);
+
+    if (notificationsContext === null)
+    {
+        throw new Error("NotificationsProvider is missing");
+    }
+
+    const { addNotification } = notificationsContext;
 
     async function handleArchiveOffer() {
         if (!offer || archiving) return;
@@ -457,6 +467,7 @@ export default function OfferDetailsPage() {
                 applied_at: interaction.applied_at,
             } : current);
 
+            addNotification("notifications.applicationRecorded");
             setShowApplicationConfirm(false);
         }
         catch {
