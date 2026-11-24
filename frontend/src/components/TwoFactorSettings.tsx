@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/18 12:14:10 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/24 14:12:15 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/24 14:15:15 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -164,7 +164,7 @@ export default function TwoFactorSettings()
                 return ;
             }
 
-            addNotification(action === "enable" ? "notifications.twoFactorEnabled" : "notifiations.twoFactorDisabled");
+            addNotification(action === "enable" ? "notifications.twoFactorEnabled" : "notifications.twoFactorDisabled");
             setAction(null);
             setQrCode(null);
 
