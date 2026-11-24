@@ -34,7 +34,7 @@ def send_email_password_reset(email_to: str, token: str) -> None:
 
 
 def send_email_delete(email_to: str, token: str) -> None:
-    delete_url = f"{settings.frontend_url}/delete-data?token={token}"
+    delete_url = f"{settings.frontend_url}delete-data?token={token}"
 
     msg = EmailMessage()
     msg["Subject"] = "Confirm the permanent deletion of your account and data"

@@ -1,0 +1,8 @@
+<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <title>First saved offer badge</title>
+  <path d="M20 44L18 59L30 53L32 45L20 44Z" fill="#56DDCC" fill-opacity="0.2" stroke="#A7B8AF" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M44 44L46 59L34 53L32 45L44 44Z" fill="#56DDCC" fill-opacity="0.2" stroke="#A7B8AF" stroke-width="1.6" stroke-linejoin="round"/>
+  <circle cx="32" cy="28" r="21" fill="#123F3B" stroke="#A7B8AF" stroke-width="1.8"/>
+  <path d="M25.5 17.5H38.5C39.6046 17.5 40.5 18.3954 40.5 19.5V39L32 34L23.5 39V19.5C23.5 18.3954 24.3954 17.5 25.5 17.5Z" fill="#202725" stroke="#A7B8AF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M32 22.5C30.7 20.9 27.5 21.5 27.5 24.1C27.5 26.3 32 29.2 32 29.2C32 29.2 36.5 26.3 36.5 24.1C36.5 21.5 33.3 20.9 32 22.5Z" fill="#56DDCC" fill-opacity="0.22" stroke="#56DDCC" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

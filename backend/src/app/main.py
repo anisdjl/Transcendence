@@ -123,11 +123,12 @@ def health(request: Request) -> JSONResponse:
     """
     Tells whether the server is ready.
 
-    200 ready, 503 starting (model loading), 500 startup failed.
+    Always answers 200, the state is in the body: "ready", "starting"
+    (model loading) or "error" (startup failed). An error status code
+    would be logged in the browser console at each poll, and the WAF
+    turns 5xx responses into 403.
     """
-    status = get_startup_status(request.app)
-    status_codes = {STARTUP_READY: 200, STARTUP_STARTING: 503, STARTUP_ERROR: 500}
-    return JSONResponse(status_code=status_codes[status], content={"status": status})
+    return JSONResponse(content={"status": get_startup_status(request.app)})
 
 
 app.add_middleware(
@@ -152,5 +153,6 @@ app.include_router(friendship.router)
 app.include_router(students.router)
 app.include_router(activity.router)
 app.include_router(profile_picture.router)
+app.include_router(files.router)
 app.include_router(companies.router)
 app.include_router(files.router)

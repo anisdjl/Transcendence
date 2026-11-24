@@ -100,23 +100,13 @@ export function PresenceProvider({ children }: { children: ReactNode }) {
         }
       };
 
-      socket.onerror = () => {
-        console.warn("presence websocket error");
-      };
-
+      // Errors are followed by a close event, handled below
       socket.onclose = (event) => {
         if (stopped === true) return;
         clearTimers();
         setConnected(false);
 
-        if (NO_RECONNECT_CODES.includes(event.code)) {
-          console.error(
-            "presence websocket closed, not reconnecting:",
-            event.code,
-            event.reason,
-          );
-          return;
-        }
+        if (NO_RECONNECT_CODES.includes(event.code)) return;
         reconnectTimerRef.current = setTimeout(connect, backoffRef.current);
         backoffRef.current = Math.min(backoffRef.current * 2, BACKOFF_MAX_MS);
       };

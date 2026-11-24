@@ -100,7 +100,7 @@ export default function NotificationsMenu()
                 <ThemeIcon src="/icons/bell.svg" width={20} height={20} className="text-muted" />
 
                 {unreadCount > 0 && (
-                    <span aria-hidden="true" 
+                    <span aria-hidden="true"
                         className="absolute right-0 top-0 flex min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs font-semibold leading-5 text-[#182824]">
                         {unreadCount}
                     </span>

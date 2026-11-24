@@ -7,6 +7,7 @@ import StatCard from "../../components/analytics/StatCard";
 import DailyBarChart from "../../components/analytics/DailybarChart";
 import FilterBar from "../../components/analytics/FilterBar";
 import type { AnalyticsFilters } from "../../components/analytics/FilterBar"
+import ExportDataButton from "../../components/analytics/ExportDataButton";
 
 export default function DataPage() 
 {
@@ -18,7 +19,7 @@ export default function DataPage()
     contractTypes: [],
   });
   const [loadFailed, setLoadFailed] = useState(false);
-  
+  const [ParamsStr, setParamsStr] = useState<string>("");
   useEffect(() =>
   {
     async function getData() 
@@ -30,6 +31,7 @@ export default function DataPage()
         filters.campus.forEach((campus) => params.append("campuses", campus));
       if (filters.contractTypes.length > 0)
         filters.contractTypes.forEach((contractType) => params.append("contract_types", contractType));
+      setParamsStr(params.toString())
       const response = await fetch(`/api/admin/dashboard/analytics?${params.toString()}`,
       {
         method: "GET",
@@ -41,19 +43,43 @@ export default function DataPage()
       const data = await response.json();
       return data;
     }
-    getData().then((data) => 
-    {
-      setData(data);
-    }).catch((error) => 
-    {
-      console.error("Data not found", error);
-      setLoadFailed(true);
-    });
+    let active = true;
+    let inFlight = false;
+    
+    function refreshData() {
+      if (!active || inFlight) return;
+    
+      inFlight = true;
+    
+      getData()
+        .then((newData) => {
+          if (!active) return;
+    
+          setData(newData);
+          setLoadFailed(false);
+        })
+        .catch((error) => {
+          if (!active) return;
+    
+          console.error("Data not found", error);
+          setLoadFailed(true);
+        })
+        .finally(() => {
+          inFlight = false;
+        });
+    }
+    refreshData();
+    const interval = window.setInterval(refreshData, 5000);
+    return () => {
+      active = false;
+      window.clearInterval(interval);
+    };
   }, [filters]);
+
   if (loadFailed) 
     return (<main>
         <p role="alert">{t("analyticsUi.loadError")}</p>;
-      </main>
+      </main>  
     );
   if (data === null) 
     return (<main>
@@ -66,12 +92,7 @@ export default function DataPage()
           <h1 className="text-[32px] leading-[45px] font-semibold">
             {t("pages.analytics")}
         </h1>
-        
-             <button type="button" className="inline-flex min-h-15 w-full items-center justify-center rounded bg-primary px-3 py-2 text-sm leading-5 font-medium text-white
-                            focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:w-[250px]">
-                    {t("analyticsUi.exportData")}
-                    {/* ON FERA ICI LE FETCH POUR LES RECHERCHES SAUVEGARDEES */}
-            </button>
+          <ExportDataButton filters={ParamsStr} />
       </header>  
     <FilterBar filters={filters} campuses={data.all_campuses} trigger={setFilters} ></FilterBar>
     <div className="flex flex-col gap-4 mb-8">

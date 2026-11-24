@@ -21,11 +21,11 @@ export default function FilterBar({filters, campuses, trigger}: FilterBarProps)
   const periods = [7, 30, 90];
 
   const contractOptions: FilterOption[] = [
-  { value: "CDI", label: "CDI" },
-  { value: "CDD", label: "CDD" },
-  { value: "STAGE", label: "STAGE" },
-  { value: "ALTERNANCE", label: "ALTERNANCE" },
-  { value: "AUTRE", label: "AUTRE" },
+    { value: "CDI", label: t("analyticsUi.contractTypes.cdi") },
+    { value: "CDD", label: t("analyticsUi.contractTypes.cdd") },
+    { value: "STAGE", label: t("analyticsUi.contractTypes.stage") },
+    { value: "ALTERNANCE", label: t("analyticsUi.contractTypes.alternance") },
+    { value: "AUTRE", label: t("analyticsUi.contractTypes.autre") },
   ];
 
   const periodOptions = [

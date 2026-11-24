@@ -19,11 +19,16 @@ async function checkHealth(): Promise<HealthResult>
             cache: "no-store",
         });
 
-        if (response.ok)
+        // The backend always answers 200, the state is in the body
+        if (!response.ok)
+            return "unreachable";
+
+        const data: { status?: unknown } = await response.json();
+        if (data.status === "ready")
             return "ready";
-        if (response.status === 503)
+        if (data.status === "starting")
             return "starting";
-        if (response.status === 500)
+        if (data.status === "error")
             return "startFailed";
         return "unreachable";
     }

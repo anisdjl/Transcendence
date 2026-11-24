@@ -45,7 +45,7 @@ export function NotificationsProvider({children}: {children: ReactNode})
 
     const userNotifications = notifications.filter(notifications => notifications.userId === userId);
     const unreadCount = userNotifications.filter(notifications => !notifications.read).length;
-    
+
     function addNotification(messageKey: string)
     {
         if (userId === undefined) return;

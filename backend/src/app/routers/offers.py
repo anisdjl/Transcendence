@@ -303,6 +303,7 @@ def get_applied_offers(
                 **data,
                 is_saved=interaction.saved_at is not None,
                 applied_at=interaction.applied_at,
+                masked_at=interaction.masked_at,
             )
         )
 
@@ -414,10 +415,21 @@ def get_job_offer_by_id(
             detail="Only students can get an offer",
         )
     job_offer = db.get(JobOffer, offer_id, options=job_offer_out_options())
-    if job_offer is None:
+
+    # An unconfirmed offer is only visible to staff and to its submitter.
+    # 404 rather than 403, so its existence is not revealed.
+    can_read_unconfirmed = (
+        current_user.role in ("staff", "admin")
+        or (job_offer is not None and job_offer.submitted_by_user_id == current_user.id)
+    )
+    if job_offer is None or (not job_offer.is_confirmed and not can_read_unconfirmed):
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Offer not found"
         )
+
+    is_saved = False
+    applied_at = None
+    masked_at = None
 
     if current_user.student_profile is not None:
         interaction = db.scalar(
@@ -426,20 +438,19 @@ def get_job_offer_by_id(
                 StudentOfferInteraction.job_offer_id == offer_id,
             )
         )
-        
+
         if interaction is not None:
             is_saved = interaction.saved_at is not None
             applied_at = interaction.applied_at
+            masked_at = interaction.masked_at
 
-    is_saved = False
-    applied_at = None
-    
     data = JobOfferOut.model_validate(job_offer).model_dump()
 
     return JobOfferOutStudentDetails(
         **data,
         is_saved=is_saved,
         applied_at=applied_at,
+        masked_at=masked_at,
     )
 
 

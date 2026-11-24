@@ -1,0 +1,10 @@
+<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <title>First application badge</title>
+  <path d="M20 44L18 59L30 53L32 45L20 44Z" fill="#56DDCC" fill-opacity="0.2" stroke="#A7B8AF" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M44 44L46 59L34 53L32 45L44 44Z" fill="#56DDCC" fill-opacity="0.2" stroke="#A7B8AF" stroke-width="1.6" stroke-linejoin="round"/>
+  <circle cx="32" cy="28" r="21" fill="#123F3B" stroke="#A7B8AF" stroke-width="1.8"/>
+  <path d="M26 17.5H35L40 22.5V38.5C40 39.6046 39.1046 40.5 38 40.5H26C24.8954 40.5 24 39.6046 24 38.5V19.5C24 18.3954 24.8954 17.5 26 17.5Z" fill="#202725" stroke="#A7B8AF" stroke-width="1.7" stroke-linejoin="round"/>
+  <path d="M35 17.5V22.5H40" stroke="#A7B8AF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M28 27H35M28 31H32" stroke="#A7B8AF" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M29 36L31.5 38.5L36 34" stroke="#56DDCC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

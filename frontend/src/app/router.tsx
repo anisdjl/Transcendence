@@ -31,6 +31,8 @@ import ApplicationsPage from "../pages/ApplicationsPage";
 import Rtfm from "../pages/Rtfm";
 import FriendsPage from "../pages/FriendsPage";
 import StudentProfilePage from "../pages/StudentProfilePage";
+import Cgu from "../pages/Cgu";
+import Policy from "../pages/Policy";
 import CreateOffer from "../pages/CreateOffer";
 import DeleteAccountPage from "../pages/DeleteAccountPage";
 
@@ -78,6 +80,14 @@ export const router = createBrowserRouter([
         path: "/auth/callback",
         element: <AuthCallbackPage />,
         handle: pageHandle("pages.login"),
+    },
+    {
+        path: "/terms-of-services",
+        element: <Cgu />,
+    },
+    {
+        path: "/policy",
+        element: <Policy />,
     },
     {
         element: <RequireAuth />,

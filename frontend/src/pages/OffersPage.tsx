@@ -24,6 +24,8 @@ import { useAuth } from "../contexts/AuthContext";
 
 type Mode = "offers" | "recommended"
 
+type SortOrder = "asc" | "desc"
+
 type FilterOptions = {
     contractOptions: FilterOption[];
     skillOptions: FilterOption[];
@@ -65,10 +67,11 @@ export default function OffersPage()
 
     const [search, setSearch] = useState<OfferSearch>(emptySearch);
 
-    const [request, setRequest] = useState<{mode: Mode; search: OfferSearch; page: number;}>({
+    const [request, setRequest] = useState<{mode: Mode; search: OfferSearch; page: number; order: SortOrder;}>({
         mode: "offers",
         search: emptySearch,
         page: 1,
+        order: "desc",
     });
 
     const [offers, setOffers] = useState<JobOfferStudent[]>([]);
@@ -204,8 +207,8 @@ export default function OffersPage()
 
                 if (request.mode === "offers")
                 {
-                    params.set("sort_by", "created_at");
-                    params.set("order", "desc");
+                    params.set("sort_by", "published_at");
+                    params.set("order", request.order);
 
                     if (request.search.query)
                         params.set("q", request.search.query);
@@ -331,14 +334,28 @@ export default function OffersPage()
         setHideFailed(false);
         setLoading(true);
 
-        setRequest({
+        setRequest(current => ({
             mode: "offers",
             search: {
                 ...criteria,
                 query: criteria.query.trim(),
             },
             page: 1,
-        });
+            order: current.order,
+        }));
+    }
+
+    function toggleOrder()
+    {
+        if (loading || savingId !== null || hidingId !== null) return;
+
+        setOffers([]);
+        setLoading(true);
+        setRequest(current => ({
+            ...current,
+            order: current.order === "desc" ? "asc" : "desc",
+            page: 1,
+        }));
     }
 
     function changePage(page: number)
@@ -600,16 +617,42 @@ export default function OffersPage()
                     </div>
                 ) : (
                     <section className="flex min-w-0 flex-col gap-4">
-                        <p role="status" className="text-sm font-medium text-ink">
-                            {
-                                request.mode === "offers" ?
-                                    t("offersUi.available", {count: total,}) :
-                                    t("offersUi.recommendedCount", {
-                                        count: total,
-                                        defaultValue: "{{count}} recommendations returned",
-                                    })
-                            }
-                        </p>
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                            <p role="status" className="text-sm font-medium text-ink">
+                                {
+                                    request.mode === "offers" ?
+                                        t("offersUi.available", {count: total,}) :
+                                        t("offersUi.recommendedCount", {
+                                            count: total,
+                                            defaultValue: "{{count}} recommendations returned",
+                                        })
+                                }
+                            </p>
+
+                            {request.mode === "offers" && (
+                                <button type="button" onClick={toggleOrder}
+                                    disabled={loading || savingId !== null || hidingId !== null}
+                                    aria-label={request.order === "desc" ? t("offersUi.sortNewestLabel") : t("offersUi.sortOldestLabel")}
+                                    className={`${buttonClass} inline-flex items-center justify-center gap-2`}
+                                >
+                                    {request.order === "desc" ? t("offersUi.sortNewest") : t("offersUi.sortOldest")}
+                                    <svg
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth={1.7}
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        className={`size-4 shrink-0 transition-transform ${request.order === "asc" ? "rotate-180" : ""}`}
+                                        aria-hidden="true"
+                                        focusable="false"
+                                    >
+                                        <path d="M12 5v14M6 13l6 6 6-6" />
+                                    </svg>
+                                </button>
+                            )}
+                        </div>
 
                         {offers.length === 0 ? (
                             <p className="rounded border border-outline bg-surface px-4 py-10 text-center">
@@ -667,7 +710,7 @@ export default function OffersPage()
                             </footer>
                         )}
                     </section>
-                )}
+        )}
         </>
     )
 }
