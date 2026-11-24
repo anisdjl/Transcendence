@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/09 18:40:10 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/22 22:17:27 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/24 11:23:14 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -613,6 +613,15 @@ export const resources = {
         backToLogin: "Retour à la connexion",
         backToProfile: "Retour au profil",
     },
+    notifications: {
+        button_one: "Notifications : {{count}} non lue",
+        button_other: "Notifications : {{count}} non lues",
+        empty: "Aucune notification pour le moment.",
+        markAllRead: "Tout marquer comme lu",
+        clear: "Tout effacer",
+        unread: "Non lue",
+        profileUpdated: "Tes informations ont été mises à jour.",
+    },
     },
   },
 
@@ -1218,6 +1227,15 @@ export const resources = {
         backToLogin: "Back to sign in",
         backToProfile: "Back to profile",
     },
+    notifications: {
+        button_one: "Notifications: {{count}} unread",
+        button_other: "Notifications: {{count}} unread",
+        empty: "No notifications yet.",
+        markAllRead: "Mark all as read",
+        clear: "Clear all",
+        unread: "Unread",
+        profileUpdated: "Your information has been updated.",
+    },
     },
   },
 
@@ -1822,6 +1840,15 @@ export const resources = {
         failed: "No se ha podido confirmar la eliminación. Comprueba el estado de tu cuenta antes de volver a intentarlo.",
         backToLogin: "Volver al inicio de sesión",
         backToProfile: "Volver al perfil",
+    },
+    notifications: {
+        button_one: "Notificaciones: {{count}} sin leer",
+        button_other: "Notificaciones: {{count}} sin leer",
+        empty: "Todavía no hay notificaciones.",
+        markAllRead: "Marcar todas como leídas",
+        clear: "Borrar todas",
+        unread: "Sin leer",
+        profileUpdated: "Tu información se ha actualizado.",
     },
     },
   },

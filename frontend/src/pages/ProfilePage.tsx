@@ -6,13 +6,14 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/27 14:46:46 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/22 22:10:23 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/24 11:52:01 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { useAuth } from "../contexts/AuthContext";
+import { useContext } from "react";
 import ChangePasswordForm from "../components/ChangePasswordForm";
 import TwoFactorSettings from "../components/TwoFactorSettings";
 import ProfilePictureForm from "../components/ProfilePictureForm";
@@ -21,6 +22,7 @@ import SkillsForm from "../components/SkillsForm";
 import PreferencesForm from "../components/PreferencesForm";
 import CvForm from "../components/CvForm";
 import DeleteAccountRequest from "../components/DeleteAccountRequest";
+import { NotificationsContext } from "../contexts/NotificationsContext";
 
 import type { FormEvent } from "react";
 import EducationForm from "../components/EducationForm";
@@ -51,6 +53,17 @@ export default function ProfilePage()
         enabled:hover:bg-subtle
         disabled:cursor-wait disabled:opacity-60
         focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`
+
+    const context = useContext(NotificationsContext);
+
+    if (context === null)
+    {
+        throw new Error(
+            "ProfilePage must be used inside NotificationsProvider"
+        );
+    }
+
+    const { addNotification } = context;
 
     async function handleLogout()
     {
@@ -157,6 +170,7 @@ export default function ProfilePage()
                 return ;
             }
 
+            addNotification("notifications.profileUpdated");
             setIsEditing(false);
 
             try {
