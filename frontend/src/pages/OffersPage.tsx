@@ -17,7 +17,6 @@ import { useTranslation } from "react-i18next";
 import SearchBar from "../components/SearchBar"
 import type { FilterOption, OfferSearch, } from "../components/SearchBar";
 import JobCard from "../components/JobCard";
-import CguFooter from "../components/CguFooter";
 
 import type { JobOffer, JobOfferStudent } from "../types/jobOffer";
 import { useAuth } from "../contexts/AuthContext";

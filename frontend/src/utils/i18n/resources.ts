@@ -398,9 +398,25 @@ export const resources = {
         remoteLevels: "Modes de travail",
         skills: "Compétences",
         noSkills: "Aucune compétence renseignée.",
+        gamification: "Badges & Expérience",
+        xpTitle: "Niveau d’XP",
+        xp: "{{count}} XP",
+        badgesTitle: "Badges obtenus",
+        unlocked: "Débloqué",
+        locked: "À débloquer",
         account: "Données du compte",
         notSpecified: "Non renseigné",
         datesNotSpecified: "Dates non renseignées",
+      },
+      badges: {
+        FIRST_APPLY: {
+          title: "Première candidature",
+          description: "A postulé à une première offre d'emploi",
+        },
+        FIRST_SAVE: {
+          title: "Première sauvegarde",
+          description: "A enregistré une première offre en favori",
+        },
       },
       profileEdit: {
         edit: "Modifier mes informations",
@@ -1013,9 +1029,25 @@ export const resources = {
         remoteLevels: "Work arrangements",
         skills: "Skills",
         noSkills: "No skills added.",
+        gamification: "Badges & Experience",
+        xpTitle: "XP Level",
+        xp: "{{count}} XP",
+        badgesTitle: "Badges earned",
+        unlocked: "Unlocked",
+        locked: "Locked",
         account: "Account data",
         notSpecified: "Not specified",
         datesNotSpecified: "Dates not specified",
+      },
+      badges: {
+        FIRST_APPLY: {
+          title: "First application",
+          description: "Applied to a first job offer",
+        },
+        FIRST_SAVE: {
+          title: "First saved offer",
+          description: "Saved a first job offer to favorites",
+        },
       },
       profileEdit: {
         edit: "Edit my information",
@@ -1628,9 +1660,25 @@ export const resources = {
         remoteLevels: "Modalidades de trabajo",
         skills: "Competencias",
         noSkills: "No has añadido competencias.",
+        gamification: "Insignias y Experiencia",
+        xpTitle: "Nivel de XP",
+        xp: "{{count}} XP",
+        badgesTitle: "Insignias obtenidas",
+        unlocked: "Desbloqueada",
+        locked: "Por desbloquear",
         account: "Datos de la cuenta",
         notSpecified: "Sin especificar",
         datesNotSpecified: "Fechas sin especificar",
+      },
+      badges: {
+        FIRST_APPLY: {
+          title: "Primera candidatura",
+          description: "Postuló a una primera oferta de trabajo",
+        },
+        FIRST_SAVE: {
+          title: "Primera oferta guardada",
+          description: "Guardó una primera oferta de trabajo en favoritos",
+        },
       },
       profileEdit: {
         edit: "Modificar mis datos",

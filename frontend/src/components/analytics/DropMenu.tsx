@@ -29,9 +29,9 @@ export default function DropMenu<Value extends string | number>({value, title, v
     return () => document.removeEventListener("pointerdown", closeOnOutsideClick);
   }, []);
 
-  function closeMenu() 
+  function closeMenu()
   {
-    if (detailsRef.current) 
+    if (detailsRef.current)
         detailsRef.current.open = false;
     triggerRef.current?.focus();
   }
@@ -59,12 +59,12 @@ export default function DropMenu<Value extends string | number>({value, title, v
           }`}
         >
           <span>{selectedName}</span>
-          <ChevronDown aria-hidden="true" className={`size-4 shrink-0 group-open:rotate-180 ${variant === "primary" ? "text-white" : "text-muted"}`} />
+          <ChevronDown aria-hidden="true" className={`size-4 shrink-0 group-open:rotate-180 ${variant === "export" ? "text-white" : "text-muted"}`} />
         </summary>
 
         <div className="absolute inset-x-0 top-full z-20 mt-1 rounded-md border border-outline bg-surface p-1 shadow-lg" >
           {options.map((option) => (
-            <button key={option.value} type="button" className="flex w-full cursor-pointer items-center justify-between gap-2 rounded px-2 py-2 text-left text-sm text-ink hover:bg-subtle focus-visible:bg-subtle focus-visible:outline-accent aria-pressed:bg-tint aria-pressed:text-accent" 
+            <button key={option.value} type="button" className="flex w-full cursor-pointer items-center justify-between gap-2 rounded px-2 py-2 text-left text-sm text-ink hover:bg-subtle focus-visible:bg-subtle focus-visible:outline-accent aria-pressed:bg-tint aria-pressed:text-accent"
             onClick={() => {
                 Trigger(option.value);
                 closeMenu();

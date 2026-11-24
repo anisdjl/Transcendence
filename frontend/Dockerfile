@@ -8,4 +8,4 @@ RUN npm ci
 COPY . .
 
 EXPOSE 5173
-CMD ["npm", "run", "dev"]
+CMD ["sh", "-c", "npm run build && npx vite preview --host 0.0.0.0 --port 5173"]
