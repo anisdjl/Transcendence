@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 15:05:14 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/24 11:48:07 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/24 16:02:35 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,7 +15,7 @@ import { useTranslation } from "react-i18next"
 
 type TopbarProps = {
     pageTitle: string;
-    streakCount: number;
+    streakCount: number | null;
 };
 
 export default function Topbar({pageTitle, streakCount} : TopbarProps)
@@ -34,14 +34,20 @@ export default function Topbar({pageTitle, streakCount} : TopbarProps)
             </nav>
 
             <div className="ml-auto flex shrink-0 items-center gap-3">
-                <button type="button" aria-label={t("common.streak", { count: streakCount })}
-                    className="flex h-11 w-[72px] items-center justify-center gap-2">
-                    <img src="/icons/flame.svg" alt="" className="shrink-0" />
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-full border-[1.5px] border-primary bg-tint text-[20px] leading-7 font-bold text-primary">
-                        {streakCount}    
-                    </span>    
-                </button>
-
+                {streakCount !== null && (
+                    <div 
+                        title={t("common.streak", {count: streakCount})} 
+                        className="flex min-h-11 items-center justify-center gap-2"
+                    >
+                            <span className="sr-only">
+                                {t("common.streak", {count: streakCount})}
+                            </span>
+                            <img src="/icons/flame.svg" alt="" className="shrink-0" />
+                            <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-full border-[1.5px] border-primary bg-tint text-[20px] leading-7 font-bold text-primary">
+                                {streakCount}    
+                            </span>
+                    </div>
+                )}
                 <NotificationsMenu />
             </div>
         </div>
