@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/09 18:40:10 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/24 15:25:21 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/24 21:23:08 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -67,7 +67,6 @@ export const resources = {
         label: "Recherche d’offres",
         placeholder: "Poste, entreprise ou compétences",
         submit: "Rechercher",
-        savedSearches: "Mes recherches sauvegardées",
       },
       offer: {
         salaryUnspecified: "Salaire non renseigné",
@@ -102,7 +101,6 @@ export const resources = {
         location: "Ville et pays",
         skills: "Compétences",
         experience: "Expérience",
-        saveSearch: "Sauvegarder la recherche",
         findOption: "Rechercher dans {{label}}",
         noOptions: "Aucune option disponible",
         unavailable: "Pas encore disponible",
@@ -669,6 +667,26 @@ export const resources = {
         twoFactorEnabled: "La double authentification a été activée.",
         twoFactorDisabled: "La double authentification a été désactivée.",
     },
+    forgotPassword: {
+        link: "Mot de passe oublié ?",
+        title: "Mot de passe oublié",
+        description: "Indique l’adresse email de ton compte pour demander un lien de réinitialisation.",
+        email: "Adresse email",
+        submit: "Envoyer le lien",
+        sending: "Envoi en cours…",
+        accepted: "Si cette adresse correspond à un compte, tu recevras un lien de réinitialisation. Pense à vérifier tes courriers indésirables.",
+        invalidEmail: "Vérifie le format de ton adresse email.",
+        tooManyRequests: "Trop de demandes. Patiente avant de réessayer.",
+        failed: "La demande n’a pas pu être confirmée. Réessaie dans quelques instants.",
+        backToLogin: "Retour à la connexion",
+    },
+    resetPassword: {
+        title: "Réinitialiser mon mot de passe",
+        saved: "Ton mot de passe a été modifié. Tu peux te connecter.",
+        invalidLink: "Ce lien est absent, invalide ou expiré. Demande un nouveau lien.",
+        failed: "La réinitialisation n’a pas pu être confirmée. Réessaie dans quelques instants.",
+        requestLink: "Demander un nouveau lien",
+    },
     },
   },
 
@@ -728,7 +746,6 @@ export const resources = {
         label: "Job search",
         placeholder: "Role, company or skills",
         submit: "Search",
-        savedSearches: "My saved searches",
       },
       offer: {
         salaryUnspecified: "Salary not specified",
@@ -763,7 +780,6 @@ export const resources = {
         location: "City and country",
         skills: "Skills",
         experience: "Experience",
-        saveSearch: "Save search",
         findOption: "Search within “{{label}}”",
         noOptions: "No options available",
         unavailable: "Not available yet",
@@ -1330,6 +1346,26 @@ export const resources = {
         twoFactorEnabled: "Two-factor authentication has been enabled.",
         twoFactorDisabled: "Two-factor authentication has been disabled.",
     },
+    forgotPassword: {
+        link: "Forgot password?",
+        title: "Forgot password",
+        description: "Enter your account’s email address to request a password reset link.",
+        email: "Email address",
+        submit: "Send reset link",
+        sending: "Sending…",
+        accepted: "If this address matches an account, you will receive a password reset link. Remember to check your spam folder.",
+        invalidEmail: "Check your email address format.",
+        tooManyRequests: "Too many requests. Wait before trying again.",
+        failed: "Your request could not be confirmed. Please try again shortly.",
+        backToLogin: "Back to sign in",
+    },
+    resetPassword: {
+        title: "Reset my password",
+        saved: "Your password has been changed. You can sign in.",
+        invalidLink: "This link is missing, invalid or expired. Request a new link.",
+        failed: "The password reset could not be confirmed. Please try again shortly.",
+        requestLink: "Request a new link",
+    },
     },
   },
 
@@ -1389,7 +1425,6 @@ export const resources = {
         label: "Búsqueda de empleo",
         placeholder: "Puesto, empresa o competencias",
         submit: "Buscar",
-        savedSearches: "Mis búsquedas guardadas",
       },
       offer: {
         salaryUnspecified: "Salario no indicado",
@@ -1424,7 +1459,6 @@ export const resources = {
         location: "Ciudad y país",
         skills: "Competencias",
         experience: "Experiencia",
-        saveSearch: "Guardar búsqueda",
         findOption: "Buscar en «{{label}}»",
         noOptions: "No hay opciones disponibles",
         unavailable: "Todavía no disponible",
@@ -1990,6 +2024,26 @@ export const resources = {
         passwordUpdated: "Tu contraseña se ha cambiado.",
         twoFactorEnabled: "La autenticación de dos factores se ha activado.",
         twoFactorDisabled: "La autenticación de dos factores se ha desactivado.",
+    },
+    forgotPassword: {
+        link: "¿Has olvidado tu contraseña?",
+        title: "Contraseña olvidada",
+        description: "Introduce el correo electrónico de tu cuenta para solicitar un enlace de restablecimiento.",
+        email: "Correo electrónico",
+        submit: "Enviar el enlace",
+        sending: "Enviando…",
+        accepted: "Si esta dirección corresponde a una cuenta, recibirás un enlace para restablecer la contraseña. Revisa también la carpeta de spam.",
+        invalidEmail: "Comprueba el formato de tu correo electrónico.",
+        tooManyRequests: "Demasiadas solicitudes. Espera antes de volver a intentarlo.",
+        failed: "No se ha podido confirmar la solicitud. Inténtalo de nuevo en unos instantes.",
+        backToLogin: "Volver al inicio de sesión",
+    },
+    resetPassword: {
+        title: "Restablecer mi contraseña",
+        saved: "Tu contraseña se ha cambiado. Ya puedes iniciar sesión.",
+        invalidLink: "El enlace no existe, no es válido o ha caducado. Solicita uno nuevo.",
+        failed: "No se ha podido confirmar el restablecimiento. Inténtalo de nuevo en unos instantes.",
+        requestLink: "Solicitar un nuevo enlace",
     },
     },
   },

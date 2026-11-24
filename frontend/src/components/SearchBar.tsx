@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   SearchBar.tsx                                      :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: ymoumene <ymoumene@student.42.fr>          +#+  +:+       +#+        */
+/*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 17:26:46 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/12 22:59:12 by ymoumene         ###   ########.fr       */
+/*   Updated: 2026/11/24 19:34:47 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -270,15 +270,6 @@ export default function SearchBar({ search, onChange, onSearch, contractOptions,
                 <button type="reset" className={`inline-flex h-11 w-auto shrink-0 items-center justify-center rounded border border-outline bg-tint px-3 text-sm font-medium text-accent hover:border-accent sm:h-10 ${focusStyle}`}>
                     {t("offersUi.reset")}
                 </button>
-
-                {/*
-                BOUTON POUR SAUVEGARDER LA RECHERCHE -> A REMETTRE PLUS TARD ?
-                <button type="button" onClick={() => onSaveSearch(structuredClone({...search, query: search.query.trim(),}),)}
-                    className={`flex h-10 max-w-full items-center justify-center rounded border border-outline bg-surface px-3 text-sm text-ink hover:bg-subtle sm:ml-auto ${focusStyle}`}>
-                    <span className="truncate">
-                        {t("offersUi.saveSearch")}
-                    </span>
-                </button> */}
 
             </div>
         </form>

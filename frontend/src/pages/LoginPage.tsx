@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/16 12:24:29 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/02 21:13:45 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/24 19:24:39 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -168,7 +168,6 @@ export default function LoginPage()
                         {t("pages.login")}
                     </h1>
                     
-                    {/* Si pas étape 2FA -> affiche le bouton 42 et les champs classiques */}
                     {!needsCode && (
                         <>
                             <button type="button" onClick={start42Login} disabled={isSubmitting}
@@ -200,6 +199,10 @@ export default function LoginPage()
                                     {t("login.password")}
                                 </label>
                                 <input id="login-password" name="password" type="password" autoComplete="current-password" required placeholder={t("login.passwordPlaceholder")} className={inputClass} disabled={isSubmitting}/>
+                                <Link to="/forgot-password"
+                                    className="self-end rounded text-sm text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+                                    {t("forgotPassword.link")}
+                                </Link>
                             </div>
                         </>
                     )}
