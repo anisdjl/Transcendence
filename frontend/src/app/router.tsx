@@ -31,8 +31,6 @@ import ApplicationsPage from "../pages/ApplicationsPage";
 import Rtfm from "../pages/Rtfm";
 import FriendsPage from "../pages/FriendsPage";
 import StudentProfilePage from "../pages/StudentProfilePage";
-import Cgu from "../pages/Cgu";
-import Policy from "../pages/Policy";
 import CreateOffer from "../pages/CreateOffer";
 import DeleteAccountPage from "../pages/DeleteAccountPage";
 
@@ -80,14 +78,6 @@ export const router = createBrowserRouter([
         path: "/auth/callback",
         element: <AuthCallbackPage />,
         handle: pageHandle("pages.login"),
-    },
-    {
-        path: "/terms-of-services",
-        element: <Cgu />,
-    },
-    {
-        path: "/policy",
-        element: <Policy />,
     },
     {
         element: <RequireAuth />,
@@ -145,30 +135,36 @@ export const router = createBrowserRouter([
                         element: <Rtfm />,
                         handle: pageHandle("pages.resources"),
                     },
-                    {
-                        path: "admin/create",
-                        element: <CreateAdminPage />,
-                    },
-                    {
-                        path: "admin/pending-offers",
-                        element: <PendingPage />,
-                        handle: pageHandle("pages.pendingOffers"),
-                    },
-                    {
-                        path: "admin/students",
-                        element: <PagePlaceholder titleKey="pages.students" />,
-                        handle: pageHandle("pages.students"),
-                    },
-                    {
-                        path: "admin/analytics",
-                        element: <DataPage />,
-                        handle: pageHandle("pages.analytics"),
-                    },
+                   
                     {
                         path: "*",
                         element: <PagePlaceholder titleKey="pages.notFound" />,
                         handle: pageHandle("pages.notFound"),
-                    },
+									},
+									{
+												element: <RequireAuth allowedroles={["staff", "admin"]} />,
+											 children: [
+													{
+			                        path: "admin/create",
+			                        element: <CreateAdminPage />,
+			                    },
+			                    {
+			                        path: "admin/pending-offers",
+			                        element: <PendingPage />,
+			                        handle: pageHandle("pages.pendingOffers"),
+			                    },
+			                    {
+			                        path: "admin/students",
+			                        element: <PagePlaceholder titleKey="pages.students" />,
+			                        handle: pageHandle("pages.students"),
+			                    },
+			                    {
+			                        path: "admin/analytics",
+			                        element: <DataPage />,
+			                        handle: pageHandle("pages.analytics"),
+													},
+										 ],
+                  },
                 ],
             },
         ],
