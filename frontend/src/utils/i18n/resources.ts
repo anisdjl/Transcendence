@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/09 18:40:10 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/24 15:25:21 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/24 19:35:30 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -67,7 +67,6 @@ export const resources = {
         label: "Recherche d’offres",
         placeholder: "Poste, entreprise ou compétences",
         submit: "Rechercher",
-        savedSearches: "Mes recherches sauvegardées",
       },
       offer: {
         salaryUnspecified: "Salaire non renseigné",
@@ -102,7 +101,6 @@ export const resources = {
         location: "Ville et pays",
         skills: "Compétences",
         experience: "Expérience",
-        saveSearch: "Sauvegarder la recherche",
         findOption: "Rechercher dans {{label}}",
         noOptions: "Aucune option disponible",
         unavailable: "Pas encore disponible",
@@ -741,7 +739,6 @@ export const resources = {
         label: "Job search",
         placeholder: "Role, company or skills",
         submit: "Search",
-        savedSearches: "My saved searches",
       },
       offer: {
         salaryUnspecified: "Salary not specified",
@@ -776,7 +773,6 @@ export const resources = {
         location: "City and country",
         skills: "Skills",
         experience: "Experience",
-        saveSearch: "Save search",
         findOption: "Search within “{{label}}”",
         noOptions: "No options available",
         unavailable: "Not available yet",
@@ -1415,7 +1411,6 @@ export const resources = {
         label: "Búsqueda de empleo",
         placeholder: "Puesto, empresa o competencias",
         submit: "Buscar",
-        savedSearches: "Mis búsquedas guardadas",
       },
       offer: {
         salaryUnspecified: "Salario no indicado",
@@ -1450,7 +1445,6 @@ export const resources = {
         location: "Ciudad y país",
         skills: "Competencias",
         experience: "Experiencia",
-        saveSearch: "Guardar búsqueda",
         findOption: "Buscar en «{{label}}»",
         noOptions: "No hay opciones disponibles",
         unavailable: "Todavía no disponible",

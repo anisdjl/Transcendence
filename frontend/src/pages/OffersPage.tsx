@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/06 12:40:25 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/24 13:48:49 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/24 19:34:11 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -501,11 +501,6 @@ export default function OffersPage()
                 <h1 className="text-[32px] leading-[45px] font-semibold">
                     {t("pages.offers")}
                 </h1>
-
-                <button type="button" className="flex h-10 w-[294px] max-w-full items-center justify-center rounded-[4px] border border-outline bg-surface px-3 text-sm leading-5 font-medium">
-                    {t("search.savedSearches")}
-                    {/* ON FERA ICI LE FETCH POUR LES RECHERCHES SAUVEGARDEES */}
-                </button>
             </header>
 
             <div role="group" aria-label={t("offersUi.mode", {
