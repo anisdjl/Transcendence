@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/09 18:40:10 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/24 12:21:56 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/24 13:58:02 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -634,6 +634,8 @@ export const resources = {
         cvSaved: "Ton CV a été enregistré.",
         cvDeleted: "Ton CV a été supprimé.",
         applicationRecorded: "Ta candidature a été enregistrée dans Mes candidatures.",
+        offerSaved: "Offre ajoutée à tes offres sauvegardées.",
+        offerUnsaved: "Offre retirée de tes offres sauvegardées.",
     },
     },
   },
@@ -1261,6 +1263,8 @@ export const resources = {
         cvSaved: "Your CV has been saved.",
         cvDeleted: "Your CV has been deleted.",
         applicationRecorded: "Your application has been recorded in My applications.",
+        offerSaved: "Offer added to your saved offers.",
+        offerUnsaved: "Offer removed from your saved offers.",
     },
     },
   },
@@ -1888,6 +1892,8 @@ export const resources = {
         cvSaved: "Tu CV se ha guardado.",
         cvDeleted: "Tu CV se ha eliminado.",
         applicationRecorded: "Tu candidatura se ha registrado en Mis candidaturas.",
+        offerSaved: "Oferta añadida a tus ofertas guardadas.",
+        offerUnsaved: "Oferta retirada de tus ofertas guardadas.",
     },
     },
   },

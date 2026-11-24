@@ -6,7 +6,7 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/14 15:56:31 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/24 12:27:56 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/24 13:54:47 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -358,12 +358,12 @@ export default function OfferDetailsPage() {
             if (!response.ok)
                 throw new Error("Unable to update saved offer");
 
-            const interaction: { saved_at: string | null } = await response.json();
+            const interaction: {saved_at: string | null} = await response.json();
 
-            setOffer(current => current?.id === id ? {
-                ...current,
-                is_saved: interaction.saved_at !== null,
-            } : current,);
+            const isSaved = interaction.saved_at !== null;
+
+            setOffer(current => current?.id === id ? {...current, is_saved: isSaved} : current);
+            addNotification(isSaved ? "notifications.offerSaved" : "notifications.offerUnsaved");
         }
         catch {
             setSaveFailed(true);
@@ -399,16 +399,11 @@ export default function OfferDetailsPage() {
             if (!response.ok)
                 throw new Error("Unable to update saved offer");
 
-            const interaction: {
-                saved_at: string | null;
-            } = await response.json();
+            const interaction: { saved_at: string | null } = await response.json();
+            const isSaved = interaction.saved_at !== null;
 
-            setSimilarOffers(current =>
-                current.map(item => item.id === id ? {
-                    ...item,
-                    is_saved: interaction.saved_at !== null,
-                } : item)
-            );
+            setSimilarOffers(current => current.map(item => item.id === id ? {...item, is_saved: isSaved} : item));
+            addNotification(isSaved ? "notifications.offerSaved" : "notifications.offerUnsaved");
         }
         catch {
             setSimilarSaveFailed(true);
