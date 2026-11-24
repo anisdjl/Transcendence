@@ -129,6 +129,14 @@ export default function CreateOffer() {
     const { t } = useTranslation();
     const navigate = useNavigate();
 
+    const contractOptions: SelectOption[] = [
+        { value: "CDI", label: t("analyticsUi.contractTypes.cdi") },
+        { value: "CDD", label: t("analyticsUi.contractTypes.cdd") },
+        { value: "STAGE", label: t("analyticsUi.contractTypes.stage") },
+        { value: "ALTERNANCE", label: t("analyticsUi.contractTypes.alternance") },
+        { value: "AUTRE", label: t("analyticsUi.contractTypes.autre") },
+    ];
+
     const [formData, setFormData] = useState<JobOfferFormData>(initialFormData);
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
@@ -514,7 +522,9 @@ export default function CreateOffer() {
                                 <option value="">{t("createOffer.selectContract")}</option>
                                 {contracts.map((c) => (
                                     <option key={c.value} value={c.value}>
-                                        {c.label}
+                                        {contractOptions.find(
+                                            (option) => option.value === c.label.trim().toUpperCase()
+                                        )?.label ?? c.label}
                                     </option>
                                 ))}
                             </select>
