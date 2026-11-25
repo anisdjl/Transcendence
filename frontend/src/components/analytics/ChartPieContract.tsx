@@ -11,6 +11,7 @@ const colors: Record<string, string> = {
   cdd: "var(--color-accent)",
   stage: "var(--color-chart-light-sage)",
   alternance: "var(--color-primary)",
+  freelance: "var(--color-chart-pale-sage)",
   other: "var(--color-chart-pale-sage)",
 };
 

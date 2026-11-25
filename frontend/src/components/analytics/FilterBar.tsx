@@ -23,9 +23,9 @@ export default function FilterBar({filters, campuses, trigger}: FilterBarProps)
   const contractOptions: FilterOption[] = [
     { value: "CDI", label: t("analyticsUi.contractTypes.cdi") },
     { value: "CDD", label: t("analyticsUi.contractTypes.cdd") },
-    { value: "STAGE", label: t("analyticsUi.contractTypes.stage") },
-    { value: "ALTERNANCE", label: t("analyticsUi.contractTypes.alternance") },
-    { value: "AUTRE", label: t("analyticsUi.contractTypes.autre") },
+    { value: "Stage", label: t("analyticsUi.contractTypes.stage") },
+    { value: "Alternance", label: t("analyticsUi.contractTypes.alternance") },
+    { value: "Freelance", label: t("analyticsUi.contractTypes.freelance") },
   ];
 
   const periodOptions = [

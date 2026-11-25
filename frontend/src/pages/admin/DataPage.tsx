@@ -43,34 +43,40 @@ export default function DataPage()
       const data = await response.json();
       return data;
     }
+
     let active = true;
-    let inFlight = false;
+    let alreadytrying = false;
     
-    function refreshData() {
-      if (!active || inFlight) return;
+    function refreshData()
+    {
+      if (!active || alreadytrying)
+          return;
     
-      inFlight = true;
+      alreadytrying = true;
     
-      getData()
-        .then((newData) => {
-          if (!active) return;
-    
-          setData(newData);
-          setLoadFailed(false);
-        })
-        .catch((error) => {
-          if (!active) return;
-    
+      getData().then((newData) =>
+      {
+        if (!active)
+          return;
+        setData(newData);
+        setLoadFailed(false);
+      })
+        .catch((error) =>
+        {
+          if (!active)
+            return;
           console.error("Data not found", error);
           setLoadFailed(true);
         })
-        .finally(() => {
-          inFlight = false;
+        .finally(() =>
+        {
+          alreadytrying = false;
         });
     }
     refreshData();
     const interval = window.setInterval(refreshData, 5000);
-    return () => {
+    return () =>
+    {
       active = false;
       window.clearInterval(interval);
     };

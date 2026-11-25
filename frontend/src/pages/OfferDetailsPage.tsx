@@ -205,7 +205,7 @@ export default function OfferDetailsPage() {
         loadOffer();
 
         return () => controller.abort();
-    }, [offerId, reloadCount, clearSession, navigate]);
+    }, [offerId, reloadCount, clearSession, navigate, isStaffOrAdmin]);
 
     const loadedOfferId = offer?.id;
 
@@ -262,7 +262,7 @@ export default function OfferDetailsPage() {
             pauseTimer();
             document.removeEventListener("visibilitychange", handleVisibilityChange,);
         }
-    }, [loadedOfferId, offerId]);
+    }, [loadedOfferId, offerId, isStaffOrAdmin]);
 
     useEffect(() => {
         setSimilarOffers([]);
@@ -774,7 +774,7 @@ export default function OfferDetailsPage() {
                 </aside>
             </div>
 
-            <section aria-labelledby="similar-offers-title"
+            {!isStaffOrAdmin && (<section aria-labelledby="similar-offers-title"
                 className="mt-6 flex min-w-0 flex-col gap-4">
                 <h2 id="similar-offers-title"
                     className="text-[23px] font-semibold leading-[33px]"
@@ -821,9 +821,9 @@ export default function OfferDetailsPage() {
                     </ul>
                 )}
 
-            </section>
+            </section>)}
 
-            {showApplicationConfirm && offer.applied_at === null && (
+            {!isStaffOrAdmin && showApplicationConfirm && offer.applied_at === null && (
                 <ApplicationConfirmModal
                     applying={applying} failed={applicationFailed}
                     onConfirm={handleConfirmApplication}
