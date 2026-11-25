@@ -50,7 +50,8 @@ export interface JobOfferFormData {
     skills: SelectedSkill[];
 }
 
-export interface JobOfferInPayload {
+export interface JobOfferInPayload
+{
     title: string;
     description: string;
     application_url: string;
