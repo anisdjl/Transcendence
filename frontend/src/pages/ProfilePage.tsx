@@ -6,13 +6,14 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/27 14:46:46 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/22 22:10:23 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/24 11:52:01 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { useAuth } from "../contexts/AuthContext";
+import { useContext } from "react";
 import ChangePasswordForm from "../components/ChangePasswordForm";
 import TwoFactorSettings from "../components/TwoFactorSettings";
 import ProfilePictureForm from "../components/ProfilePictureForm";
@@ -21,9 +22,28 @@ import SkillsForm from "../components/SkillsForm";
 import PreferencesForm from "../components/PreferencesForm";
 import CvForm from "../components/CvForm";
 import DeleteAccountRequest from "../components/DeleteAccountRequest";
+import { NotificationsContext } from "../contexts/NotificationsContext";
+import EducationForm from "../components/EducationForm";
+import ThemeIcon from "../components/ThemeIcon";
 
 import type { FormEvent } from "react";
-import EducationForm from "../components/EducationForm";
+
+const AVAILABLE_BADGES = [
+    {
+        code: "FIRST_APPLY",
+        src: "/icons/badges/first-apply.svg",
+        darkSrc: "/icons/dark/first-apply.svg",
+        titleKey: "badges.FIRST_APPLY.title",
+        descKey: "badges.FIRST_APPLY.description",
+    },
+    {
+        code: "FIRST_SAVE",
+        src: "/icons/badges/first-save.svg",
+        darkSrc: "/icons/dark/first-save.svg",
+        titleKey: "badges.FIRST_SAVE.title",
+        descKey: "badges.FIRST_SAVE.description",
+    },
+] as const;
 
 export default function ProfilePage()
 {
@@ -51,6 +71,17 @@ export default function ProfilePage()
         enabled:hover:bg-subtle
         disabled:cursor-wait disabled:opacity-60
         focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`
+
+    const context = useContext(NotificationsContext);
+
+    if (context === null)
+    {
+        throw new Error(
+            "ProfilePage must be used inside NotificationsProvider"
+        );
+    }
+
+    const { addNotification } = context;
 
     async function handleLogout()
     {
@@ -84,6 +115,22 @@ export default function ProfilePage()
             month: "long",
             year: "numeric",
         })
+    }
+
+    function formatEarnedDate(value: string | null | undefined)
+    {
+        if (!value)
+            return "";
+
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime()))
+            return "";
+
+        return date.toLocaleDateString(i18n.resolvedLanguage, {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+        });
     }
 
     async function handleSaveProfile(event: FormEvent<HTMLFormElement>)
@@ -157,6 +204,7 @@ export default function ProfilePage()
                 return ;
             }
 
+            addNotification("notifications.profileUpdated");
             setIsEditing(false);
 
             try {
@@ -182,6 +230,10 @@ export default function ProfilePage()
 
     const profile = user.student_profile;
     const picture = user.profile_picture_url;
+    const gamification = profile?.student_gamification ?? profile?.gamification;
+    const xp = gamification?.xp ?? 0;
+    const earnedBadges = gamification?.badges ?? [];
+    const earnedBadgesMap = new Map(earnedBadges.map((b) => [b.badge_code, b]));
 
     const fullName = profile ? `${profile.first_name} ${profile.last_name}`.trim() || user.login : user.login;
 
@@ -232,9 +284,14 @@ export default function ProfilePage()
                             {profile?.campus && ` · ${profile.campus}`}
                         </p>
 
-                        <p className="mt-1 text-sm text-muted">
-                            {role}
-                        </p>
+                        <div className="mt-1 flex flex-wrap items-center gap-2">
+                            <span className="text-sm text-muted">{role}</span>
+                            {profile && (
+                                <span className="inline-flex items-center rounded bg-tint px-2 py-0.5 text-xs font-semibold text-accent">
+                                    {t("profileOverview.xp", { count: xp })}
+                                </span>
+                            )}
+                        </div>
                     </div>
                 </div>
 
@@ -499,6 +556,72 @@ export default function ProfilePage()
                 <div className="min-w-0 space-y-4">
                     {profile && (
                         <>
+                            <section className={cardClass}>
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <h2 className="text-xl font-semibold">
+                                        {t("profileOverview.gamification")}
+                                    </h2>
+                                    <span className="inline-flex items-center rounded bg-tint px-2.5 py-1 text-sm font-semibold text-accent">
+                                        {t("profileOverview.xp", { count: xp })}
+                                    </span>
+                                </div>
+
+                                <div className="mt-4 flex items-center justify-between border-b border-outline pb-4 text-sm">
+                                    <span className="text-muted">{t("profileOverview.xpTitle")}</span>
+                                    <span className="font-semibold text-ink">
+                                        {t("profileOverview.xp", { count: xp })}
+                                    </span>
+                                </div>
+
+                                <div className="mt-4">
+                                    <h3 className="text-sm font-medium text-muted">
+                                        {t("profileOverview.badgesTitle")}
+                                    </h3>
+
+                                    <ul className="mt-3 space-y-3">
+                                        {AVAILABLE_BADGES.map((badge) => {
+                                            const earned = earnedBadgesMap.get(badge.code);
+                                            const isUnlocked = Boolean(earned);
+                                            const earnedDate = earned?.earned_at ? formatEarnedDate(earned.earned_at) : "";
+
+                                            return (
+                                                <li
+                                                    key={badge.code}
+                                                    className={`flex items-center gap-3.5 rounded border border-outline p-3 ${
+                                                        isUnlocked ? "bg-surface" : "bg-subtle/40 opacity-50"
+                                                    }`}
+                                                >
+                                                    <ThemeIcon
+                                                        src={badge.src}
+                                                        darkSrc={badge.darkSrc}
+                                                        width={48}
+                                                        height={48}
+                                                        alt={t(badge.titleKey)}
+                                                        className={isUnlocked ? "" : "grayscale"}
+                                                    />
+
+                                                    <div className="min-w-0 flex-1">
+                                                        <p className="truncate text-sm font-semibold text-ink">
+                                                            {t(badge.titleKey)}
+                                                        </p>
+                                                        <p className="mt-0.5 text-xs text-muted">
+                                                            {t(badge.descKey)}
+                                                        </p>
+                                                        <p className="mt-1 text-xs font-medium text-accent">
+                                                            {isUnlocked
+                                                                ? (earnedDate
+                                                                    ? `${t("profileOverview.unlocked")} · ${earnedDate}`
+                                                                    : t("profileOverview.unlocked"))
+                                                                : t("profileOverview.locked")}
+                                                        </p>
+                                                    </div>
+                                                </li>
+                                            );
+                                        })}
+                                    </ul>
+                                </div>
+                            </section>
+
                             <section className="min-w-0 rounded-md border border-outline bg-tint p-5 sm:p-6">
                                 <h2 className="text-xl font-semibold">
                                     {t("profileOverview.preferences")}

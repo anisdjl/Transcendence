@@ -49,7 +49,7 @@ class JobOffersFilters:
         title: str | None = Query(default=None, description="search in the titles "),
         company: str | None = Query(default=None, description="name of the company"),
         # sorted by
-        sort_by: Literal["created_at", "title", "company"] = Query(
+        sort_by: Literal["created_at", "published_at", "title", "company"] = Query(
             default="created_at"
         ),
         order: Literal["asc", "desc"] = Query(default="desc"),

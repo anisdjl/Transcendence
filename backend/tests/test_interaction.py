@@ -8,17 +8,24 @@ from threading import Barrier
 
 import numpy as np
 import pytest
-from sqlalchemy import delete, select
-from sqlalchemy.orm import Session
-
 from app.models import (
     Company,
     JobOffer,
+    StudentBadge,
+    StudentGamification,
     StudentOfferInteraction,
     StudentProfile,
     User,
 )
 from app.reco import hooks
+from app.services.game import (
+    BADGE_FIRST_APPLY,
+    BADGE_FIRST_SAVE,
+    XP_APPLY,
+    XP_SAVE_OFFER,
+)
+from sqlalchemy import delete, select
+from sqlalchemy.orm import Session
 
 URL = "/api/interaction/"
 
@@ -346,9 +353,7 @@ def test_conflict_saves_nothing_from_the_payload(
         ("applied_at", 8),
     ],
 )
-def test_score_uses_the_weight_of_the_state(
-    student_client, make_offer, state, weight
-):
+def test_score_uses_the_weight_of_the_state(student_client, make_offer, state, weight):
     response = send(student_client, make_offer(), **{state: days_ago(1)})
 
     assert response.json()["score"] == weight
@@ -606,6 +611,8 @@ def test_simultaneous_first_interactions_create_one_row(db_engine, committed_pai
         with Session(db_engine) as session:
             student = session.get(StudentProfile, student_id)
             offer = session.get(JobOffer, offer_id)
+            assert student is not None
+            assert offer is not None
             barrier.wait()
             hooks.on_new_interaction(session, student, offer, {state: days_ago(1)})
             session.commit()
@@ -623,3 +630,104 @@ def test_simultaneous_first_interactions_create_one_row(db_engine, committed_pai
         ).all()
         assert len(rows) == 1
         assert rows[0].score == 5
+
+
+# ==========================================
+# 6. Gamification: Badges et XP
+# ==========================================
+
+
+def test_first_apply_awards_xp_and_badge(
+    student_client, test_user, make_offer, db_session
+):
+    offer = make_offer()
+    student_id = test_user.student_profile.id
+
+    response = send(student_client, offer, applied_at=days_ago(1))
+    assert response.status_code == 200
+
+    db_session.expire_all()
+    gamif = db_session.get(StudentGamification, student_id)
+    assert gamif is not None
+    assert gamif.xp == XP_APPLY
+
+    badge = db_session.scalars(
+        select(StudentBadge).where(
+            StudentBadge.student_id == student_id,
+            StudentBadge.badge_code == BADGE_FIRST_APPLY,
+        )
+    ).first()
+    assert badge is not None
+
+    # Un patch ultérieur sur cette offre appliquée ne doit pas rajouter d'XP ni dupliquer le badge
+    send(student_client, offer, clicked_at=days_ago(1))
+    db_session.expire_all()
+    gamif = db_session.get(StudentGamification, student_id)
+    assert gamif is not None
+    assert gamif.xp == XP_APPLY
+
+    badges = db_session.scalars(
+        select(StudentBadge).where(
+            StudentBadge.student_id == student_id,
+            StudentBadge.badge_code == BADGE_FIRST_APPLY,
+        )
+    ).all()
+    assert len(badges) == 1
+
+
+def test_first_save_awards_xp_and_badge(
+    student_client, test_user, make_offer, db_session
+):
+    offer = make_offer()
+    student_id = test_user.student_profile.id
+
+    response = send(student_client, offer, saved_at=days_ago(1))
+    assert response.status_code == 200
+
+    db_session.expire_all()
+    gamif = db_session.get(StudentGamification, student_id)
+    assert gamif is not None
+    assert gamif.xp == XP_SAVE_OFFER
+
+    badge = db_session.scalars(
+        select(StudentBadge).where(
+            StudentBadge.student_id == student_id,
+            StudentBadge.badge_code == BADGE_FIRST_SAVE,
+        )
+    ).first()
+    assert badge is not None
+
+    # Un second patch sur la même offre ne réattribue pas d'XP
+    send(student_client, offer, clicked_at=days_ago(1))
+    db_session.expire_all()
+    gamif = db_session.get(StudentGamification, student_id)
+    assert gamif is not None
+    assert gamif.xp == XP_SAVE_OFFER
+
+
+def test_saving_second_offer_awards_xp_without_duplicating_badge(
+    student_client, test_user, make_offer, db_session
+):
+    offer1 = make_offer()
+    offer2 = make_offer()
+    student_id = test_user.student_profile.id
+
+    send(student_client, offer1, saved_at=days_ago(2))
+    db_session.expire_all()
+    gamif = db_session.get(StudentGamification, student_id)
+    assert gamif is not None
+    assert gamif.xp == XP_SAVE_OFFER
+
+    send(student_client, offer2, saved_at=days_ago(1))
+    db_session.expire_all()
+    gamif = db_session.get(StudentGamification, student_id)
+    assert gamif is not None
+    assert gamif.xp == XP_SAVE_OFFER * 2
+
+    badges = db_session.scalars(
+        select(StudentBadge).where(
+            StudentBadge.student_id == student_id,
+            StudentBadge.badge_code == BADGE_FIRST_SAVE,
+        )
+    ).all()
+    assert len(badges) == 1

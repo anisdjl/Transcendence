@@ -14,7 +14,14 @@ from app.schemas.interaction import (
     StudentOfferInteractionOut,
     StudentOfferInteractionUpdate,
 )
-from app.services.game import add_xp, create_award_if_not_present
+from app.services.game import (
+    BADGE_FIRST_APPLY,
+    BADGE_FIRST_SAVE,
+    XP_APPLY,
+    XP_SAVE_OFFER,
+    add_xp,
+    create_award_if_not_present,
+)
 
 router = APIRouter(
     prefix="/api/interaction",
@@ -47,6 +54,17 @@ def patch_interaction(
     if job_offer is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not found")
 
+    existing_interaction = db.get(
+        StudentOfferInteraction,
+        {"student_id": student.id, "job_offer_id": job_offer.id},
+    )
+    was_applied = (
+        existing_interaction.applied_at is not None if existing_interaction else False
+    )
+    was_saved = (
+        existing_interaction.saved_at is not None if existing_interaction else False
+    )
+
     db_interaction = hooks.on_new_interaction(
         db,
         student,
@@ -54,9 +72,13 @@ def patch_interaction(
         interaction.model_dump(exclude_unset=True, exclude={"job_offer_id"}),
     )
 
-    if db_interaction.applied_at is not None:
-        add_xp(db, current_user.student_profile.id, 50)
-        create_award_if_not_present(db, current_user.student_profile.id, "FIRST_APPLY")
+    if db_interaction.applied_at is not None and not was_applied:
+        add_xp(db, student.id, XP_APPLY)
+        create_award_if_not_present(db, student.id, BADGE_FIRST_APPLY)
+
+    if db_interaction.saved_at is not None and not was_saved:
+        add_xp(db, student.id, XP_SAVE_OFFER)
+        create_award_if_not_present(db, student.id, BADGE_FIRST_SAVE)
 
     db.commit()
     db.refresh(db_interaction)

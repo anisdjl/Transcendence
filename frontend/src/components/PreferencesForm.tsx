@@ -6,13 +6,14 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/22 19:43:31 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/22 20:50:42 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/24 12:19:00 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-import { useId, useState } from "react";
+import { useId, useState, useContext } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../contexts/AuthContext";
+import { NotificationsContext } from "../contexts/NotificationsContext";
 
 import type { FormEvent } from "react";
 import type { FilterOption } from "./SearchBar";
@@ -49,6 +50,15 @@ export default function PreferencesForm()
         { value: 1, label: t("offerDetails.hybrid") },
         { value: 2, label: t("offerDetails.fullRemote") },
     ];
+
+    const notificationsContext = useContext(NotificationsContext);
+
+    if (notificationsContext === null)
+    {
+        throw new Error("NotificationsProvider is missing");
+    }
+
+    const { addNotification } = notificationsContext;
 
     async function handleOpen()
     {
@@ -146,6 +156,7 @@ export default function PreferencesForm()
                 return;
             }
 
+            addNotification("notifications.preferencesUpdated");
             setIsOpen(false);
 
             try {

@@ -6,11 +6,12 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/19 11:37:46 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/19 16:13:02 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/24 12:17:07 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-import { useState } from "react";
+import { useState, useContext } from "react";
+import { NotificationsContext } from "../contexts/NotificationsContext";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../contexts/AuthContext";
 
@@ -33,6 +34,15 @@ export default function ProfilePictureForm()
             focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent
         `;
 
+    const notificationsContext = useContext(NotificationsContext);
+
+    if (notificationsContext === null)
+    {
+        throw new Error("NotificationsProvider is missing");
+    }
+
+    const { addNotification } = notificationsContext;
+
     async function handleUpload(event: FormEvent<HTMLFormElement>)
     {
         event.preventDefault();
@@ -46,7 +56,7 @@ export default function ProfilePictureForm()
         const formData = new FormData(form);
         const file = formData.get("file");
 
-        if (!(file instanceof File) || file.size === 0)
+        if (!(file instanceof File) || file.size === 0 || !["image/png", "image/jpeg"].includes(file.type))
         {
             setErrorKey("profilePicture.invalidFile");
             return ;
@@ -91,6 +101,7 @@ export default function ProfilePictureForm()
                 return ;
             }
 
+            addNotification("notifications.pictureSaved");
             form.reset();
 
             try {
@@ -134,6 +145,8 @@ export default function ProfilePictureForm()
                 setErrorKey("profilePicture.failed");
                 return ;
             }
+
+            addNotification("notifications.pictureDeleted");
 
             try {
                 await refreshProfile();

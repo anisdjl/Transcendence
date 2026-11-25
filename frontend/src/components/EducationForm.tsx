@@ -6,11 +6,12 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/22 14:54:36 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/22 17:37:56 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/24 12:15:54 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-import { useId, useState } from "react";
+import { useId, useState, useContext } from "react";
+import { NotificationsContext } from "../contexts/NotificationsContext";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../contexts/AuthContext";
 
@@ -52,6 +53,15 @@ export default function EducationForm({education,}: EducationFormProps)
         `min-h-11 rounded border border-outline bg-surface px-4 py-2 text-sm font-medium text-ink
             enabled:hover:bg-subtle disabled:cursor-wait disabled:opacity-60
             focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`;
+
+    const notificationsContext = useContext(NotificationsContext);
+
+    if (notificationsContext === null)
+    {
+        throw new Error("NotificationsProvider is missing");
+    }
+
+    const { addNotification } = notificationsContext;
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>)
     {
@@ -125,6 +135,7 @@ export default function EducationForm({education,}: EducationFormProps)
                 return;
             }
 
+            addNotification(education ? "notifications.educationUpdated" : "notifications.educationCreated");
             setIsOpen(false);
 
             try {
@@ -173,6 +184,7 @@ export default function EducationForm({education,}: EducationFormProps)
                 return;
             }
 
+            addNotification("notifications.educationDeleted");
             setIsOpen(false);
 
             try {

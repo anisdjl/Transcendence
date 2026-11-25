@@ -6,11 +6,12 @@
 /*   By: arouland <arouland@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/17 23:45:23 by arouland          #+#    #+#             */
-/*   Updated: 2026/11/18 11:23:03 by arouland         ###   ########.fr       */
+/*   Updated: 2026/11/24 14:10:24 by arouland         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-import { useState } from "react";
+import { useState, useContext } from "react";
+import { NotificationsContext } from "../contexts/NotificationsContext";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../contexts/AuthContext";
 
@@ -28,6 +29,15 @@ export default function ChangePasswordForm()
     const inputClass =
         `min-h-11 w-full rounded border border-outline bg-surface px-3 py-2 text-sm text-ink
             focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`;
+
+    const notificationsContext = useContext(NotificationsContext);
+
+    if (notificationsContext === null)
+    {
+        throw new Error("NotificationsProvider is missing");
+    }
+
+    const { addNotification } = notificationsContext;
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>)
     {
@@ -104,6 +114,7 @@ export default function ChangePasswordForm()
                 return ;
             }
 
+            addNotification("notifications.passwordUpdated");
             form.reset();
             setSaved(true);
         }

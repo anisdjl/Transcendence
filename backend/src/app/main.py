@@ -91,14 +91,14 @@ async def lifespan(app: FastAPI):
     and the offers seed run in the background. Until they are done, every
     route except /api/health answers 503.
     """
-    #app.state.startup_status = STARTUP_STARTING
-    #app.state.ml_model = None
+    app.state.startup_status = STARTUP_STARTING
+    app.state.ml_model = None
     await create_default_staff()
     companies.seed_companies()
-    #startup_task = asyncio.create_task(_background_startup(app))
+    startup_task = asyncio.create_task(_background_startup(app))
     yield
-    #startup_task.cancel()
-    #del app.state.ml_model
+    startup_task.cancel()
+    del app.state.ml_model
 
 app = FastAPI(redirect_slashes=True, lifespan=lifespan)
 app.state.limiter = limiter
@@ -123,11 +123,12 @@ def health(request: Request) -> JSONResponse:
     """
     Tells whether the server is ready.
 
-    200 ready, 503 starting (model loading), 500 startup failed.
+    Always answers 200, the state is in the body: "ready", "starting"
+    (model loading) or "error" (startup failed). An error status code
+    would be logged in the browser console at each poll, and the WAF
+    turns 5xx responses into 403.
     """
-    status = get_startup_status(request.app)
-    status_codes = {STARTUP_READY: 200, STARTUP_STARTING: 503, STARTUP_ERROR: 500}
-    return JSONResponse(status_code=status_codes[status], content={"status": status})
+    return JSONResponse(content={"status": get_startup_status(request.app)})
 
 
 app.add_middleware(
