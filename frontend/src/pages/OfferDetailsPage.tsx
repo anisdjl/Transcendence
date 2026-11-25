@@ -137,7 +137,7 @@ export default function OfferDetailsPage() {
             applicationRequest.current?.abort();
             applicationRequest.current = null;
         };
-    }, [offerId, reloadCount])
+    }, [offerId, reloadCount, isStaffOrAdmin])
 
     useEffect(() => {
         const controller = new AbortController();
@@ -187,7 +187,7 @@ export default function OfferDetailsPage() {
 
                 setOffer(data);
 
-                if (lastOpenedOfferId.current !== id) {
+                if (!isStaffOrAdmin && lastOpenedOfferId.current !== id) {
                     lastOpenedOfferId.current = id;
                     trackConsultation(id, "clicked_at");
                 }
@@ -210,7 +210,7 @@ export default function OfferDetailsPage() {
     const loadedOfferId = offer?.id;
 
     useEffect(() => {
-        if (loadedOfferId === undefined || loadedOfferId !== Number(offerId)) return;
+        if (isStaffOrAdmin ||loadedOfferId === undefined || loadedOfferId !== Number(offerId)) return;
 
         const id = loadedOfferId;
 
@@ -268,6 +268,13 @@ export default function OfferDetailsPage() {
         setSimilarOffers([]);
         setSimilarFailed(false);
         setSimilarSaveFailed(false);
+
+        if (isStaffOrAdmin)
+        {
+          setSimilarLoading(false);
+          return;
+      } 
+      else
         setSimilarLoading(true);
 
         if (loadedOfferId === undefined || loadedOfferId !== Number(offerId)) return;
@@ -320,10 +327,10 @@ export default function OfferDetailsPage() {
 
         return () => controller.abort();
 
-    }, [loadedOfferId, offerId, similarReloadCount, clearSession, navigate]);
+    }, [loadedOfferId, offerId, similarReloadCount, clearSession, navigate, isStaffOrAdmin]);
 
     async function handleToggleSaved() {
-        if (!offer || saving) return;
+        if (isStaffOrAdmin ||!offer || saving) return;
 
         const id = offer.id;
 
@@ -364,7 +371,7 @@ export default function OfferDetailsPage() {
     }
 
     async function handleToggleSimilarSaved(id: number) {
-        if (similarSavingId !== null || similarLoading) return;
+        if (isStaffOrAdmin ||similarSavingId !== null || similarLoading) return;
 
         const selectedOffer = similarOffers.find(item => item.id === id);
         if (!selectedOffer) return;
@@ -409,7 +416,7 @@ export default function OfferDetailsPage() {
     }
 
     async function handleConfirmApplication() {
-        if (!offer || offer.id !== Number(offerId) || offer.applied_at !== null || !showApplicationConfirm || applicationRequest.current !== null) return;
+        if (isStaffOrAdmin || !offer || offer.id !== Number(offerId) || offer.applied_at !== null || !showApplicationConfirm || applicationRequest.current !== null) return;
 
         const id = offer.id;
         const controller = new AbortController();
@@ -653,6 +660,8 @@ export default function OfferDetailsPage() {
                             <a href={applicationUrl} target="_blank" rel="noopener noreferrer"
                                 className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded bg-primary px-3 py-2 text-center text-sm font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                                 onClick={() => {
+                                    if (isStaffOrAdmin)
+                                        return ; 
                                     trackConsultation(offer.id, "site_visited_at");
 
                                     if (offer.applied_at === null)
@@ -666,7 +675,7 @@ export default function OfferDetailsPage() {
                             </p>
                         )}
 
-                        {offer.applied_at !== null ? (
+                        {!isStaffOrAdmin && (offer.applied_at !== null ? (
                             <p role="status" className="w-full text-center text-sm font-medium text-accent">
                                 {t("offerDetails.applicationRecorded")}
                             </p>
@@ -698,20 +707,20 @@ export default function OfferDetailsPage() {
                                 </svg>
                                 {t("offerDetails.declareApplication")}
                             </button>
-                        )}
+                        ))}
 
-                        <button type="button" disabled={saving} aria-pressed={offer.is_saved} aria-busy={saving} aria-label={t(offer.is_saved ? "offer.unsaveLabel" : "offer.saveLabel", { title: offer.title },)}
-                            onClick={handleToggleSaved}
-                            className={`${buttonClass} w-full ${offer.is_saved ? "!border-accent !bg-tint !text-accent" : ""}`}
-                        >
-                            <span aria-hidden="true">
-                                {offer.is_saved ? "❤️" : "♡"}
-                            </span>
+              {!isStaffOrAdmin && (<button type="button" disabled={saving} aria-pressed={offer.is_saved} aria-busy={saving} aria-label={t(offer.is_saved ? "offer.unsaveLabel" : "offer.saveLabel", { title: offer.title },)}
+                onClick={handleToggleSaved}
+                className={`${buttonClass} w-full ${offer.is_saved ? "!border-accent !bg-tint !text-accent" : ""}`}
+              >
+                <span aria-hidden="true">
+                  {offer.is_saved ? "❤️" : "♡"}
+                </span>
 
-                            {t(saving ? "offer.saving" : offer.is_saved ? "offer.saved" : "offer.save")}
-                        </button>
-
-                        {saveFailed && (
+                {t(saving ? "offer.saving" : offer.is_saved ? "offer.saved" : "offer.save")}
+                </button>
+              )}
+                        {!isStaffOrAdmin && saveFailed && (
                             <p role="alert" className="text-sm">
                                 {t("offer.saveError")}
                             </p>
