@@ -17,6 +17,7 @@ import type { FormEvent } from "react";
 import { useAuth } from "../contexts/AuthContext";
 
 import ThemeIcon from "../components/ThemeIcon";
+import CguFooter from "../components/CguFooter";
 import { authScreenClass, inputClass, primaryClass, secondaryClass } from "../components/authStyles";
 
 
@@ -242,8 +243,10 @@ export default function LoginPage()
                         </Link>
                     )}
             </form>
-                
+
+		<CguFooter />
         </section>
         </main>
+
     )
 }

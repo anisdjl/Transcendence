@@ -50,7 +50,8 @@ export interface JobOfferFormData {
     skills: SelectedSkill[];
 }
 
-export interface JobOfferInPayload {
+export interface JobOfferInPayload
+{
     title: string;
     description: string;
     application_url: string;
@@ -514,7 +515,9 @@ export default function CreateOffer() {
                                 <option value="">{t("createOffer.selectContract")}</option>
                                 {contracts.map((c) => (
                                     <option key={c.value} value={c.value}>
-                                        {c.label}
+                                        {t(`analyticsUi.contractTypes.${c.label.trim().toLowerCase()}`, {
+                                            defaultValue: c.label,
+                                        })}
                                     </option>
                                 ))}
                             </select>

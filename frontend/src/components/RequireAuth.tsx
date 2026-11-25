@@ -14,7 +14,11 @@ import { Navigate, Outlet, useLocation } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../contexts/AuthContext";
 
-export default function RequireAuth()
+type RequireAuthProps = {
+	allowedroles?: string[]
+}
+
+export default function RequireAuth({ allowedroles } : RequireAuthProps)
 {
     const { user, loading, sessionError } = useAuth();
     const location = useLocation();
@@ -48,7 +52,13 @@ export default function RequireAuth()
         return (
             <Navigate to="/login" replace state={{ from }} />
         );
-    }
+		}
+
+	if (allowedroles && !allowedroles.includes(user.role))
+	{
+		const from = location.pathname + location.search + location.hash;
+		return (<Navigate to="/offers" replace state={{ from }} />)
+	}
 
     return <Outlet />
 }

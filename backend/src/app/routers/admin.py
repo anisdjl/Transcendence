@@ -335,8 +335,8 @@ def get_top_viewed_offers(
             StudentProfile,
             StudentProfile.id == StudentOfferInteraction.student_id,
         ).where(StudentProfile.campus.in_(campuses))
-        if contract_types:
-            stmt = stmt.where(ContractType.name.in_(contract_types))
+    if contract_types:
+        stmt = stmt.where(ContractType.name.in_(contract_types))
     return [dict(row) for row in db.execute(stmt).mappings()]
 
 
